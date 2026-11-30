@@ -4,7 +4,8 @@
     {
       "id": "S.multiint.double_cartesian",
       "block_id": "B.multiint",
-      "name": "二重积分（直角坐标，X 型/Y 型区域）",
+      "kind": "state",
+      "name": "直角坐标（X/Y 型区域）",
       "definition": "在直角坐标系下把二重积分化为关于 x、y 的累次积分（先对一个变量积分、再对另一个变量积分），并按区域是 X 型还是 Y 型确定积分限。",
       "signals": [
         "被求量是一个二重积分 ∬_D f(x,y)dσ",
@@ -49,7 +50,8 @@
     {
       "id": "S.multiint.change_order",
       "block_id": "B.multiint",
-      "name": "交换积分次序",
+      "kind": "state",
+      "name": "需要交换积分次序",
       "definition": "当给定的累次积分内层无法直接积出，或另一积分次序明显更省算时，依据积分区域把原累次积分改写成相反次序的累次积分。",
       "signals": [
         "题目已直接给出一个累次积分（形如 ∫dx∫f dy）要求计算或明确要求交换次序",
@@ -84,7 +86,8 @@
     {
       "id": "S.multiint.polar",
       "block_id": "B.multiint",
-      "name": "极坐标计算二重积分",
+      "kind": "state",
+      "name": "极坐标（圆/环/扇形区域）",
       "definition": "当二重积分的区域为圆、扇形、环形，或被积函数含 x²+y² 时，令 x=rcosθ、y=rsinθ、dσ=r dr dθ，把二重积分化为关于 r、θ 的累次积分。",
       "signals": [
         "积分区域是圆盘、圆环、扇形或由圆弧围成",
@@ -125,7 +128,8 @@
     {
       "id": "S.multiint.symmetry_simplify",
       "block_id": "B.multiint",
-      "name": "利用对称性简化",
+      "kind": "precheck",
+      "name": "区域或函数有对称性",
       "definition": "当积分区域关于某坐标轴、坐标面或原点对称且被积函数对相应变量有奇偶性时，判断哪些部分积分为 0、哪些可化为对称部分的两倍，从而化简积分。",
       "signals": [
         "积分区域关于 x 轴、y 轴、原点（或某坐标面）对称",
@@ -160,7 +164,8 @@
     {
       "id": "S.multiint.triple_cartesian",
       "block_id": "B.multiint",
-      "name": "三重积分（直角坐标，投影法/截面法）",
+      "kind": "state",
+      "name": "直角坐标（投影/截面）",
       "definition": "在直角坐标系下计算三重积分：投影法（先一后二）先对一个变量积分、再在投影域上作二重积分；截面法（先二后一）先在截面上作二重积分、再对第三个变量积分。",
       "signals": [
         "被求量是三重积分 ∭_Ω f dV，Ω 为空间立体",
@@ -199,6 +204,7 @@
     {
       "id": "S.multiint.cylindrical",
       "block_id": "B.multiint",
+      "kind": "state",
       "name": "柱坐标计算三重积分",
       "definition": "当空间立体在 xOy 面上的投影为圆/环形、边界含圆柱面时，令 x=rcosθ、y=rsinθ、z=z，体积元 dV=r dr dθ dz，把三重积分化为柱坐标下的累次积分。",
       "signals": [
@@ -233,6 +239,7 @@
     {
       "id": "S.multiint.spherical",
       "block_id": "B.multiint",
+      "kind": "state",
       "name": "球坐标计算三重积分",
       "definition": "当空间立体为球体、球壳或锥面与球面所围时，令 x=ρsinφcosθ、y=ρsinφsinθ、z=ρcosφ，体积元 dV=ρ²sinφ dρ dφ dθ，把三重积分化为球坐标下的累次积分。",
       "signals": [
@@ -263,6 +270,7 @@
     {
       "id": "S.multiint.geometric_application",
       "block_id": "B.multiint",
+      "kind": "goal",
       "name": "几何应用（体积等）",
       "definition": "用重积分求立体的体积等几何量：体积 = ∭_Ω dV，或由上下曲面的二重积分 ∬_D [z₂(x,y)−z₁(x,y)]dσ 表示。",
       "signals": [
@@ -303,6 +311,7 @@
     {
       "id": "S.multiint.physical_application",
       "block_id": "B.multiint",
+      "kind": "goal",
       "name": "物理应用（质量/质心/转动惯量）",
       "definition": "用重积分计算非均匀物体的质量（∭ρ dV）、质心坐标、转动惯量（如 ∭(x²+y²)ρ dV）等物理量，关键是写出正确的密度微元。",
       "signals": [

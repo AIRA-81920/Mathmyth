@@ -22,13 +22,21 @@ test('only valid encountered scenarios unlock recommendations and manual targets
   assert.ok(list.every(choice => !choice.scenarioName.includes('傅里叶')));
 });
 
-// 供题完整性与骨架覆盖分别检查。bankadv1–7 补题后 112 个情景全部有入口题池，
-// 新增缺口应触发显式复核。
+// 供题完整性与骨架覆盖分别检查。定积分任务层先落地、题库尚未补题的 11 个原子情景
+// 明确列在这里；每补完一个情景的入口题，就从清单里删掉，最终应回到空数组。
+const frameworkOnly = [
+  'S.defint.inner_derivative', 'S.defint.product_by_parts', 'S.defint.radical_integrand',
+  'S.defint.trig_power', 'S.defint.rational_integrand', 'S.defint.variable_limit_limit',
+  'S.defint.integral_mean_value', 'S.defint.integral_existence', 'S.defint.integral_constant_equation',
+  'S.defint.integral_param_value', 'S.defint.riemann_squeeze',
+  // 极限板块新增/恢复的三个前置情境，暂无入口题
+  'S.limit.epsilon_definition', 'S.limit.parameter_from_limit', 'S.limit.parametric_limit',
+].sort();
 test('every local pool stays ready with complete rounds across levels', async () => {
   const targets = await localTargets(skeleton);
   assert.ok(targets.length >= 26);
   const missing = [...skeleton.scenarioById.keys()].filter(id => !targets.some(t => t.scenarioId === id)).sort();
-  assert.deepEqual(missing, []);
+  assert.deepEqual(missing, frameworkOnly);
   for (const target of targets) {
     assert.equal(target.localReady, true);
     assert.ok(target.questionCount >= 1, `${target.scenarioId} 本地题池为空`);

@@ -1014,6 +1014,67 @@
       "origin_block_ids": [
         "B.hs_trig"
       ]
+    },
+    {
+      "id": "M.hs_radian_sector",
+      "name": "弧度制与扇形公式",
+      "aliases": [
+        "弧度制",
+        "扇形弧长",
+        "扇形面积"
+      ],
+      "one_liner": "把角统一换成弧度，用弧长等于圆心角绝对值乘半径、面积等于二分之一弧长乘半径直接求解。",
+      "block_ids": [
+        "B.hs_trig"
+      ],
+      "triggers": [
+        "出现弧度或角度弧度互化",
+        "要求求弧长、扇形面积或圆心角",
+        "出现扇形周长"
+      ],
+      "steps": [
+        "把角度换算成弧度",
+        "确定半径与圆心角",
+        "套弧长公式或扇形面积公式",
+        "周长类问题回代两条半径"
+      ],
+      "preconditions": [
+        "圆心角使用弧度制"
+      ],
+      "not_applicable": [
+        "非圆形的曲线弧"
+      ],
+      "pitfalls": [
+        "角度制直接代入公式",
+        "扇形周长漏加两条半径"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_trig_identity",
+          "note": "求扇形内三角值仍需回到同角关系。"
+        }
+      ],
+      "difficulty": 1,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "半径 2、圆心角 60° 的扇形面积是多少？",
+          "answer_sketch": "60° 换成 π/3，面积等于二分之一乘 π/3 乘 4，得 2π/3。",
+          "scenario_id": "S.hs_trig.radian_sector"
+        },
+        {
+          "statement": "扇形周长为 8、面积为 4，求圆心角。",
+          "answer_sketch": "设半径 r、弧长 l，列 2r+l=8 与 lr/2=4，解得 l=4、r=2，圆心角 2。",
+          "scenario_id": "S.hs_trig.radian_sector"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_trig"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_trig.radian_sector"
+      ]
     }
   ]
 }

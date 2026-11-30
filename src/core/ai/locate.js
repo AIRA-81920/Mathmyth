@@ -80,7 +80,19 @@ function locationRoutes(routes, encounters, source, skeleton) {
     if (!paths.length && failure) throw failure;
     return { ...route, paths };
   });
-  return validateQuestionRoutes(recovered, encounters, source);
+  // 不同题目之间互相隔离：一次回答里第 2 题的证据摘录不达标，不该把第 1 题也一起作废。
+  // 全部题目都无效时才整体失败，交给重试。
+  try { return validateQuestionRoutes(recovered, encounters, source); }
+  catch (error) {
+    const kept = [];
+    let lastError = error;
+    for (const route of recovered) {
+      try { kept.push(...validateQuestionRoutes([route], encounters, source)); }
+      catch (failure) { lastError = failure; }
+    }
+    if (!kept.length) throw lastError;
+    return kept;
+  }
 }
 
 const instruction = `你是 Mathmyth 的后台归位助手。只依据已完成题面和公开解答，记录这轮明确使用或解释过的知识；不要把所有理论可用的方法都当成用户见过的。不要修改解答，不评价学生掌握度，不编造骨架 ID。仅返回要求的合法 JSON，换模型也使用相同格式。`;

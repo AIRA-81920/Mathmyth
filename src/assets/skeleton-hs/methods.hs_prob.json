@@ -157,7 +157,8 @@
         "S.hs_prob.binomial",
         "S.hs_prob.classical",
         "S.hs_prob.distribution",
-        "S.hs_prob.binomial_dist"
+        "S.hs_prob.binomial_dist",
+        "S.hs_prob.hypergeometric"
       ],
       "triggers": [
         "出现选出或任取",
@@ -569,7 +570,8 @@
       "applies_to_scenarios": [
         "S.hs_prob.distribution",
         "S.hs_prob.expectation",
-        "S.hs_prob.binomial_dist"
+        "S.hs_prob.binomial_dist",
+        "S.hs_prob.hypergeometric"
       ],
       "triggers": [
         "要求求分布列",
@@ -638,7 +640,8 @@
       ],
       "applies_to_scenarios": [
         "S.hs_prob.expectation",
-        "S.hs_prob.binomial_dist"
+        "S.hs_prob.binomial_dist",
+        "S.hs_prob.hypergeometric"
       ],
       "triggers": [
         "要求求期望或方差",
@@ -1021,6 +1024,304 @@
       ],
       "origin_block_ids": [
         "B.hs_prob"
+      ]
+    },
+    {
+      "id": "M.hs_hypergeometric",
+      "name": "超几何分布",
+      "aliases": [
+        "超几何分布",
+        "不放回抽样分布"
+      ],
+      "one_liner": "从含 M 件次品的 N 件产品中不放回取 n 件，用组合数写出恰有 k 件次品的概率并求期望。",
+      "block_ids": [
+        "B.hs_prob"
+      ],
+      "triggers": [
+        "出现不放回抽取",
+        "总体分成两类",
+        "要求抽到某类件数的分布列"
+      ],
+      "steps": [
+        "确认总体分两类且不放回",
+        "用组合数写出恰有 k 件的概率",
+        "列出分布列并检验概率和为一",
+        "用期望公式求期望"
+      ],
+      "preconditions": [
+        "不放回抽取",
+        "总体只有两类"
+      ],
+      "not_applicable": [
+        "有放回抽取（用二项分布）",
+        "总体多于两类"
+      ],
+      "pitfalls": [
+        "与二项分布混用",
+        "组合数的上下标写反"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.hs_binomial_dist",
+          "note": "分布的两条路径：有放回用二项分布，不放回用超几何分布。"
+        },
+        {
+          "type": "compose",
+          "target": "M.hs_combination",
+          "note": "概率计算全部依赖组合数。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "10 件产品中有 3 件次品，任取 4 件，求次品件数的分布列与期望。",
+          "answer_sketch": "按超几何分布写出各取值的组合数概率，期望为 4 乘 3/10 等于 1.2。",
+          "scenario_id": "S.hs_prob.hypergeometric"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_prob"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_prob.hypergeometric"
+      ]
+    },
+    {
+      "id": "M.hs_residual",
+      "name": "残差分析与决定系数",
+      "aliases": [
+        "残差",
+        "决定系数",
+        "拟合效果"
+      ],
+      "one_liner": "用回归方程算预测值得到残差平方和，再用决定系数判断模型拟合的好坏。",
+      "block_ids": [
+        "B.hs_prob"
+      ],
+      "triggers": [
+        "要求判断回归方程的拟合效果",
+        "给出残差数据",
+        "要求比较两个回归模型"
+      ],
+      "steps": [
+        "用回归方程算出各点预测值",
+        "求残差与残差平方和",
+        "求总离差平方和",
+        "用决定系数解释拟合效果"
+      ],
+      "preconditions": [
+        "已求出回归方程"
+      ],
+      "not_applicable": [
+        "非线性模型直接套用线性决定系数"
+      ],
+      "pitfalls": [
+        "把决定系数当成相关系数",
+        "残差顺序与数据顺序错位"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_regression",
+          "note": "先求回归方程，再做残差分析。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "给出 4 组数据求回归方程，并计算决定系数判断拟合效果。",
+          "answer_sketch": "先求斜率与截距，再算残差平方和与总离差平方和，用一减比值得到决定系数。",
+          "scenario_id": "S.hs_prob.regression"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_prob"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_prob.regression"
+      ]
+    },
+    {
+      "id": "M.hs_bundle",
+      "name": "捆绑法",
+      "aliases": [
+        "捆绑法",
+        "相邻问题"
+      ],
+      "one_liner": "要求某些元素必须相邻时，把它们捆成一个整体参与排列，再乘整体内部的排列数。",
+      "block_ids": [
+        "B.hs_prob"
+      ],
+      "triggers": [
+        "出现「相邻」「连在一起」「必须挨着」"
+      ],
+      "steps": [
+        "把要求相邻的元素捆成一个整体",
+        "与其他元素一起排列",
+        "乘整体内部的排列数",
+        "检查整体内部是否有指定顺序"
+      ],
+      "preconditions": [
+        "相邻要求明确"
+      ],
+      "not_applicable": [
+        "要求互不相邻"
+      ],
+      "pitfalls": [
+        "忘记乘整体内部的排列数",
+        "多个整体时重复计算"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_permutation",
+          "note": "整体排列仍用排列数计算。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_gap",
+          "note": "相邻与不相邻的两条路径：相邻用捆绑，不相邻用插空。"
+        }
+      ],
+      "difficulty": 2,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "甲乙丙丁戊五人排成一排，甲乙必须相邻，有多少种排法？",
+          "answer_sketch": "把甲乙捆绑，与其余三人共四个整体排列，再乘甲乙内部两种顺序，得 48。",
+          "scenario_id": "S.hs_prob.permutation"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_prob"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_prob.permutation"
+      ]
+    },
+    {
+      "id": "M.hs_gap",
+      "name": "插空法",
+      "aliases": [
+        "插空法",
+        "不相邻问题"
+      ],
+      "one_liner": "要求某些元素互不相邻时，先排其余元素，再把它们插入形成的空隙中。",
+      "block_ids": [
+        "B.hs_prob"
+      ],
+      "triggers": [
+        "出现「不相邻」「不能挨着」「之间至少隔一个」"
+      ],
+      "steps": [
+        "先排没有限制的元素",
+        "数出可插入的空隙（含两端）",
+        "从空隙中选位置插入",
+        "检查空隙数是否足够"
+      ],
+      "preconditions": [
+        "空隙数不少于待插入元素数"
+      ],
+      "not_applicable": [
+        "要求相邻",
+        "圆形排列未换算空隙"
+      ],
+      "pitfalls": [
+        "漏算两端空隙",
+        "圆形排列时空隙数算错"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_permutation",
+          "note": "插入位置用排列或组合数计算。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_bundle",
+          "note": "相邻与不相邻的两条路径：相邻用捆绑，不相邻用插空。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "甲乙丙丁戊五人排成一排，甲乙不相邻，有多少种排法？",
+          "answer_sketch": "先排其余三人形成四个空隙，从四个空隙中选两个安排甲乙，得 72。",
+          "scenario_id": "S.hs_prob.permutation"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_prob"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_prob.permutation"
+      ]
+    },
+    {
+      "id": "M.hs_partition",
+      "name": "隔板法",
+      "aliases": [
+        "隔板法",
+        "名额分配",
+        "相同元素分配"
+      ],
+      "one_liner": "把 n 个相同元素分给 m 个对象且每个至少一个，等价于在 n-1 个空隙中插入 m-1 块隔板。",
+      "block_ids": [
+        "B.hs_prob"
+      ],
+      "triggers": [
+        "出现相同元素分配",
+        "要求每组至少一个",
+        "出现名额分配或方程正整数解"
+      ],
+      "steps": [
+        "确认元素相同且组有标号",
+        "写出「n 个元素分 m 组」的结构",
+        "用组合数在空隙中选隔板位置",
+        "允许空组时先借后还"
+      ],
+      "preconditions": [
+        "元素不可区分",
+        "各组有标号"
+      ],
+      "not_applicable": [
+        "元素不同（用分组分配）",
+        "每组有上限且不可转化"
+      ],
+      "pitfalls": [
+        "允许空组时忘记先补再分",
+        "把不同元素当作相同"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.hs_combination",
+          "note": "分配问题的两条路径：元素不同先分组，元素相同用隔板。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "10 个名额分给 3 个班，每班至少 1 个，有多少种分法？",
+          "answer_sketch": "在 9 个空隙中插入 2 块隔板，得 36 种。",
+          "scenario_id": "S.hs_prob.combination"
+        },
+        {
+          "statement": "方程 x+y+z=10 的正整数解有多少组？",
+          "answer_sketch": "等价于 10 个相同元素分 3 组，每组件至少 1，得 36 组。",
+          "scenario_id": "S.hs_prob.combination"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_prob"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_prob.combination"
       ]
     }
   ]

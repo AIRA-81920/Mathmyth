@@ -43,7 +43,8 @@
           "priority": 3,
           "when_to_prefer": "所求角可写成已知角的和或差时，先凑角再套和差角公式。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.identity_transform",
@@ -92,7 +93,8 @@
           "priority": 4,
           "when_to_prefer": "非特殊角的乘积型求值，先凑出可约的角再逐项消去。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.auxiliary_angle",
@@ -141,7 +143,8 @@
           "priority": 4,
           "when_to_prefer": "要求取得最值的自变量集合时，令相位等于最值对应的角再写通解。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.angle_relation",
@@ -181,7 +184,8 @@
           "priority": 3,
           "when_to_prefer": "已知一个函数值求同角另一个值时，用平方关系补齐并靠范围定号。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.graph_property",
@@ -225,7 +229,8 @@
           "priority": 3,
           "when_to_prefer": "求对称轴或最值点时，令相位等于相应特殊角再写含整数 k 的通解。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.graph_transform",
@@ -269,7 +274,8 @@
           "priority": 3,
           "when_to_prefer": "图象给的是相邻零点或对称轴间距时，由该距离反推周期进而定频率。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.omega_param",
@@ -314,7 +320,8 @@
           "priority": 4,
           "when_to_prefer": "零点个数问题先写出通解，再数落在区间内的解的个数。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.trig_equation",
@@ -354,7 +361,8 @@
           "priority": 3,
           "when_to_prefer": "方程含正弦余弦混合项时，先化一成一个三角函数再解。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.sine_cosine_rule",
@@ -403,7 +411,8 @@
           "priority": 4,
           "when_to_prefer": "已知两边及夹角的求值题常顺带求面积，可直接用面积公式收尾。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.triangle_shape",
@@ -448,7 +457,8 @@
           "priority": 4,
           "when_to_prefer": "若等式含面积或可化为面积形式，用面积公式与边角关系联立判断。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.area",
@@ -488,7 +498,8 @@
           "priority": 3,
           "when_to_prefer": "给的是两角一边时，用正弦定理补齐边再代面积公式。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.triangle_extremum",
@@ -537,7 +548,8 @@
           "priority": 4,
           "when_to_prefer": "目标量含面积时，先写出面积关于角的表达式再求最值。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.multi_triangle",
@@ -582,7 +594,8 @@
           "priority": 4,
           "when_to_prefer": "两三角形共高或共角时，用面积比替代长度比可减少计算。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.measurement",
@@ -627,7 +640,8 @@
           "priority": 4,
           "when_to_prefer": "题目顺带求占地或覆盖面积时，用面积公式收尾。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_trig.trig_model",
@@ -667,7 +681,37 @@
           "priority": 3,
           "when_to_prefer": "求某时刻的值或最值时刻时，把相位整体代入再解方程。"
         }
-      ]
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_trig.radian_sector",
+      "block_id": "B.hs_trig",
+      "name": "弧度制与扇形弧长面积",
+      "definition": "涉及角度与弧度互化、弧长、扇形面积与周长的问题。",
+      "signals": [
+        "出现弧度或角度弧度互化",
+        "要求求弧长、扇形面积或圆心角",
+        "出现扇形周长"
+      ],
+      "recognition_examples": [
+        "半径 $2$、圆心角 $60^{\\circ}$ 的扇形面积是多少？",
+        "扇形周长为 $8$、面积为 $4$，求圆心角。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_trig.identity_eval",
+          "how": "那里求三角函数值，这里只做弧长面积与角度换算。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_radian_sector",
+          "priority": 1,
+          "when_to_prefer": "只要弧长、面积或周长，统一换成弧度后套公式。"
+        }
+      ],
+      "kind": "state"
     }
   ]
 }

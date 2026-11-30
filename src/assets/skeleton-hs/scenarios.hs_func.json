@@ -53,7 +53,8 @@
           "priority": 4,
           "when_to_prefer": "抽象集合关系题用韦恩图或数轴示意，能快速排除错误选项。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.condition_judge",
@@ -102,7 +103,8 @@
           "priority": 4,
           "when_to_prefer": "把 p、q 写成集合后，用子集包含关系反推参数范围最直接。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.quantifier_negation",
@@ -147,7 +149,8 @@
           "priority": 4,
           "when_to_prefer": "存在性问题化为求最值时，用基本不等式或配凑直接得到临界值。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.new_definition_set",
@@ -186,7 +189,8 @@
           "priority": 3,
           "when_to_prefer": "新集合的成员条件可化为一元二次不等式时，先解出范围再取整或取交。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.inequality_solve",
@@ -235,7 +239,8 @@
           "priority": 4,
           "when_to_prefer": "含绝对值或指数结构的二次型不等式，先整体换元化为标准一元二次不等式。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.quadratic_root_dist",
@@ -284,7 +289,8 @@
           "priority": 4,
           "when_to_prefer": "两根与某常数的大小关系不明确时，按判别式符号与根区间分段。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.basic_inequality",
@@ -333,7 +339,8 @@
           "priority": 4,
           "when_to_prefer": "能用对勾函数或图象看出单调性时，画图确认最值点比纯代数更稳。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.inequality_property",
@@ -373,7 +380,8 @@
           "priority": 3,
           "when_to_prefer": "结论可化为一正二定的最值形式时，用基本不等式给出下界或上界。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.domain",
@@ -417,7 +425,8 @@
           "priority": 3,
           "when_to_prefer": "二次项系数含参数并要求恒非负时，按系数为零与不为零分两类讨论。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.expression",
@@ -457,7 +466,8 @@
           "priority": 3,
           "when_to_prefer": "出现 f(x) 与 f(-x) 或 f(1/x) 成对时，用赋值构造第二个方程后联立消元。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.value_range",
@@ -506,7 +516,8 @@
           "priority": 4,
           "when_to_prefer": "分式型可反解出 x 关于 y 的表达式，用 x 的定义域反推 y 的范围。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.piecewise",
@@ -551,7 +562,8 @@
           "priority": 4,
           "when_to_prefer": "需要比较两处函数值时，先判断各段单调性再定大小，避免逐段代入。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.abstract_function",
@@ -596,7 +608,8 @@
           "priority": 4,
           "when_to_prefer": "关系式形如 f(a+x)=f(a-x) 时，先翻译成对称轴再推性质。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.parity_period",
@@ -641,7 +654,8 @@
           "priority": 4,
           "when_to_prefer": "抽象关系推不出时，画一个满足条件的示意图象帮助判断结论方向。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.monotonicity",
@@ -690,7 +704,8 @@
           "priority": 4,
           "when_to_prefer": "抽象不等式解集难算时，画出满足条件的图象示意确定取值范围。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.graph_transform",
@@ -743,7 +758,8 @@
           "priority": 4,
           "when_to_prefer": "含复合或带绝对值的结构，先换元化简再判断变换顺序。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.symmetry",
@@ -792,7 +808,8 @@
           "priority": 4,
           "when_to_prefer": "分式或无理函数求对称中心，用图象特征或分离常数观察更直观。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.exp_log_calc",
@@ -832,7 +849,8 @@
           "priority": 3,
           "when_to_prefer": "数值估算类题用图象或已知特殊值定位，避免展开计算。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.exp_log_compare",
@@ -881,7 +899,8 @@
           "priority": 4,
           "when_to_prefer": "能构造同一个递增或递减函数时，用单调性把函数值大小转为自变量大小。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.exp_log_graph",
@@ -935,7 +954,8 @@
           "priority": 5,
           "when_to_prefer": "解析式含平移时，先化成 a 的 x 减 h 次幂再加 k 的形式定平移量。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.zero_point",
@@ -989,7 +1009,8 @@
           "priority": 5,
           "when_to_prefer": "零点条件落在二次式上时，直接用判别式与端点值定参数范围更快。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_func.function_model",
@@ -1038,7 +1059,128 @@
           "priority": 4,
           "when_to_prefer": "模型在可行域内单调时，最优点一定落在端点，代入端点比较即可。"
         }
-      ]
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_func.power_function",
+      "block_id": "B.hs_func",
+      "name": "幂函数的图象与性质",
+      "definition": "题面给出形如 x 的常数次幂的函数，要求比较大小、判断图象、求解析式或参数。",
+      "signals": [
+        "出现 x 的常数次幂",
+        "要求比较两个幂值的大小",
+        "给出图象反求指数范围",
+        "已知幂函数过某点求参数"
+      ],
+      "recognition_examples": [
+        "比较 $0.8^{-0.5}$ 与 $1.2^{-0.5}$ 的大小。",
+        "已知幂函数 $f(x)=x^{\\alpha}$ 的图象过点 $(2,\\sqrt{2})$，求 $f(4)$。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_func.exp_log_graph",
+          "how": "底数为常数、指数为变量的是指数函数；这里指数为常数、底数为变量。"
+        },
+        {
+          "scenario_id": "S.hs_func.exp_log_compare",
+          "how": "指对幂比较都落在这里时，先看是否同指数或同底数：同指数比底数归幂函数。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_power_function",
+          "priority": 1,
+          "when_to_prefer": "解析式已经是标准幂形式，直接按指数分类判断单调性。"
+        },
+        {
+          "method_id": "M.hs_exp_log_compare",
+          "priority": 2,
+          "when_to_prefer": "需要借助中间量或图象比较时用指对幂比较。"
+        },
+        {
+          "method_id": "M.hs_number_shape",
+          "priority": 3,
+          "when_to_prefer": "给图象判断指数范围时先画草图再定位置。"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_func.bisection",
+      "block_id": "B.hs_func",
+      "name": "二分法求方程近似解",
+      "definition": "要求用二分法求方程在给定区间内的近似解，或判断二分次数与精度关系。",
+      "signals": [
+        "出现二分法字样",
+        "给出精度要求",
+        "已给零点所在区间"
+      ],
+      "recognition_examples": [
+        "用二分法求方程 $x^{3}+x-1=0$ 在区间 $(0,1)$ 内的近似解（精度 $0.1$）。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_func.zero_point",
+          "how": "那里判断零点存在与个数，这里要求逼近出具体近似值。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_bisection",
+          "priority": 1,
+          "when_to_prefer": "区间端点异号且只要近似值时直接用二分法。"
+        },
+        {
+          "method_id": "M.hs_zero_point",
+          "priority": 2,
+          "when_to_prefer": "先要确认零点确实落在该区间，用零点存在定理铺垫。"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_func.quadratic_extremum",
+      "block_id": "B.hs_func",
+      "name": "二次函数在闭区间上的最值",
+      "definition": "二次函数在给定闭区间上求最大值或最小值，常含参数（动轴或动区间）。",
+      "signals": [
+        "二次函数与闭区间同时出现",
+        "对称轴含参数",
+        "区间端点含参数"
+      ],
+      "recognition_examples": [
+        "求 $f(x)=x^{2}-2ax$ 在区间 $[0,2]$ 上的最小值。",
+        "已知 $f(x)=x^{2}+2x$ 在区间 $[t,t+1]$ 上的最小值为 $-1$，求 $t$。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_func.value_range",
+          "how": "那里求整体值域，这里限定闭区间且必须按对称轴位置分类。"
+        },
+        {
+          "scenario_id": "S.hs_deriv.extremum",
+          "how": "那里用导数求极值，这里二次函数直接配方比较端点。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_quadratic_extremum",
+          "priority": 1,
+          "when_to_prefer": "二次函数加闭区间，直接配方后按对称轴位置分类。"
+        },
+        {
+          "method_id": "M.hs_classification",
+          "priority": 2,
+          "when_to_prefer": "参数使对称轴或区间位置不定时，按位置分段讨论。"
+        },
+        {
+          "method_id": "M.hs_number_shape",
+          "priority": 3,
+          "when_to_prefer": "画草图确认顶点与端点高低，避免分类遗漏。"
+        }
+      ],
+      "kind": "state"
     }
   ]
 }

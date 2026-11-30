@@ -39,7 +39,8 @@
           "priority": 3,
           "when_to_prefer": "题目要求判定数列类型或比较项大小时，用相邻项比较与中项性质定论。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.an_sn",
@@ -83,7 +84,8 @@
           "priority": 3,
           "when_to_prefer": "算出通项后需要确认是等差或等比时，用基本量关系验证。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.recurrence",
@@ -127,12 +129,13 @@
           "priority": 3,
           "when_to_prefer": "构造等比时所需常数未知，设出参数再代回验证即可定值。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.construct_seq",
       "block_id": "B.hs_seq",
-      "name": "构造新数列（等差化与等比化）",
+      "name": "一阶线性递推（可构造等比）",
       "definition": "题面要求在递推式两边作变形，构造出等差或等比数列后再求通项。",
       "signals": [
         "递推式中含相邻项的乘积或商",
@@ -166,8 +169,14 @@
           "method_id": "M.hs_undetermined_coeff",
           "priority": 3,
           "when_to_prefer": "构造目标含待定常数时，设参后代入原递推比对系数定值。"
+        },
+        {
+          "method_id": "M.hs_constant_seq",
+          "priority": 3,
+          "when_to_prefer": "同除后相邻项相等时，构造常数列比构造等比更短。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.sum_formula",
@@ -207,7 +216,8 @@
           "priority": 3,
           "when_to_prefer": "并项后若出现等差乘等比结构，改用错位相减求该部分。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.sum_telescoping",
@@ -251,7 +261,8 @@
           "priority": 3,
           "when_to_prefer": "分母因子间隔不统一时，按间隔分类写出不同的裂项系数。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.sum_mismatch",
@@ -291,7 +302,8 @@
           "priority": 3,
           "when_to_prefer": "相减后出现等比数列，用等比求和公式并检验公比是否等于 1。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.property",
@@ -331,7 +343,8 @@
           "priority": 3,
           "when_to_prefer": "通项是二次型时可借用函数单调性视角，但要回到正整数点取值。"
         }
-      ]
+      ],
+      "kind": "goal"
     },
     {
       "id": "S.hs_seq.inequality",
@@ -389,7 +402,8 @@
           "priority": 5,
           "when_to_prefer": "遇到和式比项数的极限型问题时，可作速算验证，但不作为解答书写依据。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.induction",
@@ -429,7 +443,8 @@
           "priority": 3,
           "when_to_prefer": "递推型结论可先把相邻项的差写出，再与归纳假设对接。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_seq.model",
@@ -469,7 +484,113 @@
           "priority": 3,
           "when_to_prefer": "要求累计总额（如还款总额）时，对等比或等差部分分别求和。"
         }
-      ]
+      ],
+      "kind": "goal"
+    },
+    {
+      "id": "S.hs_seq.sum_reverse",
+      "block_id": "B.hs_seq",
+      "name": "倒序相加求和",
+      "definition": "通项具有首尾配对和为常数的结构，把和式倒序后相加求和。",
+      "signals": [
+        "给出首尾配对为常数的条件",
+        "出现 f(k) 与 f(n+1-k) 的关系",
+        "组合数求和需要配对"
+      ],
+      "recognition_examples": [
+        "已知 $f(x)+f(1-x)=2$，求 $f(\\frac{1}{101})+f(\\frac{2}{101})+\\cdots+f(\\frac{100}{101})$。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_seq.sum_formula",
+          "how": "那里通项可拆分或套公式，这里必须首尾配对才成立。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_reverse_sum",
+          "priority": 1,
+          "when_to_prefer": "看到首尾配对为定值，直接正序加倒序。"
+        },
+        {
+          "method_id": "M.hs_sum_group",
+          "priority": 2,
+          "when_to_prefer": "配对后剩余部分若可拆分，用分组求和收尾。"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_seq.odd_even",
+      "block_id": "B.hs_seq",
+      "name": "隔项递推与奇偶项数列",
+      "definition": "递推跨两项或含负一的 n 次幂，需要按 n 的奇偶拆成两个子数列分别求通项。",
+      "signals": [
+        "递推中出现 a(n+2) 与 a(n) 的关系",
+        "递推含 (-1)^n",
+        "相邻两项符号交替"
+      ],
+      "recognition_examples": [
+        "已知 $a_1=1$、$a_{n+1}+a_n=2n$，求 $a_n$。",
+        "已知 $a_1=1$、$a_{n+2}=a_n+2$，求 $a_n$。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_seq.recurrence",
+          "how": "那里递推只涉及相邻两项，这里跨项必须拆奇偶。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_odd_even_recurrence",
+          "priority": 1,
+          "when_to_prefer": "递推跨两项或带负号交替，直接按奇偶拆分。"
+        },
+        {
+          "method_id": "M.hs_basic_quantity",
+          "priority": 2,
+          "when_to_prefer": "拆出的子数列若为等差等比，用基本量法求通项。"
+        },
+        {
+          "method_id": "M.hs_sum_group",
+          "priority": 3,
+          "when_to_prefer": "要求前 n 项和时按奇偶分组求和。"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_seq.periodic",
+      "block_id": "B.hs_seq",
+      "name": "周期数列",
+      "definition": "递推使数列的项周期性重复，要求求大下标项或前 n 项和。",
+      "signals": [
+        "递推为分式或含倒数",
+        "要求求很大的下标项",
+        "算出的项开始重复"
+      ],
+      "recognition_examples": [
+        "已知 $a_1=2$、$a_{n+1}=\\frac{1}{1-a_n}$，求 $a_{2026}$。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_seq.recurrence",
+          "how": "那里要求一般通项公式，这里项会重复，只需找周期。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_periodic_seq",
+          "priority": 1,
+          "when_to_prefer": "递推结构使项快速重复时，先算若干项找周期。"
+        },
+        {
+          "method_id": "M.hs_sum_group",
+          "priority": 2,
+          "when_to_prefer": "求前 n 项和时把每个周期当作一组。"
+        }
+      ],
+      "kind": "state"
     }
   ]
 }

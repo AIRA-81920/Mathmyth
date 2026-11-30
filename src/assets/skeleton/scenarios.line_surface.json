@@ -4,6 +4,7 @@
     {
       "id": "S.line_surface.curve_integral_first_kind",
       "block_id": "B.line_surface",
+      "kind": "goal",
       "name": "第一类曲线积分（对弧长）",
       "definition": "沿一条平面或空间曲线 L 对弧长 ds 的积分 ∫_L f(x,y)ds，积分值与曲线方向无关，常用于计算曲线质量、弧长加权平均等。",
       "signals": [
@@ -45,6 +46,7 @@
     {
       "id": "S.line_surface.curve_integral_second_kind",
       "block_id": "B.line_surface",
+      "kind": "state",
       "name": "第二类曲线积分（对坐标，直接计算）",
       "definition": "沿有向曲线 L 对坐标的积分 ∫_L P(x,y)dx+Q(x,y)dy（空间情形再加 R dz），积分值随曲线方向反向而变号，常用于计算变力做功、环流。",
       "signals": [
@@ -85,7 +87,8 @@
     {
       "id": "S.line_surface.green_theorem",
       "block_id": "B.line_surface",
-      "name": "格林公式（封闭曲线）",
+      "kind": "state",
+      "name": "封闭曲线（可用格林公式）",
       "definition": "对平面封闭曲线 L 上的第二类曲线积分，用格林公式化为其围成区域 D 上的二重积分计算；曲线不封闭时可通过补线化为封闭。",
       "signals": [
         "积分曲线 L 为封闭曲线，或补一条简单线段后可以封闭",
@@ -130,6 +133,7 @@
     {
       "id": "S.line_surface.path_independence",
       "block_id": "B.line_surface",
+      "kind": "state",
       "name": "曲线积分与路径无关",
       "definition": "判断第二类曲线积分是否只依赖起点与终点，并在无关时用势函数或改走最简路径求值。",
       "signals": [
@@ -170,6 +174,7 @@
     {
       "id": "S.line_surface.surface_integral_first_kind",
       "block_id": "B.line_surface",
+      "kind": "goal",
       "name": "第一类曲面积分（对面积）",
       "definition": "沿曲面 Σ 对面积 dS 的积分 ∬_Σ f(x,y,z)dS，积分值与曲面所取的侧无关，常用于计算曲面质量、面积加权平均等。",
       "signals": [
@@ -210,6 +215,7 @@
     {
       "id": "S.line_surface.surface_integral_second_kind",
       "block_id": "B.line_surface",
+      "kind": "state",
       "name": "第二类曲面积分（对坐标，直接投影）",
       "definition": "沿有向曲面 Σ 对坐标的曲面积分 ∬_Σ P dydz + Q dzdx + R dxdy，积分值随曲面所取的侧反向而变号，常用于计算流量。",
       "signals": [
@@ -245,7 +251,8 @@
     {
       "id": "S.line_surface.gauss_theorem",
       "block_id": "B.line_surface",
-      "name": "高斯公式",
+      "kind": "state",
+      "name": "封闭曲面（可用高斯公式）",
       "definition": "对闭曲面 Σ 上的第二类曲面积分，用高斯公式化为其围成空间区域 Ω 上的三重积分计算；曲面不封闭时可补面化为封闭。",
       "signals": [
         "积分曲面 Σ 为封闭曲面，或补一片简单曲面后可以封闭",
@@ -285,7 +292,8 @@
     {
       "id": "S.line_surface.stokes_theorem",
       "block_id": "B.line_surface",
-      "name": "斯托克斯公式",
+      "kind": "state",
+      "name": "空间闭曲线（可用斯托克斯公式）",
       "definition": "对空间闭曲线 Γ 上的第二类曲线积分，用斯托克斯公式化为以 Γ 为边界的曲面 Σ 上的第二类曲面积分（旋度的通量）计算。",
       "signals": [
         "积分曲线 Γ 是空间中的封闭曲线，或补线后可以封闭",
@@ -325,6 +333,7 @@
     {
       "id": "S.line_surface.divergence_curl",
       "block_id": "B.line_surface",
+      "kind": "goal",
       "name": "散度与旋度",
       "definition": "计算向量场的散度与旋度，并据此判断场的有源性、有旋性以及是否为保守场（有势场）。",
       "signals": [

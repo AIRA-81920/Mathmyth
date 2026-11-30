@@ -4,6 +4,7 @@
     {
       "id": "S.multivar.binary_limit",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "二元函数极限",
       "definition": "求二元函数在某点（通常是原点）的二重极限，需判断极限是否存在并求出极限值。",
       "signals": [
@@ -60,6 +61,7 @@
     {
       "id": "S.multivar.continuity",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "二元函数连续性",
       "definition": "判断二元函数在某点是否连续（该点极限存在且等于函数值），或确定参数使函数在该点连续。",
       "signals": [
@@ -100,6 +102,7 @@
     {
       "id": "S.multivar.partial_derivative",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "显式偏导数计算",
       "definition": "对显式给出的多元函数，直接计算其一阶或高阶偏导数（在某点或一般点）。",
       "signals": [
@@ -139,6 +142,7 @@
     {
       "id": "S.multivar.composite_derivative",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "多元复合函数求导",
       "definition": "求由若干多元函数复合而成的函数（中间变量为多元函数）的偏导数或全导数。",
       "signals": [
@@ -178,6 +182,7 @@
     {
       "id": "S.multivar.implicit_derivative",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "隐函数求导（单方程/方程组）",
       "definition": "由方程 F(x,y,z)=0 或方程组确定的隐函数，求其偏导数或全微分。",
       "signals": [
@@ -213,6 +218,7 @@
     {
       "id": "S.multivar.total_differential",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "全微分与可微性判定",
       "definition": "求函数的全微分 dz，或判定函数在某点是否可微、确定参数使其可微。",
       "signals": [
@@ -248,6 +254,7 @@
     {
       "id": "S.multivar.directional_gradient",
       "block_id": "B.multivar",
+      "kind": "goal",
       "name": "方向导数与梯度",
       "definition": "求函数在某点沿指定方向的方向导数、梯度，或利用它们求最大变化率及其方向。",
       "signals": [
@@ -283,6 +290,7 @@
     {
       "id": "S.multivar.space_curve_tangent",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "空间曲线的切线与法平面",
       "definition": "求空间曲线在某点处的切向量、切线方程与法平面方程。",
       "signals": [
@@ -318,6 +326,7 @@
     {
       "id": "S.multivar.surface_tangent",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "曲面的切平面与法线",
       "definition": "求曲面在某点处的法向量、切平面方程与法线方程。",
       "signals": [
@@ -348,6 +357,7 @@
     {
       "id": "S.multivar.unconditional_extremum",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "无条件极值",
       "definition": "求多元函数（无附加约束）的极值点与极值。",
       "signals": [
@@ -382,6 +392,7 @@
     {
       "id": "S.multivar.conditional_extremum",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "条件极值",
       "definition": "在等式约束条件下求目标函数的极值（条件极值）。",
       "signals": [
@@ -421,6 +432,7 @@
     {
       "id": "S.multivar.closed_region_extremum",
       "block_id": "B.multivar",
+      "kind": "state",
       "name": "有界闭域上的最值",
       "definition": "求连续函数在有界闭区域上的最大值与最小值。",
       "signals": [

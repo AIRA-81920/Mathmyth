@@ -21,8 +21,8 @@ test('全部高中题库只使用高中骨架节点，路线首步与入口一�
     assert.ok(bank.questions.length > 0, name);
     totalQuestions += bank.questions.length;
     assert.equal(bank.taxonomy.blocks.length, 7, name);
-    assert.equal(bank.taxonomy.groups.length, 28, name);
-    assert.equal(bank.taxonomy.scenarios.length, 110, name);
+    assert.equal(bank.taxonomy.groups.length, 32, name);
+    assert.equal(bank.taxonomy.scenarios.length, 119, name);
     for (const question of bank.questions) {
       assert.ok(skeleton.scenarioById.has(question.entranceScenarioId), `${name}:${question.entranceScenarioId}`);
       assert.match(question.questionKey, /^[a-f0-9]{64}$/);

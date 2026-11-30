@@ -4,6 +4,7 @@
     {
       "id": "S.ode.separable",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "可分离变量方程",
       "definition": "一阶方程能整理成 dy/dx=f(x)g(y)（或 M(x)N(y)dx+P(x)Q(y)dy=0）的形式，使含 x 与含 y 的因子可分别移到等号两侧后各自积分。",
       "signals": [
@@ -38,6 +39,7 @@
     {
       "id": "S.ode.homogeneous_first_order",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "一阶齐次方程",
       "definition": "形如 dy/dx=φ(y/x)（即 x、y 的零次齐次结构）的一阶方程，经换元 u=y/x 化为可分离变量方程求解。",
       "signals": [
@@ -77,6 +79,7 @@
     {
       "id": "S.ode.linear_first_order",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "一阶线性方程",
       "definition": "关于未知函数 y 及其一阶导数均为一次的方程，标准形为 y'+P(x)y=Q(x)。",
       "signals": [
@@ -116,6 +119,7 @@
     {
       "id": "S.ode.bernoulli",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "伯努利方程",
       "definition": "形如 y'+P(x)y=Q(x)y^n（n≠0、1）的非线性一阶方程，经换元 z=y^{1−n} 化为关于 z 的一阶线性方程。",
       "signals": [
@@ -151,6 +155,7 @@
     {
       "id": "S.ode.reducible_higher_order",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "可降阶的高阶方程",
       "definition": "二阶及以上、因缺少自变量或未知函数（y''=f(x) 型、缺 y 型、缺 x 型三类）而可用代换把阶数降为一阶的方程。",
       "signals": [
@@ -182,6 +187,7 @@
     {
       "id": "S.ode.second_order_homogeneous",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "二阶常系数齐次线性方程",
       "definition": "形如 y''+py'+qy=0（p、q 为常数）的二阶线性齐次方程，由特征方程 r²+pr+q=0 的根类型直接写出通解。",
       "signals": [
@@ -221,6 +227,7 @@
     {
       "id": "S.ode.second_order_nonhomogeneous",
       "block_id": "B.ode",
+      "kind": "state",
       "name": "二阶常系数非齐次线性方程",
       "definition": "形如 y''+py'+qy=f(x)（p、q 为常数，f(x)≠0）的方程，用待定系数法求特解并与齐次通解叠加得通解。",
       "signals": [
@@ -256,6 +263,7 @@
     {
       "id": "S.ode.reverse_from_solution",
       "block_id": "B.ode",
+      "kind": "goal",
       "name": "已知通解反求方程",
       "definition": "已知含若干独立任意常数的通解表达式，要求消去这些常数，反求它所满足的微分方程。",
       "signals": [
@@ -291,6 +299,7 @@
     {
       "id": "S.ode.modeling",
       "block_id": "B.ode",
+      "kind": "goal",
       "name": "微分方程建模应用（几何/物理）",
       "definition": "由几何条件（切线斜率、面积、弧长等）或物理规律（变化率与当前量成正比等）列出微分方程（常含初值），再用相应解法求解。",
       "signals": [

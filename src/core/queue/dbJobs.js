@@ -284,35 +284,57 @@ export function retryQuestionRoutes(engine, messageId) {
 }
 
 // 取消（界面正忙、切会话等）不该消耗"模型调用"次数——那 3 次留给真失败。
-// 但以前取消会把 attempts 减回去，于是 task 可以无限 pending，界面永远"整理中"。
-// 现在取消单独计数，超过 MAX_CANCELS 就判为 failed，让用户能点"重新整理"。
-export const MAX_CANCELS = 6;
-export function failJob(engine, claim, { cancelled = false } = {}) {
+// 更不该把任务判死：用户只是在正常切会话/提问，这不是题目整理失败。
+// 以前取消累积到 MAX_CANCELS 就写 status='failed'，结果用户越活跃，历史题目的
+// 路径越早变成"永远整理不出来"。现在取消只延后，任务始终回到 pending。
+export function failJob(engine, claim, { cancelled = false, reason = '' } = {}) {
   const job = claimRow(engine, claim);
   if (cancelled) {
     let payload = {};
     try { payload = JSON.parse(job.payload) ?? {}; } catch { payload = {}; }
     const cancels = Number(payload.cancels ?? 0) + 1;
-    const terminal = cancels >= MAX_CANCELS;
     payload.cancels = cancels;
     // 取消仍然把 attempts 还回去：那 3 次是留给"真的调用失败"的预算。
-    // 以前少了取消计数，于是回滚让任务可以无限 pending——那才是界面永远"整理中"的根。
     const attempts = Math.max(0, job.attempts - 1);
     return engine.transaction((db) => {
       // 取消后立刻可以重新排（队列自己每 pollDelay 才轮询一次，不需要额外退避）。
       db.run('UPDATE queue_job SET status=?,attempts=?,lease_token=NULL,next_attempt_at=NULL,payload=? WHERE id=?',
-        [terminal ? 'failed' : 'pending', attempts, JSON.stringify(payload), job.id]);
-      if (terminal) archiveClassification(db, { ...job, status: 'failed', payload: JSON.stringify(payload) });
-      return { terminal, cancels };
+        ['pending', attempts, JSON.stringify(payload), job.id]);
+      return { terminal: false, cancels };
     });
   }
   const terminal = job.attempts >= MAX_ATTEMPTS;
   const nextAttempt = new Date(Date.now() + 5000 * 2 ** (job.attempts - 1)).toISOString();
   return engine.transaction((db) => {
-    db.run('UPDATE queue_job SET status=?,attempts=?,lease_token=NULL,next_attempt_at=? WHERE id=?',
-      [terminal ? 'failed' : 'pending', job.attempts, terminal ? null : nextAttempt, job.id]);
-    if (terminal) archiveClassification(db, { ...job, status: 'failed' });
+    // 失败原因留在 payload.error：否则界面只能看到一个"失败"，无从判断是超时还是校验没过。
+    let payload = job.payload;
+    if (reason) {
+      try { payload = JSON.stringify({ ...JSON.parse(job.payload), error: reason }); } catch { payload = job.payload; }
+    }
+    db.run('UPDATE queue_job SET status=?,attempts=?,lease_token=NULL,next_attempt_at=?,payload=? WHERE id=?',
+      [terminal ? 'failed' : 'pending', job.attempts, terminal ? null : nextAttempt, payload, job.id]);
+    if (terminal) archiveClassification(db, { ...job, status: 'failed', payload });
     return { terminal };
+  });
+}
+
+// 启动自愈：把历史失败的本路径任务重新排回队列。
+// 这些失败大多不是题目本身的问题，而是旧版本"前台一忙就取消后台任务"把取消次数耗到了上限。
+// 用户不该为此逐条手点"重新整理本题路径"。
+export function requeueFailedLocations(engine) {
+  return engine.transaction((db) => {
+    const failed = rows(db, `SELECT q.id FROM queue_job q JOIN message m ON m.id=q.source_message_id
+      WHERE q.kind='locate' AND q.status='failed' AND m.superseded=0`);
+    if (!failed.length) return { requeued: 0 };
+    const now = new Date().toISOString();
+    for (const row of failed) {
+      // 清掉取消计数与旧的重新排队时间，attempts 归零，让它按正常节奏重跑。
+      db.run(`UPDATE queue_job SET status='pending',attempts=0,lease_token=NULL,next_attempt_at=NULL,
+        payload=json_set(json_remove(payload,'$.cancels','$.requeuedAt'),'$.requeuedAt',?) WHERE id=?`, [now, row.id]);
+    }
+    // 同步清掉失败归档，避免界面仍然读到旧的 failed 快照。
+    db.run("DELETE FROM classification_result WHERE status='failed'");
+    return { requeued: failed.length };
   });
 }
 
@@ -352,4 +374,32 @@ export function loadTrail(engine) {
       source: row.source, occurredAt: row.occurred_at, conversationId: row.conversation_id, messageId: row.message_id, practiceItemId: row.practice_item_id, question: row.question,
     })),
   };
+}
+
+// 开发预览：为每个「情境—方法」边写一条可识别的足迹，让足迹页一次显示完整骨架。
+// 不写 mastery、不建会话，后续可用 clearDevTrail 一次性清除。
+export function unlockAllTrail(engine, edges) {
+  if (!Array.isArray(edges) || !edges.length) return { inserted: 0, total: 0 };
+  return engine.transaction((db) => {
+    const learnerId = rows(db, 'SELECT id FROM learner ORDER BY created_at,id LIMIT 1')[0]?.id;
+    if (!learnerId) throw new DatabaseError('尚未初始化学习者。', 'invalid_state');
+    const now = new Date().toISOString();
+    let inserted = 0;
+    for (const edge of edges) {
+      if (!edge || typeof edge.scenarioId !== 'string' || !edge.scenarioId) continue;
+      const methodId = typeof edge.methodId === 'string' ? edge.methodId : null;
+      db.run(`INSERT OR IGNORE INTO encounter(id,learner_id,scenario_id,method_id,is_main,source,occurred_at,conversation_id,message_id,question_snapshot)
+        VALUES(?,?,?,?,0,'practice',?,NULL,NULL,NULL)`,
+      [`dev-unlock:${edge.scenarioId}:${methodId ?? 'scenario'}`, learnerId, edge.scenarioId, methodId, now]);
+      inserted += db.getRowsModified();
+    }
+    return { inserted, total: edges.length };
+  });
+}
+
+export function clearDevTrail(engine) {
+  return engine.transaction((db) => {
+    db.run("DELETE FROM encounter WHERE id LIKE 'dev-unlock:%'");
+    return { removed: db.getRowsModified() };
+  });
 }

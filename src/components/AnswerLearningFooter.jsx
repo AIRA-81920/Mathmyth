@@ -29,7 +29,16 @@ export default function AnswerLearningFooter({ result, skeleton, disabled = fals
     return () => { epoch.current++; unsubscribe(); };
   }, [result.messageId]);
   const isQuestion = classification?.isMathQuestion ?? result.isMathQuestion;
-  if (isQuestion === false && !result.routes?.length) return null;
+  // 统一的显示门槛：
+  //   ① 这条回答对应的用户消息被判定为数学题；
+  //   ② 这次回答真的整理出了路径（追问即使本身不算"题"，只要在讲同一道题的步骤，也保留入口）；
+  //   ③ 还没分类，但整理任务已经失败/卡住：只给一个"重新整理"的救援入口。
+  // 其余情况整块不渲染——普通聊天不会再出现"本题路径整理中"。
+  const hasRoutes = Boolean(result.routes?.length);
+  // 任务失败/卡住时一律给救援入口，不再要求"尚未分类"。
+  // 分类一旦落成 false（误判成非题），旧条件会让整块消失，用户连重试按钮都看不到。
+  const retryOnly = result.status === 'failed' || result.stalled;
+  if (isQuestion !== true && !hasRoutes && !retryOnly) return null;
   const choices = result.ordered ? result.routes.flatMap(route => routePaths(route).map((path, pathIndex) => ({
     questionIndex: route.question_index, pathIndex,
     label: [...new Set(path.steps.map(step => skeleton?.methodById.get(step.method_id)?.name

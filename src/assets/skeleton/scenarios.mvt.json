@@ -4,6 +4,7 @@
     {
       "id": "S.mvt.rolle_equality",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "证明含中值的等式（罗尔型）",
       "definition": "证明在给定区间内至少存在一点 ξ，使某个含 f'(ξ) 的等式成立，且该等式可整理为“某函数在 ξ 处导数为零”的形式，其端点函数值（原函数或辅助函数）相等。",
       "signals": [
@@ -40,6 +41,7 @@
     {
       "id": "S.mvt.lagrange_cauchy_equality",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "证明含中值的等式（拉格朗日/柯西型）",
       "definition": "证明存在中值点 ξ，使等式中出现函数值之差与导数（或两个函数导数之比）的对应关系，不能直接化为单一函数导数为零的罗尔型。",
       "signals": [
@@ -81,6 +83,7 @@
     {
       "id": "S.mvt.inequality_proof",
       "block_id": "B.mvt",
+      "kind": "goal",
       "name": "证明不等式",
       "definition": "要求证明某个关于变量的不等式在给定区间或条件下恒成立。",
       "signals": [
@@ -127,6 +130,7 @@
     {
       "id": "S.mvt.equation_root",
       "block_id": "B.mvt",
+      "kind": "goal",
       "name": "方程根的存在性与唯一性",
       "definition": "判断或证明方程在给定区间内根的存在性、唯一性及根的个数，含参数时需讨论根的个数随参数的变化。",
       "signals": [
@@ -173,6 +177,7 @@
     {
       "id": "S.mvt.identity_proof",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "证明恒等式",
       "definition": "证明两个表达式在给定区间上恒相等，即对区间内一切 x 都有 f(x)≡g(x)。",
       "signals": [
@@ -208,6 +213,7 @@
     {
       "id": "S.mvt.monotonicity_extremum",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "单调性与极值",
       "definition": "研究函数在区间上的增减性，并求其局部极值点与极值。",
       "signals": [
@@ -243,6 +249,7 @@
     {
       "id": "S.mvt.max_min_application",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "最值及其应用",
       "definition": "求函数在给定区间上的最大值与最小值，或建立实际问题的目标函数并求其最优解。",
       "signals": [
@@ -288,6 +295,7 @@
     {
       "id": "S.mvt.concavity_inflection",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "凹凸性与拐点",
       "definition": "研究曲线弯曲方向（凹凸性）随自变量变化的规律，并求凹凸区间的分界点（拐点）。",
       "signals": [
@@ -323,6 +331,7 @@
     {
       "id": "S.mvt.asymptote",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "渐近线",
       "definition": "求曲线的铅直、水平与斜渐近线，刻画曲线在间断点附近及无穷远处的走向。",
       "signals": [
@@ -358,6 +367,7 @@
     {
       "id": "S.mvt.curvature",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "曲率",
       "definition": "计算曲线在某点处的曲率与曲率半径，必要时求曲率最大（最小）的点或曲率圆。",
       "signals": [
@@ -392,6 +402,7 @@
     {
       "id": "S.mvt.function_graphing",
       "block_id": "B.mvt",
+      "kind": "state",
       "name": "函数作图",
       "definition": "综合运用单调性、极值、凹凸性、拐点与渐近线等导数信息，描绘函数的完整图像。",
       "signals": [

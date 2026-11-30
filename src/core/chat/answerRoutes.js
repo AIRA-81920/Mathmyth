@@ -30,7 +30,12 @@ export function answerRouteSnapshots(records, users, encounters = [], now = Date
       const group = groups.get(route.user_message_id) ?? [];
       group.push(route); groups.set(route.user_message_id, group);
     }
-    if (!groups.size && immediate.is_math_question !== 0) groups.set(immediateId, []);
+    // 未分类时仍保留一条记录：任务失败/卡住时界面要用它给出"重新整理"入口。
+    // 但界面只在明确是题、已有路径，或任务失败/卡住时才渲染，普通聊天不会显示"整理中"。
+    // 失败/卡住时即使分类把它误判成"非题"，也必须留下这条记录——否则整块入口消失，
+    // 用户连"重新整理本题路径"都点不到。
+    const rescue = record.status === 'failed' || isStalled(record, now, payload);
+    if (!groups.size && (immediate.is_math_question !== 0 || rescue)) groups.set(immediateId, []);
     for (const [messageId, routes] of groups) {
       const user = byUser.get(messageId);
       let ordered = routes.length > 0, visibleRoutes = routes;

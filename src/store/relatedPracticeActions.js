@@ -145,7 +145,7 @@ export async function startRelatedPractice(store, options = {}, dependencies = {
     const question = structuredClone(selection.question);
     question.metadata = { ...question.metadata, learning: { ...question.metadata?.learning,
       relation: options.relation ?? 'similar', reviewId: options.reviewId ?? null,
-      provenance: { userMessageId, answerId: options.answerId ?? null,
+      provenance: { userMessageId, answerId: options.answerId ?? sourceItem?.question?.metadata?.learning?.provenance?.answerId ?? null,
         questionIndex: options.questionIndex ?? 1, pathIndex: options.pathIndex ?? 0,
         sourceItemId: options.sourceItemId ?? null } } };
     if (placeholderId) {

@@ -39,7 +39,8 @@
           "priority": 3,
           "when_to_prefer": "向量首尾相接的关系不易看出时，画出向量三角形再确定加减方向。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.vector_product",
@@ -82,8 +83,14 @@
           "method_id": "M.hs_vector_calc",
           "priority": 3,
           "when_to_prefer": "需要先算出和向量或差向量的坐标，再套模长与夹角公式。"
+        },
+        {
+          "method_id": "M.hs_polar_identity",
+          "priority": 3,
+          "when_to_prefer": "数量积最值或出现中点时，用极化恒等式转化。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.vector_parallel_perp",
@@ -123,7 +130,8 @@
           "priority": 3,
           "when_to_prefer": "垂直条件也可用数量积为零表达，含模长时更好用。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.vector_geometry",
@@ -168,7 +176,8 @@
           "priority": 4,
           "when_to_prefer": "需要把目标向量用已知基底表示时，先做线性运算再代关系。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.complex_calc",
@@ -212,7 +221,8 @@
           "priority": 3,
           "when_to_prefer": "乘除次数较多时用三角形式按模相乘、辐角相加处理，属拓展理解方式。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.complex_geometry",
@@ -252,7 +262,8 @@
           "priority": 3,
           "when_to_prefer": "几何意义明显后仍需写出轨迹方程时，设 z 等于 x 加 yi 代入化简。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.complex_quadratic",
@@ -292,7 +303,8 @@
           "priority": 3,
           "when_to_prefer": "已知一根求另一根或求系数时，用两根之和与两根之积列式最快。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.line_equation",
@@ -332,7 +344,8 @@
           "priority": 3,
           "when_to_prefer": "含参直线要按斜率是否存在、系数是否为零分类讨论。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.circle_equation",
@@ -376,7 +389,8 @@
           "priority": 3,
           "when_to_prefer": "条件与弦的中垂线有关时，先求两条中垂线方程，交点即圆心。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.line_circle_position",
@@ -429,7 +443,8 @@
           "priority": 4,
           "when_to_prefer": "求切线方程时先设点斜式，注意验证斜率不存在的那条切线。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.circle_circle",
@@ -469,7 +484,8 @@
           "priority": 3,
           "when_to_prefer": "公共弦方程由两圆方程相减直接得到，不必联立求交点。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.locus",
@@ -518,7 +534,8 @@
           "priority": 4,
           "when_to_prefer": "轨迹在极坐标下形式更简单时可用极坐标表示，属拓展写法。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.ellipse",
@@ -570,7 +587,8 @@
           "priority": 3,
           "when_to_prefer": "涉及焦点三角形中的垂直或夹角时，用数量积为零或夹角公式转化。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.hyperbola",
@@ -605,7 +623,8 @@
           "priority": 2,
           "when_to_prefer": "题目给的是距离差条件时，先归到双曲线定义再写方程。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.parabola",
@@ -645,7 +664,8 @@
           "priority": 3,
           "when_to_prefer": "焦点弦问题设直线的参数方程，用参数 t 的几何意义表示两交点间距，属拓展写法。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.conic_equation",
@@ -694,7 +714,8 @@
           "priority": 4,
           "when_to_prefer": "共渐近线的双曲线题设统一形式再代点，可省去讨论焦点位置。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.conic_focal",
@@ -739,12 +760,13 @@
           "priority": 4,
           "when_to_prefer": "条件只给距离关系时，先用定义把两个焦半径联系起来再计算。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.intersection",
       "block_id": "B.hs_analytic",
-      "name": "联立与韦达定理（弦长与中点）",
+      "name": "直线与圆锥曲线相交（弦长/中点）",
       "definition": "题面要求把直线与圆锥曲线联立，用韦达定理求弦长、中点或参数。",
       "signals": [
         "出现直线与曲线交于两点的说明",
@@ -782,8 +804,14 @@
           "method_id": "M.hs_param_line",
           "priority": 3,
           "when_to_prefer": "直线过定点且需两点间距离时，用直线参数方程把弦长转成参数差，属拓展写法。"
+        },
+        {
+          "method_id": "M.hs_point_diff",
+          "priority": 3,
+          "when_to_prefer": "已知弦中点求直线方程时，点差法比联立更快。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.fixed_point",
@@ -827,7 +855,8 @@
           "priority": 3,
           "when_to_prefer": "垂直或共线条件用向量数量积与共线式表达，可避免写出斜率。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.range_extremum",
@@ -876,7 +905,8 @@
           "priority": 4,
           "when_to_prefer": "几何最值（如点到直线距离）用图形位置或对称点判断更直接。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_analytic.existence",
@@ -921,7 +951,51 @@
           "priority": 4,
           "when_to_prefer": "结论应为不存在时，反证法能给出最简洁的说明。"
         }
-      ]
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_analytic.symmetry_problem",
+      "block_id": "B.hs_analytic",
+      "name": "对称问题",
+      "definition": "求点关于直线、直线关于直线的对称，或利用对称求光路与最短路径。",
+      "signals": [
+        "出现对称点或对称直线",
+        "出现光线反射",
+        "要求两点间最短路径需要作对称"
+      ],
+      "recognition_examples": [
+        "求点 $(1,2)$ 关于直线 $x+y-1=0$ 的对称点。",
+        "光线从 $A(1,1)$ 出发经 $x$ 轴反射后过 $B(3,2)$，求光路长度。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_func.symmetry",
+          "how": "那里处理函数图象的轴对称与中心对称，这里是解析几何中的点与直线对称。"
+        },
+        {
+          "scenario_id": "S.hs_analytic.locus",
+          "how": "那里求动点轨迹方程，这里只求确定的对称对象。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_symmetric_point",
+          "priority": 1,
+          "when_to_prefer": "对称轴已知，直接列中点与垂直两个方程。"
+        },
+        {
+          "method_id": "M.hs_line_equation",
+          "priority": 2,
+          "when_to_prefer": "得到对称点后需要写出新的直线方程。"
+        },
+        {
+          "method_id": "M.hs_number_shape",
+          "priority": 3,
+          "when_to_prefer": "光路最短问题先作对称点再连线，用图形判断。"
+        }
+      ],
+      "kind": "state"
     }
   ]
 }

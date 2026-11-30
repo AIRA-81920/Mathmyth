@@ -31,7 +31,10 @@ export function buildTrail(skeleton, data, includeNode) {
     const children = skeleton.groups.filter((group) => group.block_id === block.id).flatMap((group) => {
       const nodes = group.scenario_ids.map((id) => scenarioNodes.get(id)).filter(Boolean);
       if (!nodes.length) return [];
-      return group.scenario_ids.length === 1 ? nodes : [{ id: group.id, name: group.name, kind: 'group', children: nodes }];
+      // 任务层始终显示；旧的情景组仍沿用「单情景自动跳过」的导航规则。
+      return group.scenario_ids.length === 1 && group.kind !== 'task'
+        ? nodes
+        : [{ id: group.id, name: group.name, kind: 'group', layer: group.kind === 'task' ? 'task' : 'group', children: nodes }];
     });
     return children.length ? [{ id: block.id, name: block.name, kind: 'block', children }] : [];
   });

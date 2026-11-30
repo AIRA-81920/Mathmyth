@@ -4,12 +4,16 @@ export const HOLD_DELAY_MS = 350;
 export const HOLD_WAVE_MS = 550;
 
 // The gesture owns two timers; releasing or scrolling cancels both stages.
-export default function useHoldToOpen({ enabled, onOpen }) {
+// onKeyOpen 可选：长按的键盘等价键默认与长按同义，个别节点（如情景）长按改成了展开，
+// 但键盘仍需要一条「打开详情」的通道时可以单独指定。
+export default function useHoldToOpen({ enabled, onOpen, onKeyOpen }) {
   const [charging, setCharging] = useState(false);
   const pending = useRef(null);
   const suppressClick = useRef(false);
   const open = useRef(onOpen);
+  const keyOpen = useRef(onKeyOpen ?? onOpen);
   open.current = onOpen;
+  keyOpen.current = onKeyOpen ?? onOpen;
   const cancel = useCallback(() => {
     if (pending.current) {
       clearTimeout(pending.current.delay);
@@ -74,7 +78,7 @@ export default function useHoldToOpen({ enabled, onOpen }) {
       onKeyDown(event) {
         if (enabled && event.altKey && event.key === 'Enter') {
           event.preventDefault();
-          if (!event.repeat) { cancel(); open.current?.(); }
+          if (!event.repeat) { cancel(); keyOpen.current?.(); }
         }
       },
     },

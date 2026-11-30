@@ -10,7 +10,7 @@ import { withTaskDimensions } from '../src/core/practice/classification.js';
 const skeleton=await readActiveSkeleton();
 test('repaired runtime content uses real operations while the original source and training identities survive',async()=>{
   const bank=JSON.parse(await readFile(new URL('../src/assets/practice/question-banks/bank402.json',import.meta.url),'utf8'));
-  const old=JSON.parse(await readFile(new URL('../../题库整理/knowledge-v2/迁移前备份/bank402.json',import.meta.url),'utf8'));
+  const old=JSON.parse(await readFile(new URL('../../database/题库整理/knowledge-v2/迁移前备份/bank402.json',import.meta.url),'utf8'));
   for(const q of bank.questions){const before=old.questions.find(b=>b.metadata.originalId===q.metadata.originalId);assert.equal(q.questionKey,before.questionKey);assert.equal(q.faceKey,before.faceKey);assert.deepEqual(q.metadata.originalRecord,before.metadata.originalRecord);}
   const question=id=>bank.questions.find(q=>q.metadata.originalId===id);
   assert.deepEqual(question(30).routes.find(r=>r.preferred).steps.map(s=>s.methodId),['M.product_telescoping','M.important_limit']);
@@ -23,7 +23,7 @@ test('repaired runtime content uses real operations while the original source an
   assert.equal(question(13).overlays[0].role,'unknown');assert.equal(question(6).overlays[0].role,'given');
 });
 test('curated connections extend background lookup across chapters without admitting unrelated nodes',()=>{
-  const index=createKnowledgeIndex(skeleton);assert.equal(index.relations.length,8);
+  const index=createKnowledgeIndex(skeleton);assert.equal(index.relations.length,14);
   const candidates=locationScenarios(skeleton,['B.defint']);assert.ok(candidates.some(s=>s.id==='S.mvt.rolle_equality'));
   const entry={scenario_id:'S.mvt.rolle_equality',method_id:'M.rolle_theorem',is_main:true};
   assert.throws(()=>parseEncounters(JSON.stringify({encounters:[entry]}),skeleton,['B.defint']));

@@ -132,6 +132,8 @@ test('同一个对话能列出已出过的题，并按"回答+题号+解法"定�
     // 本对话出过的题会被列出来，用于后续找题时排除。
     assert.deepEqual(db.listChatPracticeQuestionKeys('chat'), [traced.questionKey]);
     assert.deepEqual(db.listChatPracticeQuestionKeys('other'), []);
+    // 卡片能找回它挂在哪条回答下面（问答页据此把卡片放回来源回答）。
+    assert.deepEqual(db.listChatPracticeOrigins('chat'), [{ messageId: 'card', answerId: 'answer' }]);
     // 同一回答、同一题号、同一条解法：定位到原来那张卡，而不是再建一张。
     const found = db.findExistingChatPractice({ conversationId: 'chat', answerId: 'answer', questionIndex: 1, pathIndex: 0 });
     assert.equal(found.itemId, run.items[0].id);

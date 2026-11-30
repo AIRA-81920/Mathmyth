@@ -21,7 +21,7 @@ async function engine() {
 
 test('first batch has six four-question roots, checked existing sources and actual transition edges', async () => {
   assert.equal(firstBatchTargets.length, 6);
-  const originals = new Map((await readFile(new URL('../../高数题库-402道/question-bank.jsonl', import.meta.url), 'utf8'))
+  const originals = new Map((await readFile(new URL('../../database/高数题库-402道/question-bank.jsonl', import.meta.url), 'utf8'))
     .trim().split(/\r?\n/).map((line) => { const q = JSON.parse(line); return [q.id, q]; }));
   let imported = 0, publicProblems = 0;
   for (const target of firstBatchTargets) {

@@ -7,9 +7,13 @@ import { record, markQueueStart, markQueueDispose, markActivity, setQueueState, 
 
 // Network work runs independently of Ask. SQLite work stays in its own Worker.
 export const LOCATION_JOB_TIMEOUT_MS = 45_000;
+// edges 阶段要把整段公开解答读进去，再逐字摘录每一步的 evidence，输出长度是 blocks 的
+// 十几倍。和 blocks 共用 45 秒会让稍长一点的题稳定超时——历史题目的路径失败多半出在这里。
+export const LOCATION_EDGES_TIMEOUT_MS = 120_000;
 
 export function startQueue({ store, database, getSkeleton, blocks = locateBlocks, edges = locateEdges, pollDelay = 5000,
   jobTimeoutMs = LOCATION_JOB_TIMEOUT_MS,
+  edgesTimeoutMs = Math.max(jobTimeoutMs, LOCATION_EDGES_TIMEOUT_MS),
   isForegroundBusy = () => false, subscribeForeground = () => () => {}, foregroundStores = () => ({}) }) {
   let stopped = false;
   let running = false;
@@ -72,11 +76,13 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
       // 每阶段各给一份预算：blocks 与 edges 是两次独立的模型调用，共用一个 45 秒时
       // 第二步只剩残羹。实机上"整理很久然后失败"多半就是第二步被第一步吃光了时间。
       // 重试时 phase 已是 edges，第一次起表就直接覆盖连线阶段。
-      const armDeadline = () => {
+      // blocks 只输出二三十个 token，真正需要时间的是 edges：它要读整段解答再逐字摘录
+      // evidence。所以 edges 单独给更长的预算，否则题目稍长就会稳定超时。
+      const armDeadline = (ms = jobTimeoutMs) => {
         clearTimeout(deadline);
-        deadline = setTimeout(() => controller.abort(new AiRequestError('本题路径整理超时。', 'location_timeout')), jobTimeoutMs);
+        deadline = setTimeout(() => controller.abort(new AiRequestError('本题路径整理超时。', 'location_timeout')), ms);
       };
-      armDeadline();
+      armDeadline(jobTimeoutMs);
       const skeleton = await waitWithSignal(getSkeleton(), controller.signal);
       if (stopped || owner !== session || !usable()) throw new DOMException('Aborted', 'AbortError');
       if (owner !== session || controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -88,8 +94,10 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
         if (owner !== session || controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
         await database.checkpointJob(claim, blockIds, Array.isArray(location) ? undefined : location);
         record('pump:checkpoint', 'jobId=' + claim.id + ' blockIds=' + JSON.stringify(blockIds));
-        armDeadline();
+        armDeadline(edgesTimeoutMs);
       }
+      // 前台开始回答时让出网络：这里只放弃"还没开始的那一步"，已经领到的任务由下面的
+      // 取消路径退回队列——取消不再判失败，用户停止提问后会重新排上，路径不会永久丢失。
       if (foregroundBusy()) throw new DOMException('Aborted', 'AbortError');
       const entries = claim.payload.classificationOnly ? [] : await waitWithSignal(edges({ config, source: claim.payload.source, skeleton, blockIds, signal: controller.signal }), controller.signal);
       if (owner !== session || controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -105,7 +113,10 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
         (claim ? 'jobId=' + claim.id + ' ' : '') + (error?.name || 'Error') + ': ' + (error?.message ?? String(error))
         + '\n' + String(error?.stack ?? '').slice(0, 300));
       if (claim) {
-        try { await database.failJob(claim, { cancelled: error?.name === 'AbortError' }); }
+        // 把失败原因写进任务负载：下次排查"这题怎么没有路径"时，库里的 payload.error
+        // 能直接说明是超时、调用失败，还是输出没通过校验。
+        const reason = String(error?.message ?? error ?? '').slice(0, 300);
+        try { await database.failJob(claim, { cancelled: error?.name === 'AbortError', reason }); }
         catch { /* Replaced databases reject the old epoch/lease without writing. */ }
       }
     } finally {
@@ -124,6 +135,8 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
       // 学科切换后正在跑的后台归位任务必须放弃：它拿到的是上一学科的骨架 ID。
       || state.subjectEpoch !== previous.subjectEpoch
       || !state.onboarded) invalidate();
+    // 前台优先：用户开始回答/练习时让出网络。关键是这里只"取消"，不再让取消累积成失败，
+    // 所以被让出的任务迟早会重新跑完，而不是像旧版本那样越用越多的题永远长不出路径。
     const wasBusy = storeStreaming(previous);
     if (!wasBusy && foregroundBusy()) invalidate();
     if (usable()) schedule();
@@ -133,6 +146,9 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
     if (usable()) schedule();
   });
   const unsubscribeForeground = subscribeForeground(() => { if (foregroundBusy() && running) invalidate(); else if (usable()) schedule(); });
+  // 启动自愈：旧版本把"前台忙碌"当取消、取消累积又判失败，留下了一批再也长不出路径的题。
+  // 这里在队列启动时把它们放回 pending，让用户不必逐条手点"重新整理本题路径"。
+  Promise.resolve(database.requeueFailedLocations?.()).catch(() => { /* 数据库未就绪时下次启动再试 */ });
   schedule();
   return () => {
     stopped = true;

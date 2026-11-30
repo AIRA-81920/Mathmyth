@@ -70,9 +70,16 @@ import bankhs67 from './bankhs67.json' with { type: 'json' };
 import bankhs68 from './bankhs68.json' with { type: 'json' };
 import bankhs69 from './bankhs69.json' with { type: 'json' };
 import bankhs70 from './bankhs70.json' with { type: 'json' };
+import bankhs71 from './bankhs71.json' with { type: 'json' };
+import bankhs72 from './bankhs72.json' with { type: 'json' };
+import bankhs73 from './bankhs73.json' with { type: 'json' };
+import bankhs74 from './bankhs74.json' with { type: 'json' };
+import bankhs75 from './bankhs75.json' with { type: 'json' };
+import bankhs76 from './bankhs76.json' with { type: 'json' };
+import bankhs77 from './bankhs77.json' with { type: 'json' };
 
 // 题库数组顺序决定练习目标的展示顺序，按编号从小到大排列
-export const hsQuestionBanks = [bankhs1, bankhs2, bankhs3, bankhs4, bankhs5, bankhs6, bankhs7, bankhs8, bankhs9, bankhs10, bankhs11, bankhs12, bankhs13, bankhs14, bankhs15, bankhs16, bankhs17, bankhs18, bankhs19, bankhs20, bankhs21, bankhs22, bankhs23, bankhs24, bankhs25, bankhs26, bankhs27, bankhs28, bankhs29, bankhs30, bankhs31, bankhs32, bankhs33, bankhs34, bankhs35, bankhs36, bankhs37, bankhs38, bankhs39, bankhs40, bankhs41, bankhs42, bankhs43, bankhs44, bankhs45, bankhs46, bankhs47, bankhs48, bankhs49, bankhs50, bankhs51, bankhs52, bankhs53, bankhs54, bankhs55, bankhs56, bankhs57, bankhs58, bankhs59, bankhs60, bankhs61, bankhs62, bankhs63, bankhs64, bankhs65, bankhs66, bankhs67, bankhs68, bankhs69, bankhs70];
+export const hsQuestionBanks = [bankhs1, bankhs2, bankhs3, bankhs4, bankhs5, bankhs6, bankhs7, bankhs8, bankhs9, bankhs10, bankhs11, bankhs12, bankhs13, bankhs14, bankhs15, bankhs16, bankhs17, bankhs18, bankhs19, bankhs20, bankhs21, bankhs22, bankhs23, bankhs24, bankhs25, bankhs26, bankhs27, bankhs28, bankhs29, bankhs30, bankhs31, bankhs32, bankhs33, bankhs34, bankhs35, bankhs36, bankhs37, bankhs38, bankhs39, bankhs40, bankhs41, bankhs42, bankhs43, bankhs44, bankhs45, bankhs46, bankhs47, bankhs48, bankhs49, bankhs50, bankhs51, bankhs52, bankhs53, bankhs54, bankhs55, bankhs56, bankhs57, bankhs58, bankhs59, bankhs60, bankhs61, bankhs62, bankhs63, bankhs64, bankhs65, bankhs66, bankhs67, bankhs68, bankhs69, bankhs70, bankhs71, bankhs72, bankhs73, bankhs74, bankhs75, bankhs76, bankhs77];
 export const hsQuestionBankTaxonomy = {
   groups: bankhs1.taxonomy.groups,
   scenarioById: new Map(bankhs1.taxonomy.scenarios.map((scene) => [scene.id, scene])),

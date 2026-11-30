@@ -1039,6 +1039,66 @@
       "origin_block_ids": [
         "B.hs_geom"
       ]
+    },
+    {
+      "id": "M.hs_oblique_projection",
+      "name": "斜二测直观图还原",
+      "aliases": [
+        "斜二测",
+        "直观图还原"
+      ],
+      "one_liner": "斜二测下与 x 轴平行的长度不变、与 y 轴平行的长度减半且方向转 45°，据此还原原图或换算面积。",
+      "block_ids": [
+        "B.hs_geom"
+      ],
+      "triggers": [
+        "出现斜二测画法",
+        "由直观图求原图面积",
+        "由原图求直观图"
+      ],
+      "steps": [
+        "确认哪些边与坐标轴平行",
+        "平行 x 轴长度不变、平行 y 轴长度乘二",
+        "恢复垂直关系求出原图",
+        "用面积倍率四分之根号二校验"
+      ],
+      "preconditions": [
+        "图形有明确的坐标轴放置"
+      ],
+      "not_applicable": [
+        "未给出坐标轴方向"
+      ],
+      "pitfalls": [
+        "面积倍率方向用反",
+        "还原时仍把角当成 45°"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_volume_formula",
+          "note": "还原后继续求体积或表面积。"
+        },
+        {
+          "type": "compose",
+          "target": "M.hs_unfold_folding",
+          "note": "直观图与展开图常在同一题中出现。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "用斜二测画法画出边长为 2 的正方形的直观图，求其面积。",
+          "answer_sketch": "直观图面积为原图乘以四分之根号二，得根号二。",
+          "scenario_id": "S.hs_geom.solid_graph"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_geom"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_geom.solid_graph"
+      ]
     }
   ]
 }

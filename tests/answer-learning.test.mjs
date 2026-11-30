@@ -32,6 +32,15 @@ test('answer snapshots reject deleted anchors and distinguish pending, failed, e
   assert.equal(rows[3].routes[0].steps[0].method_id, 'M.one');
 });
 
+test('unknown classification keeps a recovery row without claiming it is a question', () => {
+  const users = [{ id: 'u1', is_math_question: null }];
+  const rows = answerRouteSnapshots([record('unknown', 1, 'u1', [], 'pending')], users);
+  // 数据层保留这条记录给"任务卡住"时的重试入口；界面对未分类且未失败的情况不渲染。
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].isMathQuestion, null);
+  assert.equal(rows[0].status, 'pending');
+});
+
 function harness() {
   const writes = [];
   let state = { storageInitialized: true, dataOperation: null, conversationLoading: false, learnerId: 'learner', streamingCount: 0,

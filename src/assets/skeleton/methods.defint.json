@@ -24,7 +24,13 @@
         "S.defint.plane_area",
         "S.defint.solid_volume",
         "S.defint.arc_length_surface",
-        "S.defint.physics_application"
+        "S.defint.physics_application",
+        "S.defint.inner_derivative",
+        "S.defint.product_by_parts",
+        "S.defint.radical_integrand",
+        "S.defint.trig_power",
+        "S.defint.rational_integrand",
+        "S.defint.integral_param_value"
       ],
       "triggers": [
         "被积函数在积分区间上连续，且能（经查表、换元或分部）求出原函数",
@@ -130,7 +136,9 @@
       ],
       "applies_to_scenarios": [
         "S.defint.variable_limit_derivative",
-        "S.defint.integral_inequality"
+        "S.defint.integral_inequality",
+        "S.defint.variable_limit_limit",
+        "S.defint.integral_existence"
       ],
       "triggers": [
         "出现形如 ∫_a^x f(t)dt、∫_x^b f(t)dt 或 ∫_{g(x)}^{h(x)} f(t)dt 的函数",
@@ -570,7 +578,8 @@
         "B.defint"
       ],
       "applies_to_scenarios": [
-        "S.defint.integral_inequality"
+        "S.defint.integral_inequality",
+        "S.defint.integral_mean_value"
       ],
       "triggers": [
         "结论中出现 ∫_a^b f(x)dx 与某点函数值 f(ξ) 相等的等式",
@@ -624,6 +633,199 @@
           "statement": "设 f 在 [a,b] 上连续，g 在 [a,b] 上连续且不变号，证明存在 ξ∈[a,b] 使 ∫_a^b f(x)g(x)dx = f(ξ)∫_a^b g(x)dx。",
           "answer_sketch": "对 f·g 使用推广形式的积分中值定理，由 g 不变号分离出 ∫g。",
           "scenario_id": "S.defint.integral_inequality"
+        }
+      ],
+      "origin_block_ids": [
+        "B.defint"
+      ]
+    },
+    {
+      "id": "M.radical_simplify",
+      "name": "根式化简（配方 / 恒等变形去根号）",
+      "aliases": [
+        "去根号",
+        "根式化简",
+        "配方去根号",
+        "三角恒等变形去根号"
+      ],
+      "one_liner": "先通过配方、三角恒等式或代数变形把根号内的式子写成完全平方或标准三角结构，开方时保留绝对值，再按零点分段或换元继续积分。",
+      "block_ids": [
+        "B.defint"
+      ],
+      "applies_to_scenarios": [
+        "S.defint.radical_integrand"
+      ],
+      "triggers": [
+        "被积函数含 √(u²) 或可配成完全平方的根式",
+        "根号内是 1−sin x、1+cos x 等可用半角、倍角公式化简的结构",
+        "直接换元后根号仍无法消除"
+      ],
+      "steps": [
+        "把根号内的式子配方，或用三角恒等式写成完全平方 u²",
+        "开方写成 |u|，确定 u 的零点或变号点",
+        "按零点把积分区间分段，去掉绝对值",
+        "若根号是 √(a²−x²) 等标准结构，改用三角代换"
+      ],
+      "preconditions": [
+        "根号内的表达式在积分区间上有定义",
+        "配方或恒等变形在区间上恒等成立"
+      ],
+      "not_applicable": [
+        "根号内已经是不可配方的一般多项式且无三角结构时，应直接用根式代换",
+        "根号外没有可配合的微分因子时，凑微分可能不适用"
+      ],
+      "pitfalls": [
+        "开方后漏掉绝对值",
+        "没有检查 u 在区间内是否变号就整体去根号",
+        "配方时符号或常数项算错"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.split_interval",
+          "note": "去根号产生绝对值后，需要按零点拆区间"
+        },
+        {
+          "type": "compose",
+          "target": "M.integration_by_substitution",
+          "note": "标准二次根式改用三角代换"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "exam_notes": "开方必须保留绝对值；先判断根号内是否变号，再决定是否拆区间。",
+      "example_problems": [
+        {
+          "statement": "求 ∫_0^{π} √(1−sin x) dx。",
+          "answer_sketch": "先化为 |sin(x/2)−cos(x/2)|，再按 x=π/2 分段。",
+          "scenario_id": "S.defint.radical_integrand"
+        }
+      ],
+      "origin_block_ids": [
+        "B.defint"
+      ]
+    },
+    {
+      "id": "M.split_interval",
+      "name": "按分界点拆分积分区间",
+      "aliases": [
+        "拆区间",
+        "分段积分",
+        "去绝对值",
+        "瑕点拆分"
+      ],
+      "one_liner": "当被积函数含绝对值、分段定义、max/min 或区间内有瑕点时，先找出所有分界点并按大小排序，把积分区间拆成若干段，使每段上被积式单一、可积。",
+      "block_ids": [
+        "B.defint"
+      ],
+      "applies_to_scenarios": [
+        "S.defint.piecewise_absolute",
+        "S.defint.improper_integral_calc"
+      ],
+      "triggers": [
+        "被积函数含绝对值、取整、max/min 或分段表达式",
+        "积分区间跨过绝对值零点或分段点",
+        "反常积分在区间内部有无界点（瑕点）"
+      ],
+      "steps": [
+        "解方程找出绝对值零点、分段点或瑕点",
+        "把所有分界点与积分上下限按大小排序",
+        "用分界点把区间拆成若干子区间，每段上被积式符号或表达式单一",
+        "逐段去绝对值或按分段表达式积分，再相加"
+      ],
+      "preconditions": [
+        "分界点落在积分区间内",
+        "每段上被积函数可积（反常积分需按极限处理）"
+      ],
+      "not_applicable": [
+        "被积函数在区间上符号不变且无需分段时，不必拆区间",
+        "分界点无法解析求出时，不能强行拆分"
+      ],
+      "pitfalls": [
+        "漏掉区间内的零点或瑕点",
+        "分界点排序错误导致区间重叠或遗漏",
+        "拆段后忘记把各段结果相加"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.newton_leibniz",
+          "note": "拆段后每段用 N-L 公式计算"
+        },
+        {
+          "type": "compose",
+          "target": "M.symmetry",
+          "note": "分段函数在对称区间上可先利用奇偶性减少计算"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "exam_notes": "先找全分界点再排序，是最容易漏步的地方；拆段后每段都要重新判断长相。",
+      "example_problems": [
+        {
+          "statement": "求 ∫_0^2 max{x,x²} dx。",
+          "answer_sketch": "令 x=x² 得分界点 x=1，拆成 [0,1] 与 [1,2] 两段。",
+          "scenario_id": "S.defint.piecewise_absolute"
+        }
+      ],
+      "origin_block_ids": [
+        "B.defint"
+      ]
+    },
+    {
+      "id": "M.integral_constant_equation",
+      "name": "定积分常数方程（设 A 代入）",
+      "aliases": [
+        "定积分常数法",
+        "设 A 法",
+        "积分方程"
+      ],
+      "one_liner": "当被积函数或等式右端含同一个未知定积分时，把这个定积分设为常数 A，代回原式得到一个关于 A 的方程，解出 A 后再求目标量。",
+      "block_ids": [
+        "B.defint"
+      ],
+      "applies_to_scenarios": [
+        "S.defint.integral_constant_equation"
+      ],
+      "triggers": [
+        "题设给出 f(x) 的表达式，其中含 ∫_a^b f(t)dt 或 ∫_a^b f(x)dx",
+        "要求求这个定积分的值或 f(x)",
+        "积分上下限为常数，积分整体是一个未知数"
+      ],
+      "steps": [
+        "令 A = ∫_a^b f(x)dx（或题中出现的定积分）",
+        "把 A 代回 f(x) 的表达式，得到只含 A 的函数形式",
+        "对等式两边在 [a,b] 上积分，得到一个关于 A 的代数方程",
+        "解出 A，再按题目要求求积分值或 f(x)"
+      ],
+      "preconditions": [
+        "题中出现的定积分上下限为常数",
+        "f(x) 的表达式在积分区间上可积"
+      ],
+      "not_applicable": [
+        "定积分上下限含变量时，它是变限积分函数，不是常数",
+        "题中出现的多个定积分不是同一个量时，不能只设一个 A"
+      ],
+      "pitfalls": [
+        "把变限积分也当成常数",
+        "代回后忘记对等式两边同时积分",
+        "解出 A 后没有回代求目标量"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.newton_leibniz",
+          "note": "解出 A 的过程中要用 N-L 公式计算已知积分"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "exam_notes": "关键是识别「同一个定积分」；上下限含变量时不能设常数。",
+      "example_problems": [
+        {
+          "statement": "设 f(x)=1/(1+x)+x∫_0^1 f(t)dt，求 ∫_0^1 f(x)dx。",
+          "answer_sketch": "设 A=∫_0^1 f，代回得 A=ln2+A/2，故 A=2ln2。",
+          "scenario_id": "S.defint.integral_constant_equation"
         }
       ],
       "origin_block_ids": [

@@ -2,10 +2,10 @@
   "meta": {
     "schema_version": "1.0",
     "name": "高中数学骨架 · 情景组映射",
-    "purpose": "在「板块」与「情景」之间插入「情景组」一层，保证每一层分支数都很小，用户不会在几十条分支里挣扎。",
-    "structure": "板块 → 情景组 → 情景 → 方法 →（点开）题目",
+    "purpose": "高中数学同样按「这一板块有哪些常见考法」组织任务层。",
+    "structure": "板块 → 任务 → 情境 → 方法 →（点开）题目",
     "hard_limit": "板块 ≤7、组 ≤5、情景 ≤5、方法 ≤6（阶段一已说明板块 7 的理由）",
-    "ui_rule": "如果一个情景组下面只有 1 个情景，界面自动跳过这一层，直接显示那个情景",
+    "ui_rule": "任务节点始终显示；任务下只有 1 个情境时直接显示情境，不再跳过任务。",
     "relation_rule": "以情景为准，方法跟在情景后面；一个情景下可挂多个方法，方法不独立于情景存在",
     "not_included": "本文件只定义「分组」，不重复定义情景与方法本体（本体在 scenarios.hs_*.json / methods.hs_*.json）"
   },
@@ -16,7 +16,9 @@
       "groups": [
         {
           "id": "G.hs_func.set_logic",
-          "name": "集合与常用逻辑用语",
+          "name": "集合运算与逻辑判断",
+          "kind": "task",
+          "goal": "进行集合运算、判断充分必要条件、否定量词命题、处理新定义集合",
           "order": 1,
           "scenario_ids": [
             "S.hs_func.set_operation",
@@ -26,33 +28,49 @@
           ]
         },
         {
-          "id": "G.hs_func.inequality",
-          "name": "不等式与二次关系",
+          "id": "G.hs_func.inequality_solve",
+          "name": "不等式求解与比较",
+          "kind": "task",
+          "goal": "解一元二次/分式/绝对值不等式，比较大小",
           "order": 2,
           "scenario_ids": [
             "S.hs_func.inequality_solve",
-            "S.hs_func.quadratic_root_dist",
-            "S.hs_func.basic_inequality",
             "S.hs_func.inequality_property"
           ]
         },
         {
-          "id": "G.hs_func.concept",
-          "name": "函数概念与表示",
+          "id": "G.hs_func.inequality_extreme",
+          "name": "基本不等式与根的分布",
+          "kind": "task",
+          "goal": "用基本不等式求最值，讨论二次方程根的分布",
           "order": 3,
+          "scenario_ids": [
+            "S.hs_func.basic_inequality",
+            "S.hs_func.quadratic_root_dist",
+            "S.hs_func.quadratic_extremum"
+          ]
+        },
+        {
+          "id": "G.hs_func.concept",
+          "name": "函数三要素",
+          "kind": "task",
+          "goal": "求函数的定义域、解析式、值域",
+          "order": 4,
           "scenario_ids": [
             "S.hs_func.domain",
             "S.hs_func.expression",
-            "S.hs_func.value_range",
-            "S.hs_func.piecewise",
-            "S.hs_func.abstract_function"
+            "S.hs_func.value_range"
           ]
         },
         {
           "id": "G.hs_func.properties",
           "name": "函数性质与图象",
-          "order": 4,
+          "kind": "task",
+          "goal": "判断奇偶、周期、单调、对称，处理分段与抽象函数，识图与图象变换",
+          "order": 5,
           "scenario_ids": [
+            "S.hs_func.piecewise",
+            "S.hs_func.abstract_function",
             "S.hs_func.parity_period",
             "S.hs_func.monotonicity",
             "S.hs_func.graph_transform",
@@ -60,15 +78,28 @@
           ]
         },
         {
-          "id": "G.hs_func.elementary",
-          "name": "指对幂与函数零点",
-          "order": 5,
+          "id": "G.hs_func.exp_log",
+          "name": "指对幂运算与比较",
+          "kind": "task",
+          "goal": "指数对数运算、大小比较、图象与性质",
+          "order": 6,
           "scenario_ids": [
             "S.hs_func.exp_log_calc",
             "S.hs_func.exp_log_compare",
             "S.hs_func.exp_log_graph",
+            "S.hs_func.power_function"
+          ]
+        },
+        {
+          "id": "G.hs_func.zero_model",
+          "name": "函数零点与建模",
+          "kind": "task",
+          "goal": "求函数零点/零点个数，建立函数模型",
+          "order": 7,
+          "scenario_ids": [
             "S.hs_func.zero_point",
-            "S.hs_func.function_model"
+            "S.hs_func.function_model",
+            "S.hs_func.bisection"
           ]
         }
       ]
@@ -79,18 +110,23 @@
       "groups": [
         {
           "id": "G.hs_trig.identity",
-          "name": "三角恒等变换",
+          "name": "三角恒等变换与求值",
+          "kind": "task",
+          "goal": "给值求值、恒等变换、辅助角、凑角",
           "order": 1,
           "scenario_ids": [
             "S.hs_trig.identity_eval",
             "S.hs_trig.identity_transform",
             "S.hs_trig.auxiliary_angle",
-            "S.hs_trig.angle_relation"
+            "S.hs_trig.angle_relation",
+            "S.hs_trig.radian_sector"
           ]
         },
         {
           "id": "G.hs_trig.graph",
-          "name": "三角函数的图象与性质",
+          "name": "三角函数图象与性质",
+          "kind": "task",
+          "goal": "周期、单调、对称、最值、图象变换、含参 ω",
           "order": 2,
           "scenario_ids": [
             "S.hs_trig.graph_property",
@@ -102,6 +138,8 @@
         {
           "id": "G.hs_trig.triangle",
           "name": "解三角形",
+          "kind": "task",
+          "goal": "正余弦定理求边角、判断形状、面积、最值、多三角形",
           "order": 3,
           "scenario_ids": [
             "S.hs_trig.sine_cosine_rule",
@@ -114,6 +152,8 @@
         {
           "id": "G.hs_trig.application",
           "name": "三角应用与建模",
+          "kind": "task",
+          "goal": "实际测量、方位角、周期现象建模",
           "order": 4,
           "scenario_ids": [
             "S.hs_trig.measurement",
@@ -128,33 +168,60 @@
       "groups": [
         {
           "id": "G.hs_seq.term",
-          "name": "通项与递推",
+          "name": "求数列通项",
+          "kind": "task",
+          "goal": "等差等比基本量、aₙ 与 Sₙ、递推、构造新数列",
           "order": 1,
           "scenario_ids": [
             "S.hs_seq.arithmetic_geometric",
             "S.hs_seq.an_sn",
             "S.hs_seq.recurrence",
-            "S.hs_seq.construct_seq"
+            "S.hs_seq.construct_seq",
+            "S.hs_seq.odd_even",
+            "S.hs_seq.periodic"
           ]
         },
         {
           "id": "G.hs_seq.sum",
           "name": "数列求和",
+          "kind": "task",
+          "goal": "公式法、分组并项、裂项、错位相减",
           "order": 2,
           "scenario_ids": [
             "S.hs_seq.sum_formula",
             "S.hs_seq.sum_telescoping",
-            "S.hs_seq.sum_mismatch"
+            "S.hs_seq.sum_mismatch",
+            "S.hs_seq.sum_reverse"
           ]
         },
         {
           "id": "G.hs_seq.property",
-          "name": "数列性质与不等式",
+          "name": "数列性质与最值",
+          "kind": "task",
+          "goal": "单调性、最值项、等差等比性质",
           "order": 3,
           "scenario_ids": [
-            "S.hs_seq.property",
+            "S.hs_seq.property"
+          ]
+        },
+        {
+          "id": "G.hs_seq.inequality",
+          "name": "数列不等式与归纳证明",
+          "kind": "task",
+          "goal": "放缩、数学归纳法证明数列不等式",
+          "order": 4,
+          "scenario_ids": [
             "S.hs_seq.inequality",
-            "S.hs_seq.induction",
+            "S.hs_seq.induction"
+          ]
+        },
+        {
+          "id": "G.hs_seq.model",
+          "name": "数列建模",
+          "kind": "task",
+          "goal": "用数列模型解决实际问题",
+          "order": 5,
+          "scenario_ids": [
             "S.hs_seq.model"
           ]
         }
@@ -167,6 +234,8 @@
         {
           "id": "G.hs_deriv.concept",
           "name": "导数概念与运算",
+          "kind": "task",
+          "goal": "导数定义、求导、切线、几何意义",
           "order": 1,
           "scenario_ids": [
             "S.hs_deriv.definition",
@@ -178,6 +247,8 @@
         {
           "id": "G.hs_deriv.behavior",
           "name": "用导数研究函数",
+          "kind": "task",
+          "goal": "单调性、极值最值、零点、参数范围",
           "order": 2,
           "scenario_ids": [
             "S.hs_deriv.monotonicity",
@@ -189,6 +260,8 @@
         {
           "id": "G.hs_deriv.proof",
           "name": "导数与不等式证明",
+          "kind": "task",
+          "goal": "单变量/双变量不等式、构造函数、数列型不等式",
           "order": 3,
           "scenario_ids": [
             "S.hs_deriv.ineq_proof",
@@ -205,7 +278,9 @@
       "groups": [
         {
           "id": "G.hs_geom.position",
-          "name": "空间位置关系与证明",
+          "name": "空间位置关系证明",
+          "kind": "task",
+          "goal": "线面平行/垂直、特殊点、存在性",
           "order": 1,
           "scenario_ids": [
             "S.hs_geom.line_plane_parallel",
@@ -217,6 +292,8 @@
         {
           "id": "G.hs_geom.metric",
           "name": "空间度量",
+          "kind": "task",
+          "goal": "距离、线线/线面/二面角、体积表面积、外接球",
           "order": 2,
           "scenario_ids": [
             "S.hs_geom.distance",
@@ -227,7 +304,9 @@
         },
         {
           "id": "G.hs_geom.vector",
-          "name": "空间向量法",
+          "name": "用空间向量解决几何问题",
+          "kind": "task",
+          "goal": "基底表示、建系、求法向量",
           "order": 3,
           "scenario_ids": [
             "S.hs_geom.basis",
@@ -238,6 +317,8 @@
         {
           "id": "G.hs_geom.solid",
           "name": "基本立体图形、截面与翻折",
+          "kind": "task",
+          "goal": "直观图、展开图、截面、组合体、翻折",
           "order": 4,
           "scenario_ids": [
             "S.hs_geom.solid_graph",
@@ -254,6 +335,8 @@
         {
           "id": "G.hs_analytic.vector",
           "name": "平面向量",
+          "kind": "task",
+          "goal": "线性运算、数量积、共线垂直、向量与几何",
           "order": 1,
           "scenario_ids": [
             "S.hs_analytic.vector_calc",
@@ -265,6 +348,8 @@
         {
           "id": "G.hs_analytic.complex",
           "name": "复数",
+          "kind": "task",
+          "goal": "复数运算、几何意义、实系数方程",
           "order": 2,
           "scenario_ids": [
             "S.hs_analytic.complex_calc",
@@ -275,18 +360,23 @@
         {
           "id": "G.hs_analytic.line_circle",
           "name": "直线与圆",
+          "kind": "task",
+          "goal": "直线/圆方程、位置关系、弦长切线、轨迹",
           "order": 3,
           "scenario_ids": [
             "S.hs_analytic.line_equation",
             "S.hs_analytic.circle_equation",
             "S.hs_analytic.line_circle_position",
             "S.hs_analytic.circle_circle",
-            "S.hs_analytic.locus"
+            "S.hs_analytic.locus",
+            "S.hs_analytic.symmetry_problem"
           ]
         },
         {
           "id": "G.hs_analytic.conic",
           "name": "圆锥曲线",
+          "kind": "task",
+          "goal": "椭圆/双曲线/抛物线定义性质、标准方程、焦点三角形",
           "order": 4,
           "scenario_ids": [
             "S.hs_analytic.ellipse",
@@ -299,6 +389,8 @@
         {
           "id": "G.hs_analytic.line_conic",
           "name": "直线与圆锥曲线综合",
+          "kind": "task",
+          "goal": "联立韦达、定点定值、范围最值、存在性",
           "order": 5,
           "scenario_ids": [
             "S.hs_analytic.intersection",
@@ -316,6 +408,8 @@
         {
           "id": "G.hs_prob.counting",
           "name": "计数原理",
+          "kind": "task",
+          "goal": "分类分步、排列、组合、二项式",
           "order": 1,
           "scenario_ids": [
             "S.hs_prob.counting_principle",
@@ -327,6 +421,8 @@
         {
           "id": "G.hs_prob.classical",
           "name": "概率模型",
+          "kind": "task",
+          "goal": "古典概型、独立事件、条件概率、几何概型",
           "order": 2,
           "scenario_ids": [
             "S.hs_prob.classical",
@@ -338,17 +434,22 @@
         {
           "id": "G.hs_prob.random_var",
           "name": "随机变量与分布",
+          "kind": "task",
+          "goal": "分布列、期望方差、二项分布、正态分布",
           "order": 3,
           "scenario_ids": [
             "S.hs_prob.distribution",
             "S.hs_prob.expectation",
             "S.hs_prob.binomial_dist",
-            "S.hs_prob.normal"
+            "S.hs_prob.normal",
+            "S.hs_prob.hypergeometric"
           ]
         },
         {
           "id": "G.hs_prob.statistics",
           "name": "统计与成对数据",
+          "kind": "task",
+          "goal": "抽样、回归、列联表与独立性检验",
           "order": 4,
           "scenario_ids": [
             "S.hs_prob.sampling",

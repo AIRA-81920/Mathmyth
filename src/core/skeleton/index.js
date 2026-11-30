@@ -22,8 +22,6 @@ export function createSkeleton(files) {
   }
   for (const file of values) {
     for (const scenario of file?.scenarios ?? []) {
-      // 01 §4.1 explicitly demotes this source node to an overlay condition.
-      if (scenario.id === 'S.limit.parametric_limit') continue;
       if (!blockById.has(scenario.block_id) || scenarioById.has(scenario.id)) throw new Error(`情景引用无效：${scenario.id}`);
       const methods = scenario.methods.map((edge) => {
         const methodId = aliases.get(edge.method_id);

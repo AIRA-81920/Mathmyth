@@ -9,7 +9,7 @@ import { reviewedMathMarkdown } from '../core/practice/reviewedMath.js';
 import { nextHintLevel, practiceEvidenceSummary, targetExecutionComplete } from '../core/learning/practiceSummary.js';
 import '../styles/chat-practice.css';
 
-export default function ChatPracticeCard({ itemId, onWrite, onAnother, isLatest = true, highlighted = false }) {
+export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother, isLatest = true, highlighted = false }) {
   const state = useChatPracticeStore(), item = state.items[itemId], busy = state.busy[itemId];
   const dataOperation = useAppStore(s => s.dataOperation), learnerId = useAppStore(s => s.learnerId);
   const [selected, setSelected] = useState([]), [expanded, setExpanded] = useState(false), [showHints, setShowHints] = useState(true);
@@ -48,7 +48,7 @@ export default function ChatPracticeCard({ itemId, onWrite, onAnother, isLatest 
     } finally { setAnotherBusy(false); }
   }
   if (!open) {
-    return <section className={'chat-practice-card is-collapsed' + (highlighted ? ' is-focused' : '')} data-practice-item={itemId} aria-label="聊天随练题">
+    return <section className={'chat-practice-card is-collapsed' + (highlighted ? ' is-focused' : '')} data-practice-item={itemId} data-message-id={messageId} aria-label="聊天随练题">
       <button type="button" className="chat-practice-collapsed" aria-expanded="false" aria-label="展开这道练习" onClick={() => setOpen(true)}>
         <span className="chat-practice-collapsed-origin">{origin}</span>
         <span className="chat-practice-collapsed-text">{plainQuestion.slice(0, 46) || '这道练习'}</span>
@@ -70,7 +70,7 @@ export default function ChatPracticeCard({ itemId, onWrite, onAnother, isLatest 
     if (!item.answer?.revealed && !await state.reveal(itemId)) return;
     setExpanded(true);
   }
-  return <section className={'chat-practice-card' + (highlighted ? ' is-focused' : '')} data-practice-item={itemId} aria-label="聊天随练题">
+  return <section className={'chat-practice-card' + (highlighted ? ' is-focused' : '')} data-practice-item={itemId} data-message-id={messageId} aria-label="聊天随练题">
     <p className="chat-practice-caption muted"><span>{origin}{finished ? ' · 已结束' : ''}</span><button type="button" className="practice-text-button chat-practice-collapse" onClick={() => setOpen(false)}>收起</button></p>
     <MathMarkdown>{q.metadata?.bankId ? reviewedMathMarkdown(q.question) : q.question}</MathMarkdown>
     {learning?.changedCondition && !learning?.reviewId && <p className="muted field-hint">{learning.changedCondition}</p>}

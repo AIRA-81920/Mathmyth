@@ -224,6 +224,23 @@ export function listChatPracticeQuestionKeys(engine, conversationId) {
   return keys;
 }
 
+// 每张聊天练习卡是从哪条回答点出来的。问答页据此把卡片挂回来源回答下面，
+// 而不是一律追加到对话末尾。没有 provenance.answerId 的卡（题库入口、复习）不返回。
+export function listChatPracticeOrigins(engine, conversationId) {
+  if (!conversationId) return [];
+  const list = rows(engine.ensureOpen(), `SELECT cp.message_id, i.question FROM chat_practice cp
+    JOIN practice_item i ON i.id=cp.item_id WHERE cp.conversation_id=?`, [conversationId]);
+  const output = [];
+  for (const row of list) {
+    try {
+      const question = JSON.parse(row.question);
+      const answerId = question?.metadata?.learning?.provenance?.answerId;
+      if (answerId) output.push({ messageId: row.message_id, answerId });
+    } catch { /* 坏行跳过，卡片退回末尾显示 */ }
+  }
+  return output;
+}
+
 export function listPracticeHistory(engine, { limit = 60, offset = 0, subject = 'advanced' } = {}) {
   const db = engine.ensureOpen();
   const take = Math.min(100, Math.max(1, Number.isFinite(limit) ? Math.floor(limit) : 60));

@@ -65,11 +65,16 @@ export const checkpointJob = (claim, blockIds, classification) => rpcAt(claim.ge
 export const completeJob = (claim, entries) => rpcAt(claim.generation, 'completeJob', claim, entries);
 export const failJob = (claim, options) => rpcAt(claim.generation, 'failJob', claim, options);
 export const loadTrail = () => rpc('loadTrail');
+// 仅开发预览使用：把整份骨架写成可识别的足迹，或清除这批预览足迹。
+export const unlockAllTrail = (edges) => rpc('unlockAllTrail', edges);
+export const clearDevTrail = () => rpc('clearDevTrail');
 // 只读诊断统计（诊断页用）。
 export const queueStats = () => rpc('queueStats');
 export const loadQuestionRoutes = (conversationId) => rpc('loadQuestionRoutes', conversationId);
 export const loadAnswerQuestionRoutes = (conversationId) => rpc('loadAnswerQuestionRoutes', conversationId);
 export const retryQuestionRoutes = (messageId) => rpc('retryQuestionRoutes', messageId);
+// 启动自愈：把历史上失败的本题路径任务一次性放回队列。
+export const requeueFailedLocations = () => rpc('requeueFailedLocations');
 export const loadPatternProgress = (subject) => rpc('loadPatternProgress', subject);
 export const listPersonalNotes = () => rpc('listPersonalNotes');
 export const savePersonalNote = (input) => rpc('savePersonalNote', input);
@@ -101,6 +106,8 @@ export const loadPracticeItem = (id) => rpc('loadPracticeItem', id);
 // 重复点击同一思路时定位已有卡；出题时排除本对话已出过的题。
 export const findExistingChatPractice = (options) => rpc('findExistingChatPractice', options);
 export const listChatPracticeQuestionKeys = (conversationId) => rpc('listChatPracticeQuestionKeys', conversationId);
+// 练习卡 → 来源回答：问答页用它在来源回答下面渲染卡片。
+export const listChatPracticeOrigins = (conversationId) => rpc('listChatPracticeOrigins', conversationId);
 export const listPracticeHistory = (options = {}) => rpc('listPracticeHistory', { ...options, subject: options.subject ?? getActiveSubject() });
 export const loadPracticeUsage = (subject = getActiveSubject()) => rpc('loadPracticeUsage', subject);
 export const searchConversations = (query, subject = getActiveSubject()) => rpc('searchConversations', query, subject);

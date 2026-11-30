@@ -229,6 +229,163 @@
         "势函数偏导分别为−(x+y)/(x²+y²)、(x−y)/(x²+y²)"
       ],
       "review": "verified"
+    },
+    {
+      "id": "K.defint.radical_to_abs",
+      "type": "continues_into",
+      "from": {
+        "kind": "method",
+        "id": "M.radical_simplify"
+      },
+      "to": {
+        "kind": "scenario",
+        "id": "S.defint.piecewise_absolute"
+      },
+      "task": [
+        "compute"
+      ],
+      "inputState": "含 √(u²) 的根式",
+      "conditions": [
+        "上一步变形在积分区间上恒等成立"
+      ],
+      "operation": "开方后得到绝对值，转入分段情景",
+      "output": "|u| 结构",
+      "boundary": "若 u 不变号，可直接去绝对值，不必拆区间。",
+      "evidence": [
+        "Mathmyth 定积分任务层迁移"
+      ],
+      "review": "verified"
+    },
+    {
+      "id": "K.defint.split_to_basic",
+      "type": "continues_into",
+      "from": {
+        "kind": "method",
+        "id": "M.split_interval"
+      },
+      "to": {
+        "kind": "scenario",
+        "id": "S.defint.newton_leibniz_calc"
+      },
+      "task": [
+        "compute"
+      ],
+      "inputState": "分段或含绝对值的积分",
+      "conditions": [
+        "上一步变形在积分区间上恒等成立"
+      ],
+      "operation": "逐段去绝对值后各自收尾",
+      "output": "每段都是基础可积形式",
+      "boundary": "拆段后每段都要重新判断长相。",
+      "evidence": [
+        "Mathmyth 定积分任务层迁移"
+      ],
+      "review": "verified"
+    },
+    {
+      "id": "K.defint.parts_to_basic",
+      "type": "continues_into",
+      "from": {
+        "kind": "method",
+        "id": "M.integration_by_parts"
+      },
+      "to": {
+        "kind": "scenario",
+        "id": "S.defint.newton_leibniz_calc"
+      },
+      "task": [
+        "compute"
+      ],
+      "inputState": "两类异质函数相乘",
+      "conditions": [
+        "上一步变形在积分区间上恒等成立"
+      ],
+      "operation": "分部后得到可积形式",
+      "output": "原函数可求",
+      "boundary": "若分部后仍复杂，需换 u 或改用其他方法。",
+      "evidence": [
+        "Mathmyth 定积分任务层迁移"
+      ],
+      "review": "verified"
+    },
+    {
+      "id": "K.defint.first_to_basic",
+      "type": "continues_into",
+      "from": {
+        "kind": "method",
+        "id": "M.first_substitution"
+      },
+      "to": {
+        "kind": "scenario",
+        "id": "S.defint.newton_leibniz_calc"
+      },
+      "task": [
+        "compute"
+      ],
+      "inputState": "内层导数存在",
+      "conditions": [
+        "上一步变形在积分区间上恒等成立"
+      ],
+      "operation": "凑微分求出原函数",
+      "output": "可积形式",
+      "boundary": "定积分换元必须同步换上下限。",
+      "evidence": [
+        "Mathmyth 定积分任务层迁移"
+      ],
+      "review": "verified"
+    },
+    {
+      "id": "K.defint.reduction_to_basic",
+      "type": "continues_into",
+      "from": {
+        "kind": "method",
+        "id": "M.reduction_formula"
+      },
+      "to": {
+        "kind": "scenario",
+        "id": "S.defint.newton_leibniz_calc"
+      },
+      "task": [
+        "compute"
+      ],
+      "inputState": "三角高次幂",
+      "conditions": [
+        "上一步变形在积分区间上恒等成立"
+      ],
+      "operation": "降次或递推得到基础积分",
+      "output": "低次三角积分",
+      "boundary": "递推要检查参数范围与初始项。",
+      "evidence": [
+        "Mathmyth 定积分任务层迁移"
+      ],
+      "review": "verified"
+    },
+    {
+      "id": "K.defint.variable_limit_to_limit",
+      "type": "continues_into",
+      "from": {
+        "kind": "method",
+        "id": "M.variable_limit_integral"
+      },
+      "to": {
+        "kind": "scenario",
+        "id": "S.limit.0over0"
+      },
+      "task": [
+        "compute"
+      ],
+      "inputState": "变限积分参与分式极限",
+      "conditions": [
+        "变限积分可导",
+        "代入后为 0/0 型"
+      ],
+      "operation": "先对变限积分求导，再对剩余分式用洛必达或等价替换",
+      "output": "普通函数极限",
+      "boundary": "上下限都含变量时要用完整求导公式。",
+      "evidence": [
+        "Mathmyth 定积分任务层迁移"
+      ],
+      "review": "verified"
     }
   ]
 }

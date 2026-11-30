@@ -52,7 +52,9 @@
     "groups": [
       {
         "id": "G.limit.indeterminate",
-        "name": "未定式极限",
+        "name": "求函数极限",
+        "kind": "task",
+        "goal": "给定函数式，求 x→a 或 x→∞ 的极限值",
         "order": 1,
         "scenario_ids": [
           "S.limit.0over0",
@@ -61,13 +63,17 @@
           "S.limit.inf_minus_inf",
           "S.limit.one_to_inf",
           "S.limit.power_indeterminate",
-          "S.limit.growth_balance"
+          "S.limit.bounded_times_zero",
+          "S.limit.growth_balance",
+          "S.limit.parametric_limit"
         ],
         "block_id": "B.limit"
       },
       {
         "id": "G.limit.sequence",
-        "name": "数列极限",
+        "name": "求数列极限",
+        "kind": "task",
+        "goal": "n→∞ 的数列或和式极限",
         "order": 2,
         "scenario_ids": [
           "S.limit.recurrence_sequence",
@@ -77,19 +83,11 @@
         "block_id": "B.limit"
       },
       {
-        "id": "G.limit.infinitesimal",
-        "name": "无穷小的比较",
-        "order": 3,
-        "scenario_ids": [
-          "S.limit.infinitesimal_order",
-          "S.limit.bounded_times_zero"
-        ],
-        "block_id": "B.limit"
-      },
-      {
         "id": "G.limit.continuity",
-        "name": "连续性与间断点",
-        "order": 4,
+        "name": "判断连续性与间断点",
+        "kind": "task",
+        "goal": "判断分界点连续性、分类间断点",
+        "order": 3,
         "scenario_ids": [
           "S.limit.piecewise_continuity",
           "S.limit.discontinuity_classification"
@@ -97,20 +95,46 @@
         "block_id": "B.limit"
       },
       {
-        "id": "G.limit.epsilon",
-        "name": "极限的严格证明",
-        "order": 5,
-        "scenario_ids": [],
+        "id": "G.limit.infinitesimal",
+        "name": "比较无穷小阶",
+        "kind": "task",
+        "goal": "确定两个无穷小的阶或等价关系",
+        "order": 4,
+        "scenario_ids": [
+          "S.limit.infinitesimal_order"
+        ],
         "block_id": "B.limit"
       },
       {
-        "id": "G.deriv.rules",
-        "name": "求导方法",
+        "id": "G.limit.parameter",
+        "name": "由极限存在反求参数",
+        "kind": "task",
+        "goal": "已知极限存在或等于定值，反求参数",
+        "order": 5,
+        "scenario_ids": [
+          "S.limit.parameter_from_limit"
+        ],
+        "block_id": "B.limit"
+      },
+      {
+        "id": "G.limit.epsilon",
+        "name": "用定义证明极限",
+        "kind": "task",
+        "goal": "用 ε-N / ε-δ 证明极限",
+        "order": 6,
+        "scenario_ids": [
+          "S.limit.epsilon_definition"
+        ],
+        "block_id": "B.limit"
+      },
+      {
+        "id": "G.deriv.explicit",
+        "name": "求显式函数的导数",
+        "kind": "task",
+        "goal": "函数以显式表达式给出，按结构选用求导法则算出导数",
         "order": 1,
         "scenario_ids": [
           "S.deriv.composite_derivative",
-          "S.deriv.implicit_derivative",
-          "S.deriv.parametric_derivative",
           "S.deriv.power_exponential",
           "S.deriv.inverse",
           "S.deriv.basic_definition"
@@ -118,9 +142,23 @@
         "block_id": "B.deriv"
       },
       {
-        "id": "G.deriv.differentiability",
-        "name": "可导性与抽象函数",
+        "id": "G.deriv.implicit_parametric",
+        "name": "求隐函数与参数方程的导数",
+        "kind": "task",
+        "goal": "函数由方程或参数方程给出，求出一阶导数",
         "order": 2,
+        "scenario_ids": [
+          "S.deriv.implicit_derivative",
+          "S.deriv.parametric_derivative"
+        ],
+        "block_id": "B.deriv"
+      },
+      {
+        "id": "G.deriv.differentiability",
+        "name": "判断可导性与处理抽象函数",
+        "kind": "task",
+        "goal": "判断分界点或抽象函数是否可导，并求出导数",
+        "order": 3,
         "scenario_ids": [
           "S.deriv.piecewise_differentiability",
           "S.deriv.abstract_function"
@@ -129,26 +167,42 @@
       },
       {
         "id": "G.deriv.higher",
-        "name": "高阶导数",
-        "order": 3,
+        "name": "求高阶导数",
+        "kind": "task",
+        "goal": "求出二阶及以上的高阶导数",
+        "order": 4,
         "scenario_ids": [
           "S.deriv.higher_order"
         ],
         "block_id": "B.deriv"
       },
       {
-        "id": "G.deriv.application",
-        "name": "导数的应用",
-        "order": 4,
+        "id": "G.deriv.differential",
+        "name": "求微分与近似",
+        "kind": "task",
+        "goal": "求函数的微分，或用微分作近似计算",
+        "order": 5,
         "scenario_ids": [
-          "S.deriv.differential_approx",
+          "S.deriv.differential_approx"
+        ],
+        "block_id": "B.deriv"
+      },
+      {
+        "id": "G.deriv.tangent",
+        "name": "求切线与法线",
+        "kind": "task",
+        "goal": "求曲线在某点的切线方程与法线方程",
+        "order": 6,
+        "scenario_ids": [
           "S.deriv.tangent_normal"
         ],
         "block_id": "B.deriv"
       },
       {
         "id": "G.mvt.mean_value",
-        "name": "中值定理证明题",
+        "name": "证明含中值的等式",
+        "kind": "task",
+        "goal": "构造辅助函数并应用中值定理证明含 ξ 的等式",
         "order": 1,
         "scenario_ids": [
           "S.mvt.rolle_equality",
@@ -158,21 +212,46 @@
         "block_id": "B.mvt"
       },
       {
-        "id": "G.mvt.inequality_root",
-        "name": "不等式与方程根",
+        "id": "G.mvt.inequality",
+        "name": "证明不等式",
+        "kind": "task",
+        "goal": "用单调性、中值定理或泰勒公式证明函数不等式",
         "order": 2,
         "scenario_ids": [
-          "S.mvt.inequality_proof",
+          "S.mvt.inequality_proof"
+        ],
+        "block_id": "B.mvt"
+      },
+      {
+        "id": "G.mvt.equation_root",
+        "name": "讨论方程根",
+        "kind": "task",
+        "goal": "讨论方程根的存在性、个数或唯一性",
+        "order": 3,
+        "scenario_ids": [
           "S.mvt.equation_root"
         ],
         "block_id": "B.mvt"
       },
       {
-        "id": "G.mvt.behavior",
-        "name": "函数性态分析",
-        "order": 3,
+        "id": "G.mvt.extremum",
+        "name": "求单调性、极值与最值",
+        "kind": "task",
+        "goal": "求单调区间、极值以及闭区间或实际问题的最值",
+        "order": 4,
         "scenario_ids": [
           "S.mvt.monotonicity_extremum",
+          "S.mvt.max_min_application"
+        ],
+        "block_id": "B.mvt"
+      },
+      {
+        "id": "G.mvt.behavior",
+        "name": "分析函数性态",
+        "kind": "task",
+        "goal": "分析凹凸性、拐点、渐近线、曲率并据此作图",
+        "order": 5,
+        "scenario_ids": [
           "S.mvt.concavity_inflection",
           "S.mvt.asymptote",
           "S.mvt.curvature",
@@ -181,70 +260,84 @@
         "block_id": "B.mvt"
       },
       {
-        "id": "G.mvt.extremum_app",
-        "name": "最值应用",
-        "order": 4,
-        "scenario_ids": [
-          "S.mvt.max_min_application"
-        ],
-        "block_id": "B.mvt"
-      },
-      {
-        "id": "G.indefint.basic_substitution",
-        "name": "基本与换元",
+        "id": "G.indefint.integral",
+        "name": "求不定积分",
+        "kind": "task",
+        "goal": "求原函数 / 不定积分",
         "order": 1,
         "scenario_ids": [
           "S.indefint.basic_formula",
           "S.indefint.first_substitution",
-          "S.indefint.sqrt_integrand"
-        ],
-        "block_id": "B.indefint"
-      },
-      {
-        "id": "G.indefint.by_type",
-        "name": "分类积分技巧",
-        "order": 2,
-        "scenario_ids": [
+          "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
-          "S.indefint.trig_rational"
-        ],
-        "block_id": "B.indefint"
-      },
-      {
-        "id": "G.indefint.by_parts",
-        "name": "分部积分",
-        "order": 3,
-        "scenario_ids": [
+          "S.indefint.trig_rational",
           "S.indefint.by_parts_product",
-          "S.indefint.by_parts_log_inverse"
-        ],
-        "block_id": "B.indefint"
-      },
-      {
-        "id": "G.indefint.recurrence",
-        "name": "递推型",
-        "order": 4,
-        "scenario_ids": [
+          "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
         ],
         "block_id": "B.indefint"
       },
       {
         "id": "G.defint.calculation",
-        "name": "定积分的计算",
+        "name": "求定积分的值",
+        "kind": "task",
+        "goal": "积分上下限为常数，要求算出一个确定的数值",
         "order": 1,
         "scenario_ids": [
-          "S.defint.newton_leibniz_calc",
           "S.defint.symmetry_interval",
+          "S.defint.inner_derivative",
+          "S.defint.product_by_parts",
+          "S.defint.radical_integrand",
+          "S.defint.piecewise_absolute",
+          "S.defint.trig_power",
+          "S.defint.rational_integrand",
+          "S.defint.newton_leibniz_calc"
+        ],
+        "block_id": "B.defint"
+      },
+      {
+        "id": "G.defint.variable_limit",
+        "name": "变限积分",
+        "kind": "task",
+        "goal": "积分上下限含变量，求导或求含变限积分的极限",
+        "order": 2,
+        "scenario_ids": [
           "S.defint.variable_limit_derivative",
-          "S.defint.piecewise_absolute"
+          "S.defint.variable_limit_limit"
+        ],
+        "block_id": "B.defint"
+      },
+      {
+        "id": "G.defint.proof",
+        "name": "定积分的证明与性质",
+        "kind": "task",
+        "goal": "证明积分等式、不等式、存在性或含 ξ 的结论",
+        "order": 3,
+        "scenario_ids": [
+          "S.defint.integral_inequality",
+          "S.defint.integral_mean_value",
+          "S.defint.integral_existence"
+        ],
+        "block_id": "B.defint"
+      },
+      {
+        "id": "G.defint.equation",
+        "name": "方程与含参",
+        "kind": "task",
+        "goal": "被积函数或积分值以方程、参数形式出现，求积分值或反求参数",
+        "order": 4,
+        "scenario_ids": [
+          "S.defint.integral_constant_equation",
+          "S.defint.integral_param_value"
         ],
         "block_id": "B.defint"
       },
       {
         "id": "G.defint.improper",
         "name": "反常积分",
-        "order": 2,
+        "kind": "task",
+        "goal": "无穷限或有瑕点，求值或判断敛散性",
+        "order": 5,
         "scenario_ids": [
           "S.defint.improper_integral_calc",
           "S.defint.improper_convergence"
@@ -252,18 +345,11 @@
         "block_id": "B.defint"
       },
       {
-        "id": "G.defint.proof",
-        "name": "定积分的证明",
-        "order": 3,
-        "scenario_ids": [
-          "S.defint.integral_inequality"
-        ],
-        "block_id": "B.defint"
-      },
-      {
         "id": "G.defint.element_method",
         "name": "微元法应用",
-        "order": 4,
+        "kind": "task",
+        "goal": "用微元法求面积、体积、弧长、曲面面积或物理量",
+        "order": 6,
         "scenario_ids": [
           "S.defint.plane_area",
           "S.defint.solid_volume",
@@ -275,29 +361,26 @@
       {
         "id": "G.defint.riemann",
         "name": "n 项和化定积分",
-        "order": 5,
+        "kind": "task",
+        "goal": "把 n 项和极限识别为定积分，或用夹逼处理",
+        "order": 7,
         "scenario_ids": [
-          "S.defint.riemann_sum_limit"
+          "S.defint.riemann_sum_limit",
+          "S.defint.riemann_squeeze"
         ],
         "block_id": "B.defint"
       },
       {
-        "id": "G.ode.first_order",
-        "name": "一阶方程",
+        "id": "G.ode.solve",
+        "name": "解微分方程",
+        "kind": "task",
+        "goal": "求各类微分方程的通解或满足初始条件的特解",
         "order": 1,
         "scenario_ids": [
           "S.ode.separable",
           "S.ode.homogeneous_first_order",
           "S.ode.linear_first_order",
-          "S.ode.bernoulli"
-        ],
-        "block_id": "B.ode"
-      },
-      {
-        "id": "G.ode.higher_order",
-        "name": "高阶方程",
-        "order": 2,
-        "scenario_ids": [
+          "S.ode.bernoulli",
           "S.ode.reducible_higher_order",
           "S.ode.second_order_homogeneous",
           "S.ode.second_order_nonhomogeneous"
@@ -305,18 +388,32 @@
         "block_id": "B.ode"
       },
       {
-        "id": "G.ode.reverse_apply",
-        "name": "反求与应用",
+        "id": "G.ode.reverse",
+        "name": "由通解反求方程",
+        "kind": "task",
+        "goal": "已知通解，反求其所满足的微分方程",
+        "order": 2,
+        "scenario_ids": [
+          "S.ode.reverse_from_solution"
+        ],
+        "block_id": "B.ode"
+      },
+      {
+        "id": "G.ode.modeling",
+        "name": "建立微分方程模型",
+        "kind": "task",
+        "goal": "把几何或物理规律写成微分方程并求解",
         "order": 3,
         "scenario_ids": [
-          "S.ode.reverse_from_solution",
           "S.ode.modeling"
         ],
         "block_id": "B.ode"
       },
       {
         "id": "G.vecalg.vector",
-        "name": "向量运算",
+        "name": "进行向量运算",
+        "kind": "task",
+        "goal": "用数量积、向量积、混合积完成向量运算",
         "order": 1,
         "scenario_ids": [
           "S.vecalg.vector_product"
@@ -325,20 +422,44 @@
       },
       {
         "id": "G.vecalg.plane_line",
-        "name": "平面与直线",
+        "name": "求平面与直线方程",
+        "kind": "task",
+        "goal": "求出满足条件的平面方程或直线方程",
         "order": 2,
         "scenario_ids": [
           "S.vecalg.plane_equation",
-          "S.vecalg.line_equation",
-          "S.vecalg.position_relation",
+          "S.vecalg.line_equation"
+        ],
+        "block_id": "B.vecalg"
+      },
+      {
+        "id": "G.vecalg.relation",
+        "name": "判定点线面位置关系",
+        "kind": "task",
+        "goal": "判定点、直线、平面之间的位置关系",
+        "order": 3,
+        "scenario_ids": [
+          "S.vecalg.position_relation"
+        ],
+        "block_id": "B.vecalg"
+      },
+      {
+        "id": "G.vecalg.distance_angle",
+        "name": "求距离与夹角",
+        "kind": "task",
+        "goal": "求空间中的距离或夹角",
+        "order": 4,
+        "scenario_ids": [
           "S.vecalg.distance_angle"
         ],
         "block_id": "B.vecalg"
       },
       {
         "id": "G.vecalg.surface",
-        "name": "曲面",
-        "order": 3,
+        "name": "求曲面方程",
+        "kind": "task",
+        "goal": "求旋转曲面、柱面或锥面的方程",
+        "order": 5,
         "scenario_ids": [
           "S.vecalg.surface_of_revolution",
           "S.vecalg.cylinder_cone"
@@ -347,8 +468,10 @@
       },
       {
         "id": "G.vecalg.projection",
-        "name": "曲线投影",
-        "order": 4,
+        "name": "求空间曲线投影",
+        "kind": "task",
+        "goal": "求空间曲线在坐标面上的投影",
+        "order": 6,
         "scenario_ids": [
           "S.vecalg.curve_projection"
         ],
@@ -356,7 +479,9 @@
       },
       {
         "id": "G.multivar.limit_continuity",
-        "name": "多元极限与连续",
+        "name": "求二元函数极限与判断连续性",
+        "kind": "task",
+        "goal": "求二元函数极限并判断其连续性",
         "order": 1,
         "scenario_ids": [
           "S.multivar.binary_limit",
@@ -366,21 +491,35 @@
       },
       {
         "id": "G.multivar.derivative",
-        "name": "偏导与全微分",
+        "name": "求偏导数与全微分",
+        "kind": "task",
+        "goal": "求偏导数、复合与隐函数的偏导数以及全微分",
         "order": 2,
         "scenario_ids": [
           "S.multivar.partial_derivative",
           "S.multivar.composite_derivative",
           "S.multivar.implicit_derivative",
-          "S.multivar.total_differential",
+          "S.multivar.total_differential"
+        ],
+        "block_id": "B.multivar"
+      },
+      {
+        "id": "G.multivar.directional",
+        "name": "求方向导数与梯度",
+        "kind": "task",
+        "goal": "求方向导数与梯度",
+        "order": 3,
+        "scenario_ids": [
           "S.multivar.directional_gradient"
         ],
         "block_id": "B.multivar"
       },
       {
         "id": "G.multivar.geometry",
-        "name": "几何应用",
-        "order": 3,
+        "name": "求空间曲线切线与曲面切平面",
+        "kind": "task",
+        "goal": "求空间曲线的切线方程与曲面的切平面方程",
+        "order": 4,
         "scenario_ids": [
           "S.multivar.space_curve_tangent",
           "S.multivar.surface_tangent"
@@ -389,8 +528,10 @@
       },
       {
         "id": "G.multivar.extremum",
-        "name": "极值与最值",
-        "order": 4,
+        "name": "求极值与最值",
+        "kind": "task",
+        "goal": "求无条件极值、条件极值以及有界闭域上的最值",
+        "order": 5,
         "scenario_ids": [
           "S.multivar.unconditional_extremum",
           "S.multivar.conditional_extremum",
@@ -400,19 +541,23 @@
       },
       {
         "id": "G.multiint.double",
-        "name": "二重积分",
+        "name": "计算二重积分",
+        "kind": "task",
+        "goal": "选择合适的坐标系与次序计算二重积分",
         "order": 1,
         "scenario_ids": [
           "S.multiint.double_cartesian",
-          "S.multiint.change_order",
           "S.multiint.polar",
+          "S.multiint.change_order",
           "S.multiint.symmetry_simplify"
         ],
         "block_id": "B.multiint"
       },
       {
         "id": "G.multiint.triple",
-        "name": "三重积分",
+        "name": "计算三重积分",
+        "kind": "task",
+        "goal": "选择合适的坐标系计算三重积分",
         "order": 2,
         "scenario_ids": [
           "S.multiint.triple_cartesian",
@@ -422,21 +567,45 @@
         "block_id": "B.multiint"
       },
       {
-        "id": "G.multiint.application",
-        "name": "重积分的应用",
+        "id": "G.multiint.geometry",
+        "name": "几何应用",
+        "kind": "task",
+        "goal": "用重积分求面积、体积等几何量",
         "order": 3,
         "scenario_ids": [
-          "S.multiint.geometric_application",
+          "S.multiint.geometric_application"
+        ],
+        "block_id": "B.multiint"
+      },
+      {
+        "id": "G.multiint.physics",
+        "name": "物理应用",
+        "kind": "task",
+        "goal": "用重积分求质量、质心、转动惯量等物理量",
+        "order": 4,
+        "scenario_ids": [
           "S.multiint.physical_application"
         ],
         "block_id": "B.multiint"
       },
       {
-        "id": "G.line_surface.curve",
-        "name": "曲线积分",
+        "id": "G.line_surface.curve_first",
+        "name": "计算第一类曲线积分",
+        "kind": "task",
+        "goal": "计算对弧长的第一类曲线积分",
         "order": 1,
         "scenario_ids": [
-          "S.line_surface.curve_integral_first_kind",
+          "S.line_surface.curve_integral_first_kind"
+        ],
+        "block_id": "B.line_surface"
+      },
+      {
+        "id": "G.line_surface.curve_second",
+        "name": "计算第二类曲线积分",
+        "kind": "task",
+        "goal": "计算对坐标的第二类曲线积分",
+        "order": 2,
+        "scenario_ids": [
           "S.line_surface.curve_integral_second_kind",
           "S.line_surface.green_theorem",
           "S.line_surface.path_independence"
@@ -444,11 +613,23 @@
         "block_id": "B.line_surface"
       },
       {
-        "id": "G.line_surface.surface",
-        "name": "曲面积分",
-        "order": 2,
+        "id": "G.line_surface.surface_first",
+        "name": "计算第一类曲面积分",
+        "kind": "task",
+        "goal": "计算对面积的第一类曲面积分",
+        "order": 3,
         "scenario_ids": [
-          "S.line_surface.surface_integral_first_kind",
+          "S.line_surface.surface_integral_first_kind"
+        ],
+        "block_id": "B.line_surface"
+      },
+      {
+        "id": "G.line_surface.surface_second",
+        "name": "计算第二类曲面积分",
+        "kind": "task",
+        "goal": "计算对坐标的第二类曲面积分",
+        "order": 4,
+        "scenario_ids": [
           "S.line_surface.surface_integral_second_kind",
           "S.line_surface.gauss_theorem",
           "S.line_surface.stokes_theorem"
@@ -457,8 +638,10 @@
       },
       {
         "id": "G.line_surface.field",
-        "name": "场论",
-        "order": 3,
+        "name": "求散度与旋度",
+        "kind": "task",
+        "goal": "求向量场的散度与旋度",
+        "order": 5,
         "scenario_ids": [
           "S.line_surface.divergence_curl"
         ],
@@ -466,7 +649,9 @@
       },
       {
         "id": "G.series.constant",
-        "name": "常数项级数敛散性",
+        "name": "判断常数项级数敛散性",
+        "kind": "task",
+        "goal": "判断常数项级数收敛、绝对收敛或条件收敛",
         "order": 1,
         "scenario_ids": [
           "S.series.positive_term_test",
@@ -476,21 +661,45 @@
         "block_id": "B.series"
       },
       {
-        "id": "G.series.power",
-        "name": "幂级数",
+        "id": "G.series.radius",
+        "name": "求幂级数收敛半径与收敛域",
+        "kind": "task",
+        "goal": "求幂级数的收敛半径并检查端点得到收敛域",
         "order": 2,
         "scenario_ids": [
-          "S.series.power_series_radius",
+          "S.series.power_series_radius"
+        ],
+        "block_id": "B.series"
+      },
+      {
+        "id": "G.series.sum",
+        "name": "求幂级数的和函数",
+        "kind": "task",
+        "goal": "在收敛域内求幂级数的和函数",
+        "order": 3,
+        "scenario_ids": [
           "S.series.summation_function",
-          "S.series.power_series_expansion",
           "S.series.termwise_operation"
         ],
         "block_id": "B.series"
       },
       {
+        "id": "G.series.expansion",
+        "name": "将函数展开成幂级数",
+        "kind": "task",
+        "goal": "把给定函数展开成幂级数并写出收敛域",
+        "order": 4,
+        "scenario_ids": [
+          "S.series.power_series_expansion"
+        ],
+        "block_id": "B.series"
+      },
+      {
         "id": "G.series.fourier",
-        "name": "傅里叶级数",
-        "order": 3,
+        "name": "傅里叶级数展开",
+        "kind": "task",
+        "goal": "把周期函数展开成傅里叶级数",
+        "order": 5,
         "scenario_ids": [
           "S.series.fourier_series"
         ],
@@ -499,15 +708,51 @@
     ],
     "scenarios": [
       {
-        "id": "S.defint.newton_leibniz_calc",
-        "name": "牛顿-莱布尼茨公式计算",
-        "definition": "被积函数在积分区间上连续（或分段连续）且能求出原函数，直接用牛顿-莱布尼茨公式 ∫_a^b f(x)dx = F(b) − F(a) 算出定积分的值。",
-        "block_id": "B.defint"
-      },
-      {
         "id": "S.defint.symmetry_interval",
         "name": "对称区间奇偶简化",
         "definition": "积分区间关于原点对称（形如 [−a,a]），被积函数具有奇偶性或可拆成奇、偶部分之和，利用奇函数积分为零、偶函数化为半区间两倍来简化计算。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.inner_derivative",
+        "name": "内层导数存在（可凑微分）",
+        "definition": "被积函数是复合结构 f(φ(x))，且被积式中恰好含有内层导数因子 φ′(x)（可能差一个常数倍），可以通过凑微分把积分化为 ∫f(u)du。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.product_by_parts",
+        "name": "两类异质函数相乘",
+        "definition": "被积函数是两类不同函数（幂×指数、幂×三角、含 ln x 或反三角因子）的乘积，且没有内层导数关系，需要用分部积分把积分转移到更简单的因子。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.radical_integrand",
+        "name": "含根号",
+        "definition": "被积函数含根式（√(a²−x²)、√(x²±a²)、√(1−sin x) 等），需要先用三角代换、根式代换或恒等变形、配方去掉根号，再化为可积形式。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.piecewise_absolute",
+        "name": "含绝对值 / 分段 / max·min",
+        "definition": "被积函数是分段定义的函数，或含绝对值、取整、max/min 等结构，需先确定分界点或零点，利用积分对区间的可加性拆分区间，逐段去绝对值后积分。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.trig_power",
+        "name": "纯三角高次幂",
+        "definition": "被积函数是 sin^n x、cos^n x 或它们的乘积，次数较高且没有其他函数类混入，需要用奇次拆项凑微分、偶次降次或递推公式处理。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.rational_integrand",
+        "name": "有理分式（假分式 / 分母可分解）",
+        "definition": "被积函数是有理分式，分子次数不低于分母（假分式）或分母可因式分解，需要先做多项式除法或部分分式分解，再逐项积分。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.newton_leibniz_calc",
+        "name": "基础可积（公式收尾）",
+        "definition": "被积函数已经是基本初等函数，或经过前面的变形后已经能直接求出原函数；这是所有纯计算路径的共同终点，用基本积分公式或牛顿-莱布尼茨公式收尾。",
         "block_id": "B.defint"
       },
       {
@@ -517,20 +762,44 @@
         "block_id": "B.defint"
       },
       {
-        "id": "S.defint.piecewise_absolute",
-        "name": "分段函数与含绝对值的定积分",
-        "definition": "被积函数是分段定义的函数，或含绝对值、取整、max/min 等结构，需先确定分界点或零点，利用积分对区间的可加性拆分区间，逐段去绝对值后积分。",
+        "id": "S.defint.variable_limit_limit",
+        "name": "变限积分参与极限",
+        "definition": "极限式中出现变限积分（分子或分母），代入后常为 0/0 型，需要先用变限积分求导把积分式化为普通函数，再用洛必达、等价替换或泰勒展开。",
         "block_id": "B.defint"
       },
       {
-        "id": "S.defint.riemann_sum_limit",
-        "name": "用定积分定义求 n 项和极限",
-        "definition": "极限是 n→∞ 的 n 项和，且能整理成 (1/n)Σ f(k/n)（或一般分点形式的黎曼和），识别为某函数在区间上的定积分后求出。",
+        "id": "S.defint.integral_inequality",
+        "name": "积分不等式与等式证明",
+        "definition": "题目要求证明一个含定积分的等式或不等式（常含“存在 ξ”的中值形式，或需估计积分值），需用变限积分、积分中值定理或放缩法处理。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.integral_mean_value",
+        "name": "含积分中值点 ξ 的证明",
+        "definition": "结论中出现「存在 ξ 使 ∫_a^b f(x)dx = f(ξ)(b−a)」或需要把积分值换成某点函数值，用积分中值定理；常与罗尔定理、拉格朗日中值定理接力。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.integral_existence",
+        "name": "积分存在性与零点（方程根）",
+        "definition": "题目要求证明某个含积分的方程有解、根存在或唯一，通常构造变限积分函数，用零点存在定理、单调性或介值定理。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.integral_constant_equation",
+        "name": "被积函数含待求的定积分常数",
+        "definition": "被积函数或等式右端出现同一个定积分（如 f(x)=g(x)+x∫_0^1 f(t)dt），把它设成常数 A，代回原式解出 A，再求目标积分。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.integral_param_value",
+        "name": "已知积分值 / 积分等式反求参数",
+        "definition": "题目给出含参数的定积分满足某个值或等式，要求反求参数；先算积分（或建立含参方程），再解代数方程。",
         "block_id": "B.defint"
       },
       {
         "id": "S.defint.improper_integral_calc",
-        "name": "反常积分计算",
+        "name": "反常积分计算（无穷限 / 瑕点）",
         "definition": "积分区间无限（∫_a^{+∞}、∫_{−∞}^b）或 integrand 在区间内无界（形成瑕点），先按定积分计算再用取极限求出反常积分的值。",
         "block_id": "B.defint"
       },
@@ -538,12 +807,6 @@
         "id": "S.defint.improper_convergence",
         "name": "反常积分敛散性判断",
         "definition": "不求出（或求不出）反常积分的具体值，只判断它收敛还是发散，通常用比较判别法，或直接算出含参极限来判断。",
-        "block_id": "B.defint"
-      },
-      {
-        "id": "S.defint.integral_inequality",
-        "name": "定积分等式与不等式的证明",
-        "definition": "题目要求证明一个含定积分的等式或不等式（常含“存在 ξ”的中值形式，或需估计积分值），需用变限积分、积分中值定理或放缩法处理。",
         "block_id": "B.defint"
       },
       {
@@ -568,6 +831,18 @@
         "id": "S.defint.physics_application",
         "name": "物理应用（功/压力/形心等）",
         "definition": "用微元法把物理量（变力做功、液体侧压力、平面薄片的形心/质心、转动惯量、引力等）表示为定积分再计算。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.riemann_sum_limit",
+        "name": "用定积分定义求 n 项和极限",
+        "definition": "极限是 n→∞ 的 n 项和，且能整理成 (1/n)Σ f(k/n)（或一般分点形式的黎曼和），识别为某函数在区间上的定积分后求出。",
+        "block_id": "B.defint"
+      },
+      {
+        "id": "S.defint.riemann_squeeze",
+        "name": "和式极限（不能精确凑成黎曼和）",
+        "definition": "n 项和极限无法整理成统一的 (1/n)Σf(k/n)，但可以把整体夹在两个可求极限的和之间，用夹逼准则求出。",
         "block_id": "B.defint"
       },
       {
@@ -626,7 +901,7 @@
       },
       {
         "id": "S.deriv.basic_definition",
-        "name": "基本函数的定义法求导",
+        "name": "需要用定义求导的基本函数",
         "definition": "从增量差商推导常数、幂、指数、对数、三角函数的导数，而不是识别内外层套叠。",
         "block_id": "B.deriv"
       },
@@ -644,7 +919,7 @@
       },
       {
         "id": "S.indefint.first_substitution",
-        "name": "可凑微分的复合结构",
+        "name": "内层导数存在（凑微分）",
         "definition": "被积函数中一部分恰是另一部分（中间变量 u=φ(x)）的导数或相差常数倍，可把 φ'(x)dx 整体凑成 d(φ(x))，再按基本公式积分。",
         "block_id": "B.indefint"
       },
@@ -668,13 +943,13 @@
       },
       {
         "id": "S.indefint.by_parts_product",
-        "name": "乘积型分部积分",
+        "name": "两类函数相乘（分部）",
         "definition": "被积函数是两类不同函数的乘积（幂×指数、幂×三角、指数×三角等），可用分部积分逐步降次或形成循环来求出原函数。",
         "block_id": "B.indefint"
       },
       {
         "id": "S.indefint.by_parts_log_inverse",
-        "name": "含对数/反三角函数的分部积分",
+        "name": "含 ln / 反三角（分部）",
         "definition": "被积函数含 ln x、arcsin x、arctan x 等对数或反三角函数，或其与别的函数相乘，需把对数/反三角设为 u 做分部积分。",
         "block_id": "B.indefint"
       },
@@ -728,14 +1003,20 @@
       },
       {
         "id": "S.limit.n_term_sum",
-        "name": "n 项和 / 连乘的数列极限",
-        "definition": "数列的通项是 n 项之和或 n 项之积（连乘），需在 n→∞ 时求极限。",
+        "name": "和式与连乘的数列极限",
+        "definition": "通项含求和、连乘，或固定项数的幂和开 n 次根等结构，需在 n→∞ 时求极限。先辨认项数是否随 n 变化，再观察能否用恒等式、整体估计、对数或黎曼和化归。",
         "block_id": "B.limit"
       },
       {
         "id": "S.limit.infinitesimal_order",
         "name": "无穷小阶的比较",
         "definition": "判断同一极限过程中两个无穷小的阶的高低，或求使某式为 k 阶无穷小的参数。",
+        "block_id": "B.limit"
+      },
+      {
+        "id": "S.limit.parametric_limit",
+        "name": "含参数极限（分类讨论）",
+        "definition": "含参极限的分类讨论。",
         "block_id": "B.limit"
       },
       {
@@ -752,8 +1033,8 @@
       },
       {
         "id": "S.limit.function_sequence_limit",
-        "name": "函数列的点态极限",
-        "definition": "表达式同时含x和n；先固定x求n的极限，得到随x变化的新函数。",
+        "name": "含参极限定义的函数",
+        "definition": "先固定 x，对 n 或 t 求极限，得到关于 x 的函数；按幂或指数的变化分区并单算边界，再讨论连续性、间断点或连续条件求参。",
         "block_id": "B.limit"
       },
       {
@@ -766,6 +1047,18 @@
         "id": "S.limit.growth_balance",
         "name": "无穷远增长项的相消",
         "definition": "表达式在无穷远包含多个可能相消的增长项；先比较并合并主项，再求剩余部分的极限。有未知系数时，不预先假定各项都趋于无穷。",
+        "block_id": "B.limit"
+      },
+      {
+        "id": "S.limit.epsilon_definition",
+        "name": "用 ε-δ / ε-N 定义证明极限",
+        "definition": "按极限的 ε-N（数列）或 ε-δ（函数）定义严格证明极限：对任意 ε>0，找到只与 ε 有关的 N 或 δ，使 n>N 时 |a_n−A|<ε，或 0<|x−x₀|<δ 时 |f(x)−A|<ε。",
+        "block_id": "B.limit"
+      },
+      {
+        "id": "S.limit.parameter_from_limit",
+        "name": "已知极限存在或等于定值，反求参数",
+        "definition": "题目给出极限存在（或等于某个定值）的条件，要求反求式中的待定参数；通常先合并主项并比较各项阶数，令必须消失的项系数为 0，再让剩余项满足给定极限值。",
         "block_id": "B.limit"
       },
       {
@@ -782,7 +1075,7 @@
       },
       {
         "id": "S.line_surface.green_theorem",
-        "name": "格林公式（封闭曲线）",
+        "name": "封闭曲线（可用格林公式）",
         "definition": "对平面封闭曲线 L 上的第二类曲线积分，用格林公式化为其围成区域 D 上的二重积分计算；曲线不封闭时可通过补线化为封闭。",
         "block_id": "B.line_surface"
       },
@@ -806,13 +1099,13 @@
       },
       {
         "id": "S.line_surface.gauss_theorem",
-        "name": "高斯公式",
+        "name": "封闭曲面（可用高斯公式）",
         "definition": "对闭曲面 Σ 上的第二类曲面积分，用高斯公式化为其围成空间区域 Ω 上的三重积分计算；曲面不封闭时可补面化为封闭。",
         "block_id": "B.line_surface"
       },
       {
         "id": "S.line_surface.stokes_theorem",
-        "name": "斯托克斯公式",
+        "name": "空间闭曲线（可用斯托克斯公式）",
         "definition": "对空间闭曲线 Γ 上的第二类曲线积分，用斯托克斯公式化为以 Γ 为边界的曲面 Σ 上的第二类曲面积分（旋度的通量）计算。",
         "block_id": "B.line_surface"
       },
@@ -824,31 +1117,31 @@
       },
       {
         "id": "S.multiint.double_cartesian",
-        "name": "二重积分（直角坐标，X 型/Y 型区域）",
+        "name": "直角坐标（X/Y 型区域）",
         "definition": "在直角坐标系下把二重积分化为关于 x、y 的累次积分（先对一个变量积分、再对另一个变量积分），并按区域是 X 型还是 Y 型确定积分限。",
         "block_id": "B.multiint"
       },
       {
         "id": "S.multiint.change_order",
-        "name": "交换积分次序",
+        "name": "需要交换积分次序",
         "definition": "当给定的累次积分内层无法直接积出，或另一积分次序明显更省算时，依据积分区域把原累次积分改写成相反次序的累次积分。",
         "block_id": "B.multiint"
       },
       {
         "id": "S.multiint.polar",
-        "name": "极坐标计算二重积分",
+        "name": "极坐标（圆/环/扇形区域）",
         "definition": "当二重积分的区域为圆、扇形、环形，或被积函数含 x²+y² 时，令 x=rcosθ、y=rsinθ、dσ=r dr dθ，把二重积分化为关于 r、θ 的累次积分。",
         "block_id": "B.multiint"
       },
       {
         "id": "S.multiint.symmetry_simplify",
-        "name": "利用对称性简化",
+        "name": "区域或函数有对称性",
         "definition": "当积分区域关于某坐标轴、坐标面或原点对称且被积函数对相应变量有奇偶性时，判断哪些部分积分为 0、哪些可化为对称部分的两倍，从而化简积分。",
         "block_id": "B.multiint"
       },
       {
         "id": "S.multiint.triple_cartesian",
-        "name": "三重积分（直角坐标，投影法/截面法）",
+        "name": "直角坐标（投影/截面）",
         "definition": "在直角坐标系下计算三重积分：投影法（先一后二）先对一个变量积分、再在投影域上作二重积分；截面法（先二后一）先在截面上作二重积分、再对第三个变量积分。",
         "block_id": "B.multiint"
       },

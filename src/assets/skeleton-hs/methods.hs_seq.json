@@ -19,7 +19,8 @@
         "S.hs_seq.sum_formula",
         "S.hs_seq.sum_mismatch",
         "S.hs_seq.property",
-        "S.hs_seq.model"
+        "S.hs_seq.model",
+        "S.hs_seq.odd_even"
       ],
       "triggers": [
         "出现等差数列或等比数列",
@@ -294,7 +295,10 @@
         "S.hs_seq.sum_formula",
         "S.hs_seq.sum_telescoping",
         "S.hs_seq.sum_mismatch",
-        "S.hs_seq.model"
+        "S.hs_seq.model",
+        "S.hs_seq.sum_reverse",
+        "S.hs_seq.odd_even",
+        "S.hs_seq.periodic"
       ],
       "triggers": [
         "通项是等差与等比之和",
@@ -816,6 +820,247 @@
       ],
       "origin_block_ids": [
         "B.hs_seq"
+      ]
+    },
+    {
+      "id": "M.hs_reverse_sum",
+      "name": "倒序相加法",
+      "aliases": [
+        "倒序相加",
+        "首尾配对"
+      ],
+      "one_liner": "把和式正写一遍、倒写一遍再相加，配对后每对的和相同，除以二即得总和。",
+      "block_ids": [
+        "B.hs_seq"
+      ],
+      "triggers": [
+        "通项满足首尾配对为常数",
+        "出现 f(k)+f(n+1-k) 为定值的条件",
+        "组合数求和需要配对"
+      ],
+      "steps": [
+        "写出 Sn 与倒序的 Sn",
+        "两式相加并按首尾配对",
+        "利用配对和为常数合并",
+        "除以二得到结果"
+      ],
+      "preconditions": [
+        "配对后每对的和相同"
+      ],
+      "not_applicable": [
+        "配对后和不为常数"
+      ],
+      "pitfalls": [
+        "项数奇偶未讨论导致中间项重复",
+        "配对常数算错"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.hs_sum_group",
+          "note": "求和的两条路径：能首尾配对用倒序相加，能拆分用分组。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "已知 f(x)+f(1-x)=2，求 f(1/101)+f(2/101)+…+f(100/101)。",
+          "answer_sketch": "首尾配对共 50 对，每对和为 2，结果 100。",
+          "scenario_id": "S.hs_seq.sum_reverse"
+        },
+        {
+          "statement": "用倒序相加推导等差数列前 n 项和公式。",
+          "answer_sketch": "正序与倒序相加，每对和为首项加末项，共 n 对，除以二得公式。",
+          "scenario_id": "S.hs_seq.sum_reverse"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_seq"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_seq.sum_reverse"
+      ]
+    },
+    {
+      "id": "M.hs_odd_even_recurrence",
+      "name": "隔项递推与奇偶项",
+      "aliases": [
+        "隔项递推",
+        "奇偶项数列",
+        "分奇偶求通项"
+      ],
+      "one_liner": "递推跨两项或含负一的 n 次幂时，按 n 的奇偶拆成两个子数列，分别求通项再合并。",
+      "block_ids": [
+        "B.hs_seq"
+      ],
+      "triggers": [
+        "递推中出现 a(n+2) 与 a(n) 的关系",
+        "递推含 (-1)^n",
+        "相邻两项符号交替"
+      ],
+      "steps": [
+        "写出 a(n+2) 与 a(n) 的关系",
+        "分别对奇数项、偶数项求通项",
+        "用首项确定两个子数列",
+        "合并写成分段形式"
+      ],
+      "preconditions": [
+        "递推只跨两项且规律稳定"
+      ],
+      "not_applicable": [
+        "跨三项以上且无规律"
+      ],
+      "pitfalls": [
+        "两个子数列的首项用混",
+        "合并时漏掉某一类项"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_basic_quantity",
+          "note": "每个子数列按等差或等比用基本量法。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_construct_seq",
+          "note": "递推求通项的两条路径：跨项拆奇偶，相邻项构造。"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "已知 a1=1、a(n+1)+a(n)=2n，求 an。",
+          "answer_sketch": "按奇偶拆成两个子数列，分别求通项后合并。",
+          "scenario_id": "S.hs_seq.odd_even"
+        },
+        {
+          "statement": "已知 a1=1、a(n+2)=a(n)+2，求 an。",
+          "answer_sketch": "奇数项与偶数项各自成公差为 2 的等差数列，分别写出后合并。",
+          "scenario_id": "S.hs_seq.odd_even"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_seq"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_seq.odd_even"
+      ]
+    },
+    {
+      "id": "M.hs_periodic_seq",
+      "name": "周期数列",
+      "aliases": [
+        "周期数列",
+        "递推找周期"
+      ],
+      "one_liner": "由递推依次算出若干项，发现重复即得周期，再用下标除以周期取余求任意项。",
+      "block_ids": [
+        "B.hs_seq"
+      ],
+      "triggers": [
+        "递推为分式或含倒数",
+        "要求求 a2026 这类大下标项",
+        "算出的项开始重复"
+      ],
+      "steps": [
+        "依次算出前若干项观察重复",
+        "确定最小正周期",
+        "用下标除以周期取余定位",
+        "写出所求项"
+      ],
+      "preconditions": [
+        "递推确定且项有界"
+      ],
+      "not_applicable": [
+        "项持续增长无重复"
+      ],
+      "pitfalls": [
+        "周期不是从 a1 开始却按 a1 对齐",
+        "把周期的倍数当成周期"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_basic_quantity",
+          "note": "周期内各段仍按基本量计算。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "已知 a1=2、a(n+1)=1/(1-a(n))，求 a2026。",
+          "answer_sketch": "依次算出前三项为 2、-1、1/2，周期 3，2026 除以 3 余 1，结果为 2。",
+          "scenario_id": "S.hs_seq.periodic"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_seq"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_seq.periodic"
+      ]
+    },
+    {
+      "id": "M.hs_constant_seq",
+      "name": "构造常数列",
+      "aliases": [
+        "构造常数列",
+        "同除构造常数"
+      ],
+      "one_liner": "把递推两边同除某个乘积或同减某个量，使新数列相邻两项相等，得到常数列后直接写出通项。",
+      "block_ids": [
+        "B.hs_seq"
+      ],
+      "triggers": [
+        "递推两边可同除相邻项乘积",
+        "要求证明某个式子是常数",
+        "取倒数后相邻差为零"
+      ],
+      "steps": [
+        "观察递推结构选择同除或同减",
+        "证明新数列相邻两项相等",
+        "写出新数列为常数",
+        "回代求出原数列通项"
+      ],
+      "preconditions": [
+        "递推可作恒等变形且各项不为零"
+      ],
+      "not_applicable": [
+        "变形后相邻项仍不相等"
+      ],
+      "pitfalls": [
+        "忽略除数为零的情形",
+        "常数算错导致整体偏移"
+      ],
+      "relations": [
+        {
+          "type": "prefer",
+          "target": "M.hs_construct_seq",
+          "note": "能直接构造常数列时比构造等比更短。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_construct_seq",
+          "note": "构造法的两条路径：同除得到常数列，同加得到等比数列。"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "已知 a1=1、a(n+1)=(n+1)a(n)/n，证明 {a(n)/n} 为常数列并求 an。",
+          "answer_sketch": "两边同除 n+1 得 a(n+1)/(n+1)=a(n)/n，故恒等于 a1=1，an=n。",
+          "scenario_id": "S.hs_seq.construct_seq"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_seq"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_seq.construct_seq"
       ]
     }
   ]

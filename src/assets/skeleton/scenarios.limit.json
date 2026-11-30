@@ -4,6 +4,7 @@
     {
       "id": "S.limit.0over0",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "0/0 型未定式",
       "definition": "分式或可化为分式的极限中，自变量趋近时分子与分母同时趋于 0，无法直接代入得出确定值。",
       "signals": [
@@ -64,6 +65,7 @@
     {
       "id": "S.limit.inf_over_inf",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "∞/∞ 型未定式",
       "definition": "分式极限中，分子与分母在趋近（多为 x→∞ 或 n→∞）时同时趋于无穷大。",
       "signals": [
@@ -114,6 +116,7 @@
     {
       "id": "S.limit.zero_times_inf",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "0·∞ 型未定式",
       "definition": "乘积型极限中，一个因式趋于 0、另一个因式趋于无穷大。",
       "signals": [
@@ -168,6 +171,7 @@
     {
       "id": "S.limit.inf_minus_inf",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "∞−∞ 型未定式",
       "definition": "差结构极限中，两个部分在趋近时同时趋于无穷大。",
       "signals": [
@@ -238,6 +242,7 @@
     {
       "id": "S.limit.one_to_inf",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "1^∞ 型未定式",
       "definition": "幂指函数极限中，底数趋于 1、指数趋于无穷大。",
       "signals": [
@@ -287,6 +292,7 @@
     {
       "id": "S.limit.power_indeterminate",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "0^0 / ∞^0 型未定式",
       "definition": "幂指函数极限中，底数与指数的极限分别为 0 和 0，或 ∞ 和 0。",
       "signals": [
@@ -327,6 +333,7 @@
     {
       "id": "S.limit.recurrence_sequence",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "数列递推式极限",
       "definition": "由递推关系 x_{n+1}=f(x_n) 定义的数列，求其极限。",
       "signals": [
@@ -367,6 +374,7 @@
     {
       "id": "S.limit.n_term_sum",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "和式与连乘的数列极限",
       "definition": "通项含求和、连乘，或固定项数的幂和开 n 次根等结构，需在 n→∞ 时求极限。先辨认项数是否随 n 变化，再观察能否用恒等式、整体估计、对数或黎曼和化归。",
       "signals": [
@@ -417,6 +425,7 @@
     {
       "id": "S.limit.infinitesimal_order",
       "block_id": "B.limit",
+      "kind": "goal",
       "name": "无穷小阶的比较",
       "definition": "判断同一极限过程中两个无穷小的阶的高低，或求使某式为 k 阶无穷小的参数。",
       "signals": [
@@ -457,17 +466,17 @@
     {
       "id": "S.limit.parametric_limit",
       "block_id": "B.limit",
+      "kind": "precheck",
       "name": "含参数极限（分类讨论）",
-      "definition": "极限式中含待定参数，结果随参数取值不同而改变，需分类讨论。",
+      "definition": "含参极限的分类讨论。",
       "signals": [
         "式子中含有字母参数（如 a、k、λ）",
         "参数出现在幂、指数、底数或极限式中",
         "不同参数取值会使极限存在/不存在或取不同值",
-        "常要求“求参数使极限存在”或“讨论极限随参数的变化”"
+        "常要求“讨论极限随参数的变化”或按参数取值分段给出结果"
       ],
       "recognition_examples": [
         "讨论 lim_{n→∞} a^n/(1 + a^n)（a>0）",
-        "已知 lim_{x→∞} ((x + a)/(x − a))^x = 4，求 a",
         "讨论 lim_{x→0} (a^x − 1)/x 随参数 a 的取值"
       ],
       "distinguish_from": [
@@ -502,6 +511,7 @@
     {
       "id": "S.limit.piecewise_continuity",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "分段函数分界点极限与连续性",
       "definition": "对分段函数在分界点处讨论极限是否存在以及函数是否连续。",
       "signals": [
@@ -561,6 +571,7 @@
     {
       "id": "S.limit.discontinuity_classification",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "间断点判别与分类",
       "definition": "找出函数的间断点，并根据左右极限的存在情况判定其类型（可去、跳跃、无穷、振荡）。",
       "signals": [
@@ -617,6 +628,7 @@
     {
       "id": "S.limit.function_sequence_limit",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "含参极限定义的函数",
       "definition": "先固定 x，对 n 或 t 求极限，得到关于 x 的函数；按幂或指数的变化分区并单算边界，再讨论连续性、间断点或连续条件求参。",
       "signals": [
@@ -646,6 +658,7 @@
     {
       "id": "S.limit.bounded_times_zero",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "有界量乘无穷小",
       "definition": "一个因子趋于零，另一个因子只有统一的有界性，也能证明乘积趋零。",
       "signals": [
@@ -672,6 +685,7 @@
     {
       "id": "S.limit.growth_balance",
       "block_id": "B.limit",
+      "kind": "state",
       "name": "无穷远增长项的相消",
       "definition": "表达式在无穷远包含多个可能相消的增长项；先比较并合并主项，再求剩余部分的极限。有未知系数时，不预先假定各项都趋于无穷。",
       "signals": [
@@ -703,6 +717,82 @@
           "method_id": "M.combine_fractions",
           "priority": 4,
           "when_to_prefer": "分式之差可先通分，参数保留到相消检查之后。"
+        }
+      ]
+    },
+    {
+      "id": "S.limit.epsilon_definition",
+      "block_id": "B.limit",
+      "kind": "goal",
+      "name": "用 ε-δ / ε-N 定义证明极限",
+      "definition": "按极限的 ε-N（数列）或 ε-δ（函数）定义严格证明极限：对任意 ε>0，找到只与 ε 有关的 N 或 δ，使 n>N 时 |a_n−A|<ε，或 0<|x−x₀|<δ 时 |f(x)−A|<ε。",
+      "signals": [
+        "题目明确要求“用极限定义证明”或“用 ε-N / ε-δ 语言证明”",
+        "结论要写成“对任意 ε>0，存在 N（或 δ>0），当 n>N（或 0<|x−x₀|<δ）时 |…|<ε”",
+        "需要严格证明极限值为某常数，或用取特殊 ε 的方式证明极限不存在/不是某值",
+        "函数以抽象形式或不等式条件给出，洛必达、等价替换等计算手段无法直接使用"
+      ],
+      "recognition_examples": [
+        "用 ε-N 定义证明 lim_{n→∞} (2n + 1)/n = 2",
+        "用 ε-δ 定义证明 lim_{x→2} (3x − 1) = 5",
+        "用定义证明 lim_{x→0} x·sin(1/x) = 0"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.limit.0over0",
+          "how": "0/0 等情境只要求算出极限值；本情境要求给出 ε-N / ε-δ 的严格证明结构，计算型方法不能代替定义证明"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.epsilon_definition",
+          "priority": 1,
+          "when_to_prefer": "题目出现 ε、N、δ 或明确要求“用定义证明”时唯一适用：先放缩 |a_n−A| 或 |f(x)−A|，反解出 N(ε) 或 δ(ε)，再按定义完整书写量词结构"
+        }
+      ]
+    },
+    {
+      "id": "S.limit.parameter_from_limit",
+      "block_id": "B.limit",
+      "kind": "goal",
+      "name": "已知极限存在或等于定值，反求参数",
+      "definition": "题目给出极限存在（或等于某个定值）的条件，要求反求式中的待定参数；通常先合并主项并比较各项阶数，令必须消失的项系数为 0，再让剩余项满足给定极限值。",
+      "signals": [
+        "题目给出“极限存在”“极限为 0”“极限等于非零常数”等已知条件",
+        "极限式中含 a、b、k 等待定参数，参数出现在分子、分母、指数或根式中",
+        "需要由主项不能抵消、低阶项系数为 0（或等于给定值）建立方程",
+        "常与 0/0、∞/∞、∞−∞ 结构一起出现，但目标是把参数定出来，而非对所有参数取值分段讨论"
+      ],
+      "recognition_examples": [
+        "已知 lim_{x→∞} ((x + a)/(x − a))^x = 4，求 a",
+        "已知 lim_{x→0} (√(1 + a x) − 1)/x = 1，求 a",
+        "已知 lim_{x→∞} (√(x² + x + 1) − a x − b) = 0，求 a、b"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.limit.parametric_limit",
+          "how": "parametric_limit 按参数不同取值分段讨论极限的存在性与结果；本情境由已知极限条件把参数解出来，交付物是参数值"
+        },
+        {
+          "scenario_id": "S.limit.growth_balance",
+          "how": "growth_balance 只做无穷远增长项相消求极限；本情境在相消之后还要对照给定极限值解出参数"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.finite_limit_constraint",
+          "priority": 1,
+          "when_to_prefer": "整体极限存在或等于定值时，先合并主项，令发散项系数为 0，再让剩余项满足给定极限值，是最直接的入口"
+        },
+        {
+          "method_id": "M.polynomial_division",
+          "priority": 2,
+          "when_to_prefer": "参数使式子成为假有理分式或含整式增长项时，先拆出整式部分，再对真分式余项施加极限条件"
+        },
+        {
+          "method_id": "M.combine_fractions",
+          "priority": 3,
+          "when_to_prefer": "分式作差或含参分式需要合并时先完整通分，把参数保留到相消之后再比较系数"
         }
       ]
     }

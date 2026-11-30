@@ -16,7 +16,7 @@ const conversation = { id: 'q1', title: '求极限', createdAt: timestamp, updat
   { id: 'u1', role: 'user', content: '求 sin(x)/x 的极限。', createdAt: timestamp },
   { id: 'a1', role: 'assistant', content: '检查洛必达条件后求导。', status: 'complete', createdAt: timestamp },
 ] };
-const directory = new URL('../../skeleton/', import.meta.url);
+const directory = new URL('../../database/skeleton/', import.meta.url);
 const skeleton = createSkeleton(Object.fromEntries(readdirSync(directory).filter((name) => name.endsWith('.json'))
   .map((name) => [name, JSON.parse(readFileSync(new URL(name, directory), 'utf8'))])));
 const scenario = skeleton.scenarioById.get('S.limit.0over0');
@@ -49,7 +49,7 @@ test('本题路径的两步各有一份超时预算，第二步不会被第一�
   const database = { onDatabaseChange: () => () => {}, claimNextJob: () => engine.claimNextJob(),
     checkpointJob: (...args) => engine.checkpointJob(...args), failJob: (...args) => engine.failJob(...args),
     completeJob: async (...args) => { const result = await engine.completeJob(...args); finish(); return result; } };
-  const stop = startQueue({ store, database, getSkeleton: async () => ({}), pollDelay: 60_000, jobTimeoutMs: 200,
+  const stop = startQueue({ store, database, getSkeleton: async () => ({}), pollDelay: 60_000, jobTimeoutMs: 200, edgesTimeoutMs: 200,
     blocks: async () => { await delay(130); calls.push('blocks'); return ['B.limit']; },
     edges: async () => { await delay(130); calls.push('edges'); return entries; } });
   try {

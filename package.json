@@ -1,7 +1,7 @@
 {
   "name": "mathmyth-frontend",
   "private": true,
-  "version": "4.3.3",
+  "version": "4.5.1",
   "type": "module",
   "main": "electron/main.cjs",
   "overrides": {
@@ -15,6 +15,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "pretest": "node scripts/build-related-index.mjs",
     "test": "node --test tests/*.test.mjs",
+    "validate:task-layer": "node scripts/validate-task-layer.mjs",
     "bank:build": "node scripts/compile-question-bank.mjs",
     "bank:related": "node scripts/build-related-index.mjs",
     "knowledge:build": "node scripts/compile-knowledge.mjs",

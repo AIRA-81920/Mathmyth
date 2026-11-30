@@ -42,7 +42,7 @@ function Trail({ includeNode = includeTouched, onMethod, onScenario, active = tr
       }
     }
     const unsubscribe = onDatabaseChange((event) => {
-      if (['completeJob', 'deleteConversation', 'commitImport', 'clearDatabase', 'gradePracticeItem', 'revealPracticeItem'].includes(event.method)) refresh();
+      if (['completeJob', 'deleteConversation', 'commitImport', 'clearDatabase', 'gradePracticeItem', 'revealPracticeItem', 'unlockAllTrail', 'clearDevTrail'].includes(event.method)) refresh();
     });
     refresh();
     return () => { live = false; unsubscribe(); };

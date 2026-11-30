@@ -1284,6 +1284,197 @@
       "origin_block_ids": [
         "B.hs_deriv"
       ]
+    },
+    {
+      "id": "M.hs_hidden_zero",
+      "name": "隐零点法",
+      "aliases": [
+        "隐零点",
+        "虚设零点",
+        "设而不求零点"
+      ],
+      "one_liner": "导函数的零点存在但解不出时，设它为 x0，用导数为零把超越式换成代数式，再判断原函数的单调性与符号。",
+      "block_ids": [
+        "B.hs_deriv"
+      ],
+      "triggers": [
+        "导函数含指数与对数混合",
+        "导数为零的方程无法求出显式解",
+        "需要判断极值点的符号"
+      ],
+      "steps": [
+        "证明导函数零点存在且唯一",
+        "设零点为 x0 并写出导数为零的等式",
+        "用该等式代换原函数中的超越项",
+        "判断原函数在零点处的符号或范围"
+      ],
+      "preconditions": [
+        "导函数单调，零点唯一"
+      ],
+      "not_applicable": [
+        "导函数有多个无法控制的零点"
+      ],
+      "pitfalls": [
+        "设了零点却没有使用导数为零的等式",
+        "忽略零点所在的区间范围"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_monotone_deriv",
+          "note": "先用导数定号确定零点唯一。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_separate_param",
+          "note": "含参问题的两条路径：能分离参数就分离，不能分离用隐零点。"
+        }
+      ],
+      "difficulty": 5,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "讨论 f(x)=e^x-ln(x+1) 的最小值。",
+          "answer_sketch": "导函数零点无法显式求出，设零点为 x0，用 e^x0=1/(x0+1) 代换后求最小值。",
+          "scenario_id": "S.hs_deriv.ineq_proof"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_deriv"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_deriv.param_range",
+        "S.hs_deriv.ineq_proof",
+        "S.hs_deriv.zero"
+      ]
+    },
+    {
+      "id": "M.hs_tangent_bound",
+      "name": "切线放缩",
+      "aliases": [
+        "切线放缩",
+        "切线不等式",
+        "常见不等式"
+      ],
+      "one_liner": "用指数函数不小于其切线、对数函数不大于其切线，把超越式换成一次式后再证明。",
+      "block_ids": [
+        "B.hs_deriv"
+      ],
+      "triggers": [
+        "出现 e^x 与 x 比较",
+        "出现 ln x 与 x-1 比较",
+        "证明含超越项的不等式"
+      ],
+      "steps": [
+        "找出函数在切点处的切线",
+        "证明该切线恒在曲线的一侧",
+        "用切线不等式替换原式",
+        "对替换后的式子求和或求最值"
+      ],
+      "preconditions": [
+        "函数凹凸性明确",
+        "切点落在讨论区间内"
+      ],
+      "not_applicable": [
+        "切点不在讨论区间"
+      ],
+      "pitfalls": [
+        "等号成立的条件用错",
+        "放缩方向与不等式方向相反"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_construct_function",
+          "note": "先构造函数证明切线不等式，再整体放缩。"
+        },
+        {
+          "type": "prefer",
+          "target": "M.hs_construct_function",
+          "note": "能用现成切线不等式时比逐个构造函数更快。"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "证明对任意实数 x 有 e^x ≥ x+1。",
+          "answer_sketch": "令 g(x)=e^x-x-1，求导得最小值在 x=0 处为 0，故不等式成立。",
+          "scenario_id": "S.hs_deriv.ineq_proof"
+        },
+        {
+          "statement": "证明当 x>0 时 ln x ≤ x-1。",
+          "answer_sketch": "令 h(x)=ln x-x+1，求导得最大值在 x=1 处为 0。",
+          "scenario_id": "S.hs_deriv.ineq_proof"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_deriv"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_deriv.ineq_proof"
+      ]
+    },
+    {
+      "id": "M.hs_endpoint_effect",
+      "name": "端点效应与必要性探路",
+      "aliases": [
+        "端点效应",
+        "必要性探路",
+        "先猜后证"
+      ],
+      "one_liner": "先在区间端点处让不等式成立解出参数的必要范围，再证明这个范围同时也是充分的。",
+      "block_ids": [
+        "B.hs_deriv"
+      ],
+      "triggers": [
+        "恒成立求参数范围且区间有明确端点",
+        "参数在端点处直接决定符号",
+        "直接讨论过于复杂"
+      ],
+      "steps": [
+        "把端点值代入得到参数的必要条件",
+        "据此缩小参数范围",
+        "在该范围内证明不等式恒成立",
+        "说明必要性与充分性合起来即为所求"
+      ],
+      "preconditions": [
+        "区间端点可取且不等式在端点有意义"
+      ],
+      "not_applicable": [
+        "区间为开区间且端点极限不存在"
+      ],
+      "pitfalls": [
+        "只做了必要性没有证明充分性",
+        "端点选错导致范围偏差"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_always_true",
+          "note": "得到候选范围后仍要回到恒成立的标准证明。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_separate_param",
+          "note": "恒成立的两条路径：能分离参数就分离，端点能定值先用端点效应。"
+        }
+      ],
+      "difficulty": 5,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "若 e^x ≥ ax+1 对任意 x≥0 恒成立，求 a 的取值范围。",
+          "answer_sketch": "取端点 x=0 得恒等，再对右端求导比较斜率，必要范围 a≤1，再证充分。",
+          "scenario_id": "S.hs_deriv.param_range"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_deriv"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_deriv.param_range"
+      ]
     }
   ]
 }

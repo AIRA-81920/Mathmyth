@@ -4,6 +4,7 @@
     {
       "id": "S.series.positive_term_test",
       "block_id": "B.series",
+      "kind": "state",
       "name": "正项级数敛散性判别（比较、比值、根值）",
       "definition": "通项满足 u_n ≥ 0 的级数，需判断 Σu_n 是否收敛；通常借助比较判别法（含极限比较）或比值、根值判别法，必要时结合部分和的有界性。",
       "signals": [
@@ -54,6 +55,7 @@
     {
       "id": "S.series.alternating_series",
       "block_id": "B.series",
+      "kind": "state",
       "name": "交错级数（莱布尼茨判别法）",
       "definition": "形如 Σ(−1)^{n−1}u_n（u_n > 0）的交错级数，用莱布尼茨判别法在 u_n 单调递减且趋于 0 时判断其收敛，并可估计余项。",
       "signals": [
@@ -88,6 +90,7 @@
     {
       "id": "S.series.absolute_conditional",
       "block_id": "B.series",
+      "kind": "state",
       "name": "任意项级数绝对/条件收敛",
       "definition": "通项符号不定的任意项级数 Σu_n，先考察绝对值级数 Σ|u_n|：若收敛则为绝对收敛；若 Σ|u_n| 发散而 Σu_n 本身收敛，则为条件收敛。",
       "signals": [
@@ -137,6 +140,7 @@
     {
       "id": "S.series.power_series_radius",
       "block_id": "B.series",
+      "kind": "goal",
       "name": "幂级数收敛半径与收敛域",
       "definition": "形如 Σ a_n(x − x_0)^n 的幂级数（常取 x_0 = 0），求其收敛半径 R 与收敛域，并单独判定端点 x = x_0 ± R 处的敛散。",
       "signals": [
@@ -181,6 +185,7 @@
     {
       "id": "S.series.summation_function",
       "block_id": "B.series",
+      "kind": "state",
       "name": "幂级数求和函数",
       "definition": "在收敛域内求幂级数 Σa_n x^n 的和函数 S(x)，通常借逐项求导或逐项积分把级数化为可求和的几何级数或已知展开式。",
       "signals": [
@@ -215,6 +220,7 @@
     {
       "id": "S.series.power_series_expansion",
       "block_id": "B.series",
+      "kind": "goal",
       "name": "函数展开成幂级数",
       "definition": "把给定函数 f(x) 在指定点展开为幂级数（泰勒/麦克劳林级数），给出展开式与收敛域；以间接法（借基本展开式作代换、四则、逐项运算）为主，直接法（逐阶求导）为辅。",
       "signals": [
@@ -254,6 +260,7 @@
     {
       "id": "S.series.termwise_operation",
       "block_id": "B.series",
+      "kind": "state",
       "name": "逐项求导/逐项积分的应用",
       "definition": "在幂级数的收敛区间内对级数逐项求导或逐项积分（收敛半径不变），用以化简系数、由已知展开式推出新函数的展开式，或把数项级数求和问题转化为幂级数求和。",
       "signals": [
@@ -293,6 +300,7 @@
     {
       "id": "S.series.fourier_series",
       "block_id": "B.series",
+      "kind": "goal",
       "name": "傅里叶级数展开",
       "definition": "把周期为 2π（或 2l）的周期函数，或在 [−π,π]、[0,π]、[−l,l] 上定义的函数经周期延拓或奇偶延拓后，展开为傅里叶级数（三角级数），并用狄利克雷收敛定理确定和函数。",
       "signals": [

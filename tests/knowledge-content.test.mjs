@@ -18,7 +18,10 @@ test('every real scenario exposes its definition and only canonical related meth
     assert.deepEqual(detail.methods.map((method) => method.id), scenario.methods.map((edge) => edge.method_id));
     for (const boundary of detail.boundaries) assert.ok(skeleton.scenarioById.has(boundary.scenarioId));
   }
-  assert.equal(getKnowledgeNode(skeleton, { kind: 'scenario', id: 'S.limit.parametric_limit' }), null);
+  // parametric_limit 已恢复为真实前置条件情境，不再是"不存在"的节点
+  const parametric = getKnowledgeNode(skeleton, { kind: 'scenario', id: 'S.limit.parametric_limit' });
+  assert.ok(parametric);
+  assert.equal(skeleton.scenarioById.get('S.limit.parametric_limit').kind, 'precheck');
   assert.equal(getKnowledgeNode(skeleton, { kind: 'method', id: 'M.lhopital' }), null);
 });
 
@@ -86,4 +89,24 @@ test('nested knowledge exploration remembers each reading state until the next t
   assert.equal(readKnowledgeView('scenario:S', 101).scroll, 140);
   assert.deepEqual(readKnowledgeView('method:A', 102), {});
   assert.deepEqual(readKnowledgeView('method:B', 102), {});
+});
+
+test('定积分任务层把七种考法显式挂在板块下，情境角色完整', () => {
+  const tasks = skeleton.groups.filter((group) => group.block_id === 'B.defint');
+  assert.deepEqual(tasks.map((task) => task.name), [
+    '求定积分的值', '变限积分', '定积分的证明与性质', '方程与含参',
+    '反常积分', '微元法应用', 'n 项和化定积分',
+  ]);
+  assert.ok(tasks.every((task) => task.kind === 'task' && task.goal));
+  const detail = getKnowledgeNode(skeleton, { kind: 'group', id: 'G.defint.variable_limit' });
+  assert.equal(detail.layer, 'task');
+  assert.deepEqual(detail.children.map((child) => child.id), [
+    'S.defint.variable_limit_derivative', 'S.defint.variable_limit_limit',
+  ]);
+  assert.equal(skeleton.scenarioById.get('S.defint.symmetry_interval').kind, 'precheck');
+  assert.equal(skeleton.scenarioById.get('S.defint.newton_leibniz_calc').kind, 'terminal');
+  assert.equal(skeleton.scenarioById.get('S.defint.inner_derivative').kind, 'state');
+  const block = getKnowledgeNode(skeleton, { kind: 'block', id: 'B.defint' });
+  assert.equal(block.tasks.length, 7);
+  assert.ok(block.tasks.every((task) => task.layer === 'task' && task.goal));
 });

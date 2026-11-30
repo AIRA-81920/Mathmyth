@@ -275,6 +275,9 @@ export class DatabaseEngine {
   completeJob(claim, entries) { return jobs.completeJob(this, claim, entries); }
   failJob(claim, options) { return jobs.failJob(this, claim, options); }
   loadTrail() { return jobs.loadTrail(this); }
+  // 仅开发预览使用：批量解锁足迹 / 清除这批预览足迹。
+  unlockAllTrail(edges) { return jobs.unlockAllTrail(this, edges); }
+  clearDevTrail() { return jobs.clearDevTrail(this); }
   queueStats() { return jobs.queueStats(this); }
   // 切换学科后，主线程需要按新学科重新取一次会话摘要（启动时 bootstrap 已按偏好过滤）。
   listConversations(subject) {
@@ -285,6 +288,8 @@ export class DatabaseEngine {
   loadQuestionRoutes(conversationId) { return jobs.loadQuestionRoutes(this, conversationId); }
   loadAnswerQuestionRoutes(conversationId) { return jobs.loadAnswerQuestionRoutes(this, conversationId); }
   retryQuestionRoutes(messageId) { return jobs.retryQuestionRoutes(this, messageId); }
+  // 启动自愈：把历史失败的本题路径任务重新排队，避免用户逐条手点重试。
+  requeueFailedLocations() { return jobs.requeueFailedLocations(this); }
   loadPatternProgress(subject) { return loadPatternProgress(this, subject); }
   listPersonalNotes() { return personalNotes.listPersonalNotes(this); }
   savePersonalNote(input) { return personalNotes.savePersonalNote(this, input); }
@@ -301,6 +306,7 @@ export class DatabaseEngine {
   loadPracticeItem(id) { return practice.loadPracticeItem(this, id); }
   findExistingChatPractice(options) { return practice.findExistingChatPractice(this, options); }
   listChatPracticeQuestionKeys(conversationId) { return practice.listChatPracticeQuestionKeys(this, conversationId); }
+  listChatPracticeOrigins(conversationId) { return practice.listChatPracticeOrigins(this, conversationId); }
   listPracticeHistory(options) { return practice.listPracticeHistory(this, options); }
   loadPracticeUsage(subject) { return practice.loadPracticeUsage(this, subject); }
   gradePracticeItem(runId, itemId, attempt) { return practice.gradePracticeItem(this, runId, itemId, attempt); }

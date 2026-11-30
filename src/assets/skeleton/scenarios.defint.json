@@ -2,16 +2,316 @@
   "block_id": "B.defint",
   "scenarios": [
     {
+      "id": "S.defint.symmetry_interval",
+      "block_id": "B.defint",
+      "name": "对称区间奇偶简化",
+      "definition": "积分区间关于原点对称（形如 [−a,a]），被积函数具有奇偶性或可拆成奇、偶部分之和，利用奇函数积分为零、偶函数化为半区间两倍来简化计算。",
+      "signals": [
+        "积分区间形如 [−a,a]，关于原点对称",
+        "被积函数是奇函数或偶函数，或含 x 的奇次/偶次幂、sin/cos 等奇偶性明显的因子",
+        "被积函数可拆成奇部与偶部之和（如 x³ + x²、x + √(a²−x²)）",
+        "直接积分运算量大，但对称性可大量消项"
+      ],
+      "recognition_examples": [
+        "∫_{−1}^{1} x³ cos x dx",
+        "∫_{−π}^{π} (x² sin x + 1) dx",
+        "∫_{−2}^{2} (x + √(4 − x²)) dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.newton_leibniz_calc",
+          "how": "区间不对称（如 [0,a]、[a,b]）时无法用奇偶消项，只能按普通定积分计算"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.symmetry",
+          "priority": 1,
+          "when_to_prefer": "区间关于原点对称且被积函数（或拆出的部分）能判断奇偶性时的首选，可一步消去大量项"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "消去奇部后剩余偶部（或非对称部分）仍需算值，用公式计算剩余积分"
+        }
+      ],
+      "kind": "precheck"
+    },
+    {
+      "id": "S.defint.inner_derivative",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "内层导数存在（可凑微分）",
+      "definition": "被积函数是复合结构 f(φ(x))，且被积式中恰好含有内层导数因子 φ′(x)（可能差一个常数倍），可以通过凑微分把积分化为 ∫f(u)du。",
+      "signals": [
+        "被积式是复合函数，外层是熟悉的幂、指数、三角或对数，内层 φ(x) 出现在指数、括号或分母中",
+        "被积式中能找到 φ′(x) 的因子，如 (ln x)/x、x·e^{x²}、e^x(1+e^x)^3",
+        "把内层整体看成 u 后，剩余部分正好是 du（可差常数倍）"
+      ],
+      "recognition_examples": [
+        "∫_0^1 x e^{x²} dx",
+        "∫_1^e (ln x)/x dx",
+        "∫_0^{ln 2} e^x(1+e^x)^3 dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.product_by_parts",
+          "how": "若两个因子属于不同函数类且没有内层导数关系，应走分部积分"
+        },
+        {
+          "scenario_id": "S.defint.radical_integrand",
+          "how": "若复合结构被根号包住且需要整体代换，先按含根号处理"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.first_substitution",
+          "priority": 1,
+          "when_to_prefer": "被积式能凑出 d(φ(x)) 时首选；定积分换元必须同步换上下限"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "凑出原函数后代入上下限作差"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.product_by_parts",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "两类异质函数相乘",
+      "definition": "被积函数是两类不同函数（幂×指数、幂×三角、含 ln x 或反三角因子）的乘积，且没有内层导数关系，需要用分部积分把积分转移到更简单的因子。",
+      "signals": [
+        "被积式是乘积：多项式×e^x、多项式×sin x/cos x、x·ln x、x·arctan x",
+        "两个因子分别属于不同函数类，找不到一个因子是另一个因子的内层导数",
+        "直接求原函数困难，但其中一类函数求导后会变简单"
+      ],
+      "recognition_examples": [
+        "∫_0^{π} x sin x dx",
+        "∫_0^1 x e^x dx",
+        "∫_0^1 ln x dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.inner_derivative",
+          "how": "若乘积中存在内层导数因子（如 x·e^{x²}），先凑微分而不是分部"
+        },
+        {
+          "scenario_id": "S.defint.piecewise_absolute",
+          "how": "若乘积中含绝对值或分段结构，先拆区间再对每段考虑分部"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.integration_by_parts",
+          "priority": 1,
+          "when_to_prefer": "按「反对幂指三」选 u，使新积分比原积分更简单"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "分部求出原函数后代入上下限作差"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.radical_integrand",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "含根号",
+      "definition": "被积函数含根式（√(a²−x²)、√(x²±a²)、√(1−sin x) 等），需要先用三角代换、根式代换或恒等变形、配方去掉根号，再化为可积形式。",
+      "signals": [
+        "被积式含 √(a²−x²)、√(x²+a²)、√(x²−a²) 或 √(ax+b)",
+        "根号内可以配方成完全平方，或可以用三角恒等式先化简",
+        "直接积分困难，换元后根号消失或化为标准三角积分"
+      ],
+      "recognition_examples": [
+        "∫_0^1 √(1−x²) dx",
+        "∫_0^{π} √(1−sin x) dx",
+        "∫_0^4 √x/(1+√x) dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.piecewise_absolute",
+          "how": "开方后若出现绝对值，应转入含绝对值情景，按零点拆区间"
+        },
+        {
+          "scenario_id": "S.defint.inner_derivative",
+          "how": "若根号外正好有内层导数因子，可先凑微分再处理根号"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.radical_simplify",
+          "priority": 1,
+          "when_to_prefer": "根号内可配方或可用三角恒等式化简时，先去掉根号"
+        },
+        {
+          "method_id": "M.integration_by_substitution",
+          "priority": 2,
+          "when_to_prefer": "√(a²−x²) 等标准二次根式，用三角代换或根式代换"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 3,
+          "when_to_prefer": "去根号后得到可积形式，用公式收尾"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.piecewise_absolute",
+      "block_id": "B.defint",
+      "name": "含绝对值 / 分段 / max·min",
+      "definition": "被积函数是分段定义的函数，或含绝对值、取整、max/min 等结构，需先确定分界点或零点，利用积分对区间的可加性拆分区间，逐段去绝对值后积分。",
+      "signals": [
+        "被积函数含绝对值（如 |x − 1|、|sin x|）或取整符号 [x]",
+        "被积函数由若干段不同表达式给出",
+        "被积函数含 max/min，或含需要按符号讨论的因子",
+        "积分区间跨过分段点或绝对值的零点"
+      ],
+      "recognition_examples": [
+        "∫_0^2 |x − 1| dx",
+        "∫_0^{2π} |sin x| dx",
+        "∫_{−1}^{2} f(x) dx，其中 f(x) = x²（x ≤ 0）、f(x) = x（x > 0）"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.newton_leibniz_calc",
+          "how": "被积函数在区间上连续且无需分段讨论、一处即可积完时，属普通定积分计算"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.split_interval",
+          "priority": 1,
+          "when_to_prefer": "看到绝对值、分段、max/min 时先用它找分界点、拆区间"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "每段拆好后用公式计算"
+        },
+        {
+          "method_id": "M.first_substitution",
+          "priority": 3,
+          "when_to_prefer": "某一段能凑出内层导数时"
+        },
+        {
+          "method_id": "M.integration_by_substitution",
+          "priority": 4,
+          "when_to_prefer": "某一段含二次根式需要整体代换时"
+        },
+        {
+          "method_id": "M.symmetry",
+          "priority": 5,
+          "when_to_prefer": "分段函数在对称区间上具有奇偶性时"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.defint.trig_power",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "纯三角高次幂",
+      "definition": "被积函数是 sin^n x、cos^n x 或它们的乘积，次数较高且没有其他函数类混入，需要用奇次拆项凑微分、偶次降次或递推公式处理。",
+      "signals": [
+        "被积式只含 sin x、cos x 的幂，或它们的乘积",
+        "次数较高（n≥2），直接套基本积分公式不可行",
+        "出现 ∫_0^{π/2} sin^n x dx 这类 Wallis 结构"
+      ],
+      "recognition_examples": [
+        "∫_0^{π/2} sin²x dx",
+        "∫_0^{π} sin³x dx",
+        "∫_0^{π/2} cos^4 x dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.product_by_parts",
+          "how": "若三角幂与多项式相乘，先按两类函数相乘处理"
+        },
+        {
+          "scenario_id": "S.defint.rational_integrand",
+          "how": "若 sin、cos 出现在分式中，属三角有理式而不是纯幂"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.reduction_formula",
+          "priority": 1,
+          "when_to_prefer": "偶次幂或 Wallis 型积分，用递推公式或降次公式"
+        },
+        {
+          "method_id": "M.trig_rational_integral",
+          "priority": 2,
+          "when_to_prefer": "三角有理式或需要按奇偶性选 u=sin x/cos x 时"
+        },
+        {
+          "method_id": "M.first_substitution",
+          "priority": 3,
+          "when_to_prefer": "奇次幂拆出一个因子凑微分时"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 4,
+          "when_to_prefer": "降次或拆项后得到可积形式时收尾"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.rational_integrand",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "有理分式（假分式 / 分母可分解）",
+      "definition": "被积函数是有理分式，分子次数不低于分母（假分式）或分母可因式分解，需要先做多项式除法或部分分式分解，再逐项积分。",
+      "signals": [
+        "被积式是 P(x)/Q(x)，P、Q 为多项式",
+        "分子次数 ≥ 分母次数（假分式）",
+        "分母能分解为一次因式或不可约二次因式"
+      ],
+      "recognition_examples": [
+        "∫_0^1 (x²+1)/(x+1) dx",
+        "∫ dx/(x²−1)",
+        "∫_0^1 (2x+1)/(x²+x+1) dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.product_by_parts",
+          "how": "若分子分母是不同类函数相乘而不是多项式之比，走分部积分"
+        },
+        {
+          "scenario_id": "S.defint.inner_derivative",
+          "how": "若分母的导数正好在分子上，先凑微分可能更快"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.partial_fraction",
+          "priority": 1,
+          "when_to_prefer": "分母可因式分解时的首选，先拆成部分分式再逐项积分"
+        },
+        {
+          "method_id": "M.polynomial_division",
+          "priority": 2,
+          "when_to_prefer": "假分式先做多项式除法，拆成整式加真分式"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 3,
+          "when_to_prefer": "拆项后逐项求原函数并代入上下限"
+        }
+      ]
+    },
+    {
       "id": "S.defint.newton_leibniz_calc",
       "block_id": "B.defint",
-      "name": "牛顿-莱布尼茨公式计算",
-      "definition": "被积函数在积分区间上连续（或分段连续）且能求出原函数，直接用牛顿-莱布尼茨公式 ∫_a^b f(x)dx = F(b) − F(a) 算出定积分的值。",
+      "name": "基础可积（公式收尾）",
+      "definition": "被积函数已经是基本初等函数，或经过前面的变形后已经能直接求出原函数；这是所有纯计算路径的共同终点，用基本积分公式或牛顿-莱布尼茨公式收尾。",
       "signals": [
-        "题目给出确定的积分上下限，要求算出一个具体数值",
-        "被积函数能在基本积分表中直接找到原函数，或经换元/分部后能求出原函数",
-        "被积函数在积分区间上连续，区间内没有无界点",
-        "积分上下限都是常数，不随自变量变化",
-        "式子不是 n 项和的极限，也不含需要判敛散的反常积分"
+        "被积式已经是幂、指数、基本三角、反三角等表内函数",
+        "经过凑微分、分部、换元或拆区间后，每段都已能直接求原函数",
+        "积分上下限为常数，只差最后代入作差"
       ],
       "recognition_examples": [
         "∫_0^1 (3x² − 2x + 1) dx",
@@ -54,42 +354,8 @@
           "priority": 5,
           "when_to_prefer": "被积函数是有理分式且分母可因式分解时，先部分分式分解再逐项作差"
         }
-      ]
-    },
-    {
-      "id": "S.defint.symmetry_interval",
-      "block_id": "B.defint",
-      "name": "对称区间奇偶简化",
-      "definition": "积分区间关于原点对称（形如 [−a,a]），被积函数具有奇偶性或可拆成奇、偶部分之和，利用奇函数积分为零、偶函数化为半区间两倍来简化计算。",
-      "signals": [
-        "积分区间形如 [−a,a]，关于原点对称",
-        "被积函数是奇函数或偶函数，或含 x 的奇次/偶次幂、sin/cos 等奇偶性明显的因子",
-        "被积函数可拆成奇部与偶部之和（如 x³ + x²、x + √(a²−x²)）",
-        "直接积分运算量大，但对称性可大量消项"
       ],
-      "recognition_examples": [
-        "∫_{−1}^{1} x³ cos x dx",
-        "∫_{−π}^{π} (x² sin x + 1) dx",
-        "∫_{−2}^{2} (x + √(4 − x²)) dx"
-      ],
-      "distinguish_from": [
-        {
-          "scenario_id": "S.defint.newton_leibniz_calc",
-          "how": "区间不对称（如 [0,a]、[a,b]）时无法用奇偶消项，只能按普通定积分计算"
-        }
-      ],
-      "methods": [
-        {
-          "method_id": "M.symmetry",
-          "priority": 1,
-          "when_to_prefer": "区间关于原点对称且被积函数（或拆出的部分）能判断奇偶性时的首选，可一步消去大量项"
-        },
-        {
-          "method_id": "M.newton_leibniz",
-          "priority": 2,
-          "when_to_prefer": "消去奇部后剩余偶部（或非对称部分）仍需算值，用公式计算剩余积分"
-        }
-      ]
+      "kind": "terminal"
     },
     {
       "id": "S.defint.variable_limit_derivative",
@@ -129,190 +395,57 @@
           "priority": 3,
           "when_to_prefer": "变限积分出现标准无穷小结构（如 ∫_0^x sin t dt 与 x²/2 等价）时，用等价替换化简"
         }
-      ]
+      ],
+      "kind": "goal"
     },
     {
-      "id": "S.defint.piecewise_absolute",
+      "id": "S.defint.variable_limit_limit",
       "block_id": "B.defint",
-      "name": "分段函数与含绝对值的定积分",
-      "definition": "被积函数是分段定义的函数，或含绝对值、取整、max/min 等结构，需先确定分界点或零点，利用积分对区间的可加性拆分区间，逐段去绝对值后积分。",
+      "kind": "state",
+      "name": "变限积分参与极限",
+      "definition": "极限式中出现变限积分（分子或分母），代入后常为 0/0 型，需要先用变限积分求导把积分式化为普通函数，再用洛必达、等价替换或泰勒展开。",
       "signals": [
-        "被积函数含绝对值（如 |x − 1|、|sin x|）或取整符号 [x]",
-        "被积函数由若干段不同表达式给出",
-        "被积函数含 max/min，或含需要按符号讨论的因子",
-        "积分区间跨过分段点或绝对值的零点"
+        "极限式中含 ∫_a^x f(t)dt 或 ∫_{g(x)}^{h(x)} f(t)dt",
+        "代入趋近值后分子分母同时趋于 0",
+        "外层是分式、乘积或幂指结构"
       ],
       "recognition_examples": [
-        "∫_0^2 |x − 1| dx",
-        "∫_0^{2π} |sin x| dx",
-        "∫_{−1}^{2} f(x) dx，其中 f(x) = x²（x ≤ 0）、f(x) = x（x > 0）"
+        "lim_{x→0} (∫_0^x ln(1+t)dt)/x²",
+        "lim_{x→0} (∫_0^x e^{t²}dt − x)/x³"
       ],
       "distinguish_from": [
         {
-          "scenario_id": "S.defint.newton_leibniz_calc",
-          "how": "被积函数在区间上连续且无需分段讨论、一处即可积完时，属普通定积分计算"
+          "scenario_id": "S.defint.variable_limit_derivative",
+          "how": "若只要求变限积分函数的导数、没有外层极限，直接求导即可"
         }
       ],
       "methods": [
         {
-          "method_id": "M.newton_leibniz",
+          "method_id": "M.variable_limit_integral",
           "priority": 1,
-          "when_to_prefer": "在分界点或绝对值零点处拆区间、逐段去绝对值后，对每段用公式计算，是本情景的基本框架"
+          "when_to_prefer": "先把变限积分求导，化成普通函数"
         },
         {
-          "method_id": "M.first_substitution",
+          "method_id": "M.lhopital",
           "priority": 2,
-          "when_to_prefer": "某一段被积式含可凑出的内层导数因子时，对该段凑微分求出原函数"
+          "when_to_prefer": "求导后仍为 0/0 型时对分子分母继续用洛必达"
         },
         {
-          "method_id": "M.integration_by_substitution",
+          "method_id": "M.equiv_infinitesimal",
           "priority": 3,
-          "when_to_prefer": "某一段含二次根式需整体代换时，对该段用三角代换或根式代换"
+          "when_to_prefer": "出现标准无穷小结构时先等价替换"
         },
         {
-          "method_id": "M.symmetry",
+          "method_id": "M.taylor_expansion",
           "priority": 4,
-          "when_to_prefer": "分段或绝对值函数在对称区间上具有奇偶性（如 |x|、|sin x|）时，先利用对称性把区间减半"
-        }
-      ]
-    },
-    {
-      "id": "S.defint.riemann_sum_limit",
-      "block_id": "B.defint",
-      "name": "用定积分定义求 n 项和极限",
-      "definition": "极限是 n→∞ 的 n 项和，且能整理成 (1/n)Σ f(k/n)（或一般分点形式的黎曼和），识别为某函数在区间上的定积分后求出。",
-      "signals": [
-        "极限为 n→∞ 时的 n 项和",
-        "和式可提出公共因子 1/n（或 (b − a)/n），其余部分只通过 k/n 变化",
-        "第 k 项结构统一，形如 f(k/n)",
-        "直接求和困难，但 k/n 明显是一个区间上的采样点"
-      ],
-      "recognition_examples": [
-        "lim_{n→∞} (1/n)(sin(π/n) + sin(2π/n) + ⋯ + sin(nπ/n))",
-        "lim_{n→∞} (1/n)Σ_{k=1}^n √(1 + k/n)",
-        "lim_{n→∞} Σ_{k=1}^n n/(n² + k²)"
-      ],
-      "distinguish_from": [
-        {
-          "scenario_id": "S.limit.n_term_sum",
-          "how": "若和式无法提出统一的 1/n 与 k/n 采样点（如分母为 n² + k），则不能化为黎曼和，应改用夹逼准则（属极限板块的情景）"
-        },
-        {
-          "scenario_id": "S.defint.newton_leibniz_calc",
-          "how": "本情景的入口是“识别黎曼和”，最终虽然也用定积分计算，但触发信号是 n 项和极限而非直接给出的定积分"
-        }
-      ],
-      "methods": [
-        {
-          "method_id": "M.riemann_sum_limit",
-          "priority": 1,
-          "when_to_prefer": "能提出 1/n 公共因子并识别出 f(k/n) 时的首选，直接化为 ∫_0^1 f(x)dx 再计算"
-        },
-        {
-          "method_id": "M.squeeze_theorem",
-          "priority": 2,
-          "when_to_prefer": "和式不能精确凑成黎曼和、但可把整体夹在两个极限相同的和之间时使用"
-        },
-        {
-          "method_id": "M.inequality_scaling",
-          "priority": 3,
-          "when_to_prefer": "需要构造夹逼的上下界（如统一放大或缩小分母）时，先放缩再配合夹逼"
-        }
-      ]
-    },
-    {
-      "id": "S.defint.improper_integral_calc",
-      "block_id": "B.defint",
-      "name": "反常积分计算",
-      "definition": "积分区间无限（∫_a^{+∞}、∫_{−∞}^b）或 integrand 在区间内无界（形成瑕点），先按定积分计算再用取极限求出反常积分的值。",
-      "signals": [
-        "积分上限或下限为无穷大",
-        "被积函数在积分区间内某点无界（如 1/√x 在 x→0⁺、1/(x − 1)² 在 x = 1）",
-        "题目要求“计算”该反常积分的值（而非仅判敛散）",
-        "收敛前提下原函数可求，或积分可经分部、换元处理"
-      ],
-      "recognition_examples": [
-        "∫_1^{+∞} dx/x²",
-        "∫_0^1 dx/√x",
-        "∫_0^{+∞} x e^{−x} dx"
-      ],
-      "distinguish_from": [
-        {
-          "scenario_id": "S.defint.newton_leibniz_calc",
-          "how": "积分限有限且被积函数有界时为普通定积分，不需取极限"
-        },
-        {
-          "scenario_id": "S.defint.improper_convergence",
-          "how": "本情景要求算出反常积分的值，后者只需判断其敛散性"
-        }
-      ],
-      "methods": [
-        {
-          "method_id": "M.newton_leibniz",
-          "priority": 1,
-          "when_to_prefer": "原函数可求时的首选：先用参数（如 t 或 R）代替无穷限或瑕点，求原函数后对该参数取极限"
-        },
-        {
-          "method_id": "M.integration_by_parts",
-          "priority": 2,
-          "when_to_prefer": "被积函数含 e^{−x} 与多项式乘积，或含 ln、反三角因子时，用分部积分求出原函数再取极限"
-        },
-        {
-          "method_id": "M.first_substitution",
-          "priority": 3,
-          "when_to_prefer": "被积式中含可凑出的内层导数因子（如 e^{−x²}·x）时，先凑微分求原函数再取极限"
-        },
-        {
-          "method_id": "M.partial_fraction",
-          "priority": 4,
-          "when_to_prefer": "有理分式型的反常积分且分母可因式分解时，先部分分式再逐项求极限"
-        }
-      ]
-    },
-    {
-      "id": "S.defint.improper_convergence",
-      "block_id": "B.defint",
-      "name": "反常积分敛散性判断",
-      "definition": "不求出（或求不出）反常积分的具体值，只判断它收敛还是发散，通常用比较判别法，或直接算出含参极限来判断。",
-      "signals": [
-        "题目要求判断反常积分“收敛还是发散”，而非求具体值",
-        "被积函数与原函数难以求出，或被积函数是 1/x^p 型",
-        "被积函数非负，形态与已知敛散性的标准积分接近",
-        "可能出现多个奇点（无穷限与瑕点同时存在）"
-      ],
-      "recognition_examples": [
-        "判断 ∫_1^{+∞} (x + 1)/(x³ + 2) dx 的敛散性",
-        "判断 ∫_0^1 dx/x^{1/3} 的敛散性",
-        "判断 ∫_1^{+∞} dx/(x ln x) 的敛散性"
-      ],
-      "distinguish_from": [
-        {
-          "scenario_id": "S.defint.improper_integral_calc",
-          "how": "若原函数易求出且题目要求值，属反常积分计算；本情景只要求敛散性结论"
-        }
-      ],
-      "methods": [
-        {
-          "method_id": "M.comparison_test",
-          "priority": 1,
-          "when_to_prefer": "被积函数非负且与 1/x^p 等标准积分同阶时的首选，用极限比较法最快"
-        },
-        {
-          "method_id": "M.newton_leibniz",
-          "priority": 2,
-          "when_to_prefer": "原函数可求时，直接算出含参极限：极限为有限值则收敛，为无穷则发散"
-        },
-        {
-          "method_id": "M.inequality_scaling",
-          "priority": 3,
-          "when_to_prefer": "需用一般比较法时，先用放缩建立被积函数与标准对象的大小关系"
+          "when_to_prefer": "需要精确到高阶、等价替换失效时用泰勒展开"
         }
       ]
     },
     {
       "id": "S.defint.integral_inequality",
       "block_id": "B.defint",
-      "name": "定积分等式与不等式的证明",
+      "name": "积分不等式与等式证明",
       "definition": "题目要求证明一个含定积分的等式或不等式（常含“存在 ξ”的中值形式，或需估计积分值），需用变限积分、积分中值定理或放缩法处理。",
       "signals": [
         "命题形式是“证明 ∫_a^b … = …”或“证明 ∫_a^b … ≥/≤ …”",
@@ -357,7 +490,262 @@
           "priority": 5,
           "when_to_prefer": "构造出辅助函数后，用导数判断其单调性以完成不等式证明"
         }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.defint.integral_mean_value",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "含积分中值点 ξ 的证明",
+      "definition": "结论中出现「存在 ξ 使 ∫_a^b f(x)dx = f(ξ)(b−a)」或需要把积分值换成某点函数值，用积分中值定理；常与罗尔定理、拉格朗日中值定理接力。",
+      "signals": [
+        "结论含 f(ξ) 与定积分等式",
+        "要求证明存在 ξ，且积分区间长度出现在式子中",
+        "被积函数连续，或另一个因子连续且不变号"
+      ],
+      "recognition_examples": [
+        "设 f 连续，证明存在 ξ∈[0,1] 使 ∫_0^1 f(x)dx=f(ξ)",
+        "由 ∫_0^1 f(x)dx=2∫_0^{1/2} f(x)dx 证明存在 ξ 使 f′(ξ)=0"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.integral_inequality",
+          "how": "若结论是积分不等式而不是存在某点，走放缩与单调性"
+        },
+        {
+          "scenario_id": "S.defint.integral_existence",
+          "how": "若只要求证明方程有根、没有积分中值等式，走零点存在定理"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.integral_mean_value_theorem",
+          "priority": 1,
+          "when_to_prefer": "结论含 f(ξ)(b−a) 形式时的首选"
+        },
+        {
+          "method_id": "M.rolle_theorem",
+          "priority": 2,
+          "when_to_prefer": "得到两个点的函数值相等后，用罗尔定理找导数为零的点"
+        },
+        {
+          "method_id": "M.lagrange_mvt",
+          "priority": 3,
+          "when_to_prefer": "需要把函数值与导数联系起来时"
+        },
+        {
+          "method_id": "M.construct_auxiliary_function",
+          "priority": 4,
+          "when_to_prefer": "结论不能直接套定理时，先构造辅助函数"
+        }
       ]
+    },
+    {
+      "id": "S.defint.integral_existence",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "积分存在性与零点（方程根）",
+      "definition": "题目要求证明某个含积分的方程有解、根存在或唯一，通常构造变限积分函数，用零点存在定理、单调性或介值定理。",
+      "signals": [
+        "结论是「存在 ξ 使 F(ξ)=0」或「方程有根 / 唯一根」",
+        "函数由积分定义，或条件中含定积分",
+        "需要先证明连续性，再用端点异号或单调性"
+      ],
+      "recognition_examples": [
+        "证明方程 ∫_0^x e^{−t²}dt = 1/2 在 (0,1) 内有唯一根",
+        "设 f 连续，证明存在 ξ 使 ∫_0^ξ f(t)dt = ξ"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.integral_mean_value",
+          "how": "若结论是积分中值等式而不是方程根，走积分中值定理"
+        },
+        {
+          "scenario_id": "S.defint.integral_inequality",
+          "how": "若结论是不等关系，走放缩与单调性"
+        },
+        {
+          "scenario_id": "S.mvt.equation_root",
+          "how": "若式子中不含积分、只用导数工具，归中值定理板块的方程根情景"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.zero_point_theorem",
+          "priority": 1,
+          "when_to_prefer": "构造函数后两端异号时的首选"
+        },
+        {
+          "method_id": "M.construct_auxiliary_function",
+          "priority": 2,
+          "when_to_prefer": "结论不能直接写成某个函数的零点时，先构造辅助函数"
+        },
+        {
+          "method_id": "M.monotonicity_analysis",
+          "priority": 3,
+          "when_to_prefer": "需要证明根唯一时，用单调性"
+        },
+        {
+          "method_id": "M.variable_limit_integral",
+          "priority": 4,
+          "when_to_prefer": "函数由积分定义时，先求导研究其单调性"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.integral_constant_equation",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "被积函数含待求的定积分常数",
+      "definition": "被积函数或等式右端出现同一个定积分（如 f(x)=g(x)+x∫_0^1 f(t)dt），把它设成常数 A，代回原式解出 A，再求目标积分。",
+      "signals": [
+        "题设给出 f(x) 的表达式，其中含 ∫_a^b f(t)dt 或 ∫_a^b f(x)dx",
+        "要求求这个积分值或 f(x) 的表达式",
+        "积分上下限是常数，积分本身是一个未知数"
+      ],
+      "recognition_examples": [
+        "设 f(x)=1/(1+x)+x∫_0^1 f(t)dt，求 ∫_0^1 f(x)dx",
+        "设 f(x)=x²+A，且 ∫_0^1 f(x)dx=1，求 A"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.integral_param_value",
+          "how": "若参数在积分上下限或被积式中、但不是同一个未知积分，走反求参数"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.integral_constant_equation",
+          "priority": 1,
+          "when_to_prefer": "题中出现同一个未知定积分时的唯一入口"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.integral_param_value",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "已知积分值 / 积分等式反求参数",
+      "definition": "题目给出含参数的定积分满足某个值或等式，要求反求参数；先算积分（或建立含参方程），再解代数方程。",
+      "signals": [
+        "积分式中含字母参数 a、b、k",
+        "题设给出 ∫_a^b f(x)dx = 某值，或两个积分相等",
+        "要求确定参数的值或范围"
+      ],
+      "recognition_examples": [
+        "已知 ∫_0^1 (x²+ax)dx=2，求 a",
+        "已知 ∫_0^a x dx = 2，求 a>0"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.integral_constant_equation",
+          "how": "若未知量是整个定积分而不是普通参数，走定积分常数方程"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 1,
+          "when_to_prefer": "先把含参积分算成关于参数的式子，再解方程"
+        }
+      ]
+    },
+    {
+      "id": "S.defint.improper_integral_calc",
+      "block_id": "B.defint",
+      "name": "反常积分计算（无穷限 / 瑕点）",
+      "definition": "积分区间无限（∫_a^{+∞}、∫_{−∞}^b）或 integrand 在区间内无界（形成瑕点），先按定积分计算再用取极限求出反常积分的值。",
+      "signals": [
+        "积分上限或下限为无穷大",
+        "被积函数在积分区间内某点无界（如 1/√x 在 x→0⁺、1/(x − 1)² 在 x = 1）",
+        "题目要求“计算”该反常积分的值（而非仅判敛散）",
+        "收敛前提下原函数可求，或积分可经分部、换元处理"
+      ],
+      "recognition_examples": [
+        "∫_1^{+∞} dx/x²",
+        "∫_0^1 dx/√x",
+        "∫_0^{+∞} x e^{−x} dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.newton_leibniz_calc",
+          "how": "积分限有限且被积函数有界时为普通定积分，不需取极限"
+        },
+        {
+          "scenario_id": "S.defint.improper_convergence",
+          "how": "本情景要求算出反常积分的值，后者只需判断其敛散性"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.split_interval",
+          "priority": 1,
+          "when_to_prefer": "区间内部有瑕点时先拆区间，再对每段取极限"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "原函数可求时的首选：先用参数代替无穷限或瑕点，求原函数后取极限"
+        },
+        {
+          "method_id": "M.integration_by_parts",
+          "priority": 3,
+          "when_to_prefer": "含 e^{−x} 与多项式乘积，或含 ln、反三角因子时"
+        },
+        {
+          "method_id": "M.first_substitution",
+          "priority": 4,
+          "when_to_prefer": "被积式中含可凑出的内层导数因子时"
+        },
+        {
+          "method_id": "M.partial_fraction",
+          "priority": 5,
+          "when_to_prefer": "有理分式型且分母可因式分解时"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.defint.improper_convergence",
+      "block_id": "B.defint",
+      "name": "反常积分敛散性判断",
+      "definition": "不求出（或求不出）反常积分的具体值，只判断它收敛还是发散，通常用比较判别法，或直接算出含参极限来判断。",
+      "signals": [
+        "题目要求判断反常积分“收敛还是发散”，而非求具体值",
+        "被积函数与原函数难以求出，或被积函数是 1/x^p 型",
+        "被积函数非负，形态与已知敛散性的标准积分接近",
+        "可能出现多个奇点（无穷限与瑕点同时存在）"
+      ],
+      "recognition_examples": [
+        "判断 ∫_1^{+∞} (x + 1)/(x³ + 2) dx 的敛散性",
+        "判断 ∫_0^1 dx/x^{1/3} 的敛散性",
+        "判断 ∫_1^{+∞} dx/(x ln x) 的敛散性"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.improper_integral_calc",
+          "how": "若原函数易求出且题目要求值，属反常积分计算；本情景只要求敛散性结论"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.comparison_test",
+          "priority": 1,
+          "when_to_prefer": "被积函数非负且与 1/x^p 等标准积分同阶时的首选，用极限比较法最快"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "原函数可求时，直接算出含参极限：极限为有限值则收敛，为无穷则发散"
+        },
+        {
+          "method_id": "M.inequality_scaling",
+          "priority": 3,
+          "when_to_prefer": "需用一般比较法时，先用放缩建立被积函数与标准对象的大小关系"
+        }
+      ],
+      "kind": "state"
     },
     {
       "id": "S.defint.plane_area",
@@ -397,7 +785,8 @@
           "priority": 3,
           "when_to_prefer": "图形关于坐标轴对称时，只算一半再乘 2"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.defint.solid_volume",
@@ -437,7 +826,8 @@
           "priority": 3,
           "when_to_prefer": "旋转体由对称图形生成时，利用对称性把积分区间减半"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.defint.arc_length_surface",
@@ -472,7 +862,8 @@
           "priority": 2,
           "when_to_prefer": "建立弧长/面积积分后，用公式（必要时先换元化简含 √ 的被积函数）算出结果"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.defint.physics_application",
@@ -511,6 +902,90 @@
           "method_id": "M.symmetry",
           "priority": 3,
           "when_to_prefer": "薄片或构件对称时，由对称性直接判定形心位置或合力方向（位于对称轴上），减少计算"
+        }
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.defint.riemann_sum_limit",
+      "block_id": "B.defint",
+      "name": "用定积分定义求 n 项和极限",
+      "definition": "极限是 n→∞ 的 n 项和，且能整理成 (1/n)Σ f(k/n)（或一般分点形式的黎曼和），识别为某函数在区间上的定积分后求出。",
+      "signals": [
+        "极限为 n→∞ 时的 n 项和",
+        "和式可提出公共因子 1/n（或 (b − a)/n），其余部分只通过 k/n 变化",
+        "第 k 项结构统一，形如 f(k/n)",
+        "直接求和困难，但 k/n 明显是一个区间上的采样点"
+      ],
+      "recognition_examples": [
+        "lim_{n→∞} (1/n)(sin(π/n) + sin(2π/n) + ⋯ + sin(nπ/n))",
+        "lim_{n→∞} (1/n)Σ_{k=1}^n √(1 + k/n)",
+        "lim_{n→∞} Σ_{k=1}^n n/(n² + k²)"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.limit.n_term_sum",
+          "how": "若和式无法提出统一的 1/n 与 k/n 采样点（如分母为 n² + k），则不能化为黎曼和，应改用夹逼准则（属极限板块的情景）"
+        },
+        {
+          "scenario_id": "S.defint.newton_leibniz_calc",
+          "how": "本情景的入口是“识别黎曼和”，最终虽然也用定积分计算，但触发信号是 n 项和极限而非直接给出的定积分"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.riemann_sum_limit",
+          "priority": 1,
+          "when_to_prefer": "能提出 1/n 公共因子并识别出 f(k/n) 时的首选，直接化为 ∫_0^1 f(x)dx 再计算"
+        },
+        {
+          "method_id": "M.squeeze_theorem",
+          "priority": 2,
+          "when_to_prefer": "和式不能精确凑成黎曼和、但可把整体夹在两个极限相同的和之间时使用"
+        },
+        {
+          "method_id": "M.inequality_scaling",
+          "priority": 3,
+          "when_to_prefer": "需要构造夹逼的上下界（如统一放大或缩小分母）时，先放缩再配合夹逼"
+        }
+      ],
+      "kind": "goal"
+    },
+    {
+      "id": "S.defint.riemann_squeeze",
+      "block_id": "B.defint",
+      "kind": "state",
+      "name": "和式极限（不能精确凑成黎曼和）",
+      "definition": "n 项和极限无法整理成统一的 (1/n)Σf(k/n)，但可以把整体夹在两个可求极限的和之间，用夹逼准则求出。",
+      "signals": [
+        "极限为 n→∞ 的 n 项和",
+        "分母或通项含 n 与 k 的不一致结构（如 n²+k），无法提出统一 1/n",
+        "可以通过统一放大或缩小分母构造上下界"
+      ],
+      "recognition_examples": [
+        "lim_{n→∞} Σ_{k=1}^n n/(n²+k)",
+        "lim_{n→∞} Σ_{k=1}^n 1/√(n²+k)"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.defint.riemann_sum_limit",
+          "how": "若和式能精确提出 1/n 并写成 f(k/n)，直接化为定积分"
+        },
+        {
+          "scenario_id": "S.limit.n_term_sum",
+          "how": "若和式既不能化黎曼和、也无法夹逼，归极限板块的 n 项和情景"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.squeeze_theorem",
+          "priority": 1,
+          "when_to_prefer": "能构造出两端极限相同的上下界时"
+        },
+        {
+          "method_id": "M.inequality_scaling",
+          "priority": 2,
+          "when_to_prefer": "需要统一放大或缩小分母来构造夹逼边界时"
         }
       ]
     }

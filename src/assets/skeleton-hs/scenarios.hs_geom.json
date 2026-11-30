@@ -49,7 +49,8 @@
           "priority": 5,
           "when_to_prefer": "已建系并求出平面法向量时，用方向向量与法向量垂直直接得线面平行。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.line_plane_perp",
@@ -94,7 +95,8 @@
           "priority": 4,
           "when_to_prefer": "已求出两平面法向量时，法向量垂直即两平面垂直。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.special_point",
@@ -139,7 +141,8 @@
           "priority": 4,
           "when_to_prefer": "共面关系不直观时，假设不共面推出矛盾，可完成严格论证。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.existence",
@@ -188,7 +191,8 @@
           "priority": 4,
           "when_to_prefer": "探究对象是截面时，先确定截面形状再对面积建立函数求参数。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.distance",
@@ -237,7 +241,8 @@
           "priority": 4,
           "when_to_prefer": "向量法求距离的前提是先求出平面法向量，没有法向量无法套公式。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.angle",
@@ -286,7 +291,8 @@
           "priority": 4,
           "when_to_prefer": "求法向量时用叉积可一步得到，属拓展手段，书写需说明或改用解方程组。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.volume",
@@ -334,7 +340,8 @@
           "priority": 3,
           "when_to_prefer": "需要先证某线段是高时，用线面垂直证明该线段垂直于底面。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.sphere",
@@ -374,12 +381,13 @@
           "priority": 3,
           "when_to_prefer": "需要确定球心所在直线时，先证该直线垂直于底面，才能用轴截面定位。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.basis",
       "block_id": "B.hs_geom",
-      "name": "空间向量基本定理与基底表示",
+      "name": "题面给基底或向量关系",
       "definition": "题面要求用一组空间基底表示向量，或判断四点共面、三向量共面。",
       "signals": [
         "出现以某三个向量为基底表示其他向量",
@@ -414,12 +422,13 @@
           "priority": 3,
           "when_to_prefer": "共面判定用系数和为一，或用其中一个向量能用另两个线性表示。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.coordinate",
       "block_id": "B.hs_geom",
-      "name": "建系与坐标运算",
+      "name": "图形便于建系（有三垂直/对称）",
       "definition": "题面要求建立空间直角坐标系，用坐标表示点与向量并作运算。",
       "signals": [
         "图形含三条互相垂直的棱或可作垂线",
@@ -454,12 +463,13 @@
           "priority": 3,
           "when_to_prefer": "坐标求出后，角度与距离都可以直接用向量公式一步算出。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.normal_vector",
       "block_id": "B.hs_geom",
-      "name": "法向量求法与向量法判位置关系",
+      "name": "需要求法向量 / 用向量判位置关系",
       "definition": "题面要求求平面的法向量，并用法向量解决平行、垂直、角度、距离问题。",
       "signals": [
         "要求求平面的一个法向量",
@@ -499,7 +509,8 @@
           "priority": 4,
           "when_to_prefer": "求法向量之前必须先建系并写出平面内两个向量的坐标。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.solid_graph",
@@ -533,8 +544,14 @@
           "method_id": "M.hs_volume_formula",
           "priority": 2,
           "when_to_prefer": "题目顺带求体积或表面积时，用公式配合展开图得到的量计算。"
+        },
+        {
+          "method_id": "M.hs_oblique_projection",
+          "priority": 3,
+          "when_to_prefer": "出现斜二测或直观图还原时，先按倍率还原原图再计算。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.section",
@@ -579,7 +596,8 @@
           "priority": 4,
           "when_to_prefer": "求截面角时，分别求截面与底面的法向量，再按二面角规则取角。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_geom.combination",
@@ -628,7 +646,8 @@
           "priority": 4,
           "when_to_prefer": "翻折后需要确定某线段是否垂直底面时，用线面垂直判定补上论证。"
         }
-      ]
+      ],
+      "kind": "state"
     }
   ]
 }

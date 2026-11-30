@@ -26,7 +26,9 @@
         "S.limit.power_indeterminate",
         "S.limit.infinitesimal_order",
         "S.limit.piecewise_continuity",
-        "S.limit.discontinuity_classification"
+        "S.limit.discontinuity_classification",
+        "S.defint.variable_limit_limit",
+        "S.limit.parametric_limit"
       ],
       "triggers": [
         "极限过程中某因子趋于 0",
@@ -117,6 +119,7 @@
       ],
       "applies_to_scenarios": [
         "S.defint.riemann_sum_limit",
+        "S.defint.riemann_squeeze",
         "S.limit.inf_over_inf",
         "S.limit.recurrence_sequence",
         "S.limit.n_term_sum",
@@ -437,7 +440,8 @@
       "applies_to_scenarios": [
         "S.limit.0over0",
         "S.limit.inf_over_inf",
-        "S.limit.inf_minus_inf"
+        "S.limit.inf_minus_inf",
+        "S.limit.parametric_limit"
       ],
       "triggers": [
         "分子分母都是多项式（或有理式）",
@@ -603,7 +607,8 @@
         "S.limit.inf_over_inf",
         "S.limit.zero_times_inf",
         "S.limit.inf_minus_inf",
-        "S.limit.growth_balance"
+        "S.limit.growth_balance",
+        "S.limit.parametric_limit"
       ],
       "triggers": [
         "极限过程为 x→∞ 或 n→∞",
@@ -846,7 +851,9 @@
         "S.deriv.higher_order",
         "S.indefint.rational_function",
         "S.limit.inf_minus_inf",
-        "S.limit.growth_balance"
+        "S.limit.growth_balance",
+        "S.defint.rational_integrand",
+        "S.limit.parameter_from_limit"
       ],
       "triggers": [
         "把假分式拆成整式加真分式，露出增长项和余项；求极限、求导、积分都可能用到。"
@@ -888,7 +895,8 @@
       "applies_to_scenarios": [
         "S.limit.inf_over_inf",
         "S.limit.inf_minus_inf",
-        "S.limit.growth_balance"
+        "S.limit.growth_balance",
+        "S.limit.parameter_from_limit"
       ],
       "triggers": [
         "题目说整体趋于有限值时，先合并所有可能相消的增长项，再令剩余发散项的系数为零。"
@@ -1017,7 +1025,8 @@
       ],
       "applies_to_scenarios": [
         "S.limit.inf_minus_inf",
-        "S.limit.growth_balance"
+        "S.limit.growth_balance",
+        "S.limit.parameter_from_limit"
       ],
       "triggers": [
         "把分式的差合成一个商，保留可能相消的项，再判断新的极限情景。"
@@ -1083,6 +1092,81 @@
         "B.limit"
       ],
       "principle": "在因子非零处，uv=u/(1/v)=v/(1/u)。这是恒等变形；新分子分母的趋势仍须分别检查。"
+    },
+    {
+      "id": "M.epsilon_definition",
+      "name": "用极限定义证明（ε-N / ε-δ）",
+      "aliases": [
+        "ε-δ 语言",
+        "ε-N 证明",
+        "用极限定义证明",
+        "epsilon-delta proof"
+      ],
+      "one_liner": "按极限定义，对任意 ε>0 反解出只依赖 ε 的 N 或 δ，使 |a_n−A|<ε 或 |f(x)−A|<ε 在指定范围内成立，从而严格证明极限。",
+      "definition": "按极限定义，对任意 ε>0 反解出只依赖 ε 的 N 或 δ，使 |a_n−A|<ε 或 |f(x)−A|<ε 在指定范围内成立，从而严格证明极限。",
+      "block_ids": [
+        "B.limit"
+      ],
+      "applies_to_scenarios": [
+        "S.limit.epsilon_definition"
+      ],
+      "triggers": [
+        "题目要求“用极限定义证明”，或直接出现 ε、N、δ 等量词语言",
+        "需要严格证明极限值，而不是仅用计算手段求出极限",
+        "函数以抽象形式或不等式条件给出，无法直接套用洛必达、等价替换"
+      ],
+      "steps": [
+        "明确要证的极限值 A 与极限过程（n→∞ 或 x→x₀）",
+        "从 |a_n−A|（或 |f(x)−A|）出发作不等式放缩，化为只含 n（或 |x−x₀|）的表达式",
+        "令放缩后的表达式小于 ε，反解出 n>N(ε)（或 0<|x−x₀|<δ(ε)），必要时取整或取最小值",
+        "按定义完整书写：任给 ε>0，取相应的 N 或 δ，当 n>N（或 0<|x−x₀|<δ）时验证 |…|<ε",
+        "x→∞ 或单侧极限改用对应的 X 阈值或单侧去心邻域形式"
+      ],
+      "preconditions": [
+        "已确认候选极限值 A（由计算得到或题目给出）",
+        "讨论范围内能对 |…| 作合法放缩，且放缩后的界只依赖 n 或 |x−x₀|"
+      ],
+      "not_applicable": [
+        "只需算出极限值、不要求严格证明的题目",
+        "无法得到只依赖 n 或 |x−x₀| 的统一估计，需先分情况讨论或改用其他工具"
+      ],
+      "pitfalls": [
+        "N 或 δ 依赖 ε，书写时误把它当作与 ε 无关的常数",
+        "放缩方向错误或放大过头，导致反解出的不等式不成立",
+        "函数极限漏写去心条件 0<|x−x₀|，或把 δ 取成与 ε 无关的数",
+        "只说明 |f(x)−A| 可以任意小，却没有给出对任意 ε>0 的完整量词结构"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.inequality_scaling",
+          "note": "定义证明的核心是不等式放缩：先放缩把 |…| 化为只含 n 或 |x−x₀| 的形式，再反解 N 或 δ"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "exam_notes": "多以“用定义证明”或“证明极限为 A”出现，重点是量词顺序与 N(ε)、δ(ε) 的构造；抽象函数与分段函数常用定义证明。",
+      "example_problems": [
+        {
+          "statement": "用 ε-N 定义证明 lim_{n→∞} (2n + 1)/n = 2。",
+          "answer_sketch": "|(2n+1)/n − 2| = 1/n，任给 ε>0 取 N = ⌈1/ε⌉，当 n>N 时 1/n < ε，故极限为 2。",
+          "scenario_id": "S.limit.epsilon_definition"
+        },
+        {
+          "statement": "用 ε-δ 定义证明 lim_{x→2} (3x − 1) = 5。",
+          "answer_sketch": "|(3x−1) − 5| = 3|x−2|，任给 ε>0 取 δ = ε/3，当 0<|x−2|<δ 时 3|x−2| < ε。",
+          "scenario_id": "S.limit.epsilon_definition"
+        },
+        {
+          "statement": "用定义证明 lim_{x→0} x·sin(1/x) = 0。",
+          "answer_sketch": "|x·sin(1/x)| ≤ |x|，任给 ε>0 取 δ = ε，当 0<|x|<δ 时 |x·sin(1/x)| ≤ |x| < ε。",
+          "scenario_id": "S.limit.epsilon_definition"
+        }
+      ],
+      "origin_block_ids": [
+        "B.limit"
+      ],
+      "principle": "极限定义把“趋近”写成量词：任给 ε>0，都能找到只依赖 ε 的 N 或 δ。因此证明的关键是先把 |a_n−A| 或 |f(x)−A| 放缩成可用 n 或 |x−x₀| 控制的形式，再反解出 N(ε)、δ(ε)。"
     }
   ]
 }

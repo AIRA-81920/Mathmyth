@@ -19,9 +19,9 @@ function engine() {
 }
 
 const methods = new Set(['initializeDatabase','loadConversation','loadImage','saveChanges','exportBackup','prepareImport','commitImport','cancelImport','clearDatabase','listConversations',
-  'claimNextJob','checkpointJob','completeJob','failJob','loadTrail','queueStats','loadQuestionRoutes','loadAnswerQuestionRoutes','retryQuestionRoutes','loadPatternProgress','listPersonalNotes','savePersonalNote','deletePersonalNote',
+  'claimNextJob','checkpointJob','completeJob','failJob','loadTrail','unlockAllTrail','clearDevTrail','queueStats','loadQuestionRoutes','loadAnswerQuestionRoutes','retryQuestionRoutes','requeueFailedLocations','loadPatternProgress','listPersonalNotes','savePersonalNote','deletePersonalNote',
   'listStarredQuestions','loadStarredQuestion','setQuestionStar','removeStarredQuestion','getMessageQuestionClassification','requestMessageQuestionClassification',
-  'createPracticeRun','appendPracticeItems','updateConversation','deleteConversation','loadActivePractice','loadPracticeItem','findExistingChatPractice','listChatPracticeQuestionKeys','listPracticeHistory','loadPracticeUsage','gradePracticeItem','revealPracticeItem','advancePracticeItem','recordPracticeHint','savePracticeDraft','finishChatPractice','setPracticeReview','listPracticeReviews','disputePracticeItem','searchConversations']);
+  'createPracticeRun','appendPracticeItems','updateConversation','deleteConversation','loadActivePractice','loadPracticeItem','findExistingChatPractice','listChatPracticeQuestionKeys','listChatPracticeOrigins','listPracticeHistory','loadPracticeUsage','gradePracticeItem','revealPracticeItem','advancePracticeItem','recordPracticeHint','savePracticeDraft','finishChatPractice','setPracticeReview','listPracticeReviews','disputePracticeItem','searchConversations']);
 let serial = Promise.resolve();
 let generation = 0;
 
@@ -41,7 +41,7 @@ self.onmessage = ({ data }) => {
       if (method === 'commitImport' || method === 'clearDatabase') generation += 1;
       if (['claimNextJob','createPracticeRun','appendPracticeItems','loadActivePractice','loadPracticeItem','gradePracticeItem','revealPracticeItem','advancePracticeItem','recordPracticeHint','finishChatPractice','setPracticeReview','disputePracticeItem'].includes(method) && result) result.generation = generation;
       self.postMessage({ id, ok: true, result, generation });
-      if (['saveChanges','deleteConversation','checkpointJob','completeJob','failJob','retryQuestionRoutes','commitImport','clearDatabase','gradePracticeItem','revealPracticeItem','recordPracticeHint','finishChatPractice','setPracticeReview','disputePracticeItem','savePersonalNote','deletePersonalNote','setQuestionStar','removeStarredQuestion','requestMessageQuestionClassification'].includes(method)) {
+      if (['saveChanges','deleteConversation','checkpointJob','completeJob','failJob','retryQuestionRoutes','requeueFailedLocations','commitImport','clearDatabase','gradePracticeItem','revealPracticeItem','recordPracticeHint','finishChatPractice','setPracticeReview','disputePracticeItem','savePersonalNote','deletePersonalNote','setQuestionStar','removeStarredQuestion','requestMessageQuestionClassification','unlockAllTrail','clearDevTrail'].includes(method)) {
         self.postMessage({ type: 'changed', method, generation });
       }
     } catch (error) {

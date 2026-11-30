@@ -44,7 +44,8 @@
           "priority": 4,
           "when_to_prefer": "出现至少或至多时，按满足条件的类别分档，或改用对立事件剔除。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.permutation",
@@ -87,8 +88,19 @@
           "method_id": "M.hs_combination",
           "priority": 3,
           "when_to_prefer": "先选出参与排列的元素集合，再对该集合作全排列，两步相乘。"
+        },
+        {
+          "method_id": "M.hs_bundle",
+          "priority": 3,
+          "when_to_prefer": "要求相邻时把相邻元素捆成整体。"
+        },
+        {
+          "method_id": "M.hs_gap",
+          "priority": 4,
+          "when_to_prefer": "要求互不相邻时先排其余元素再插空。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.combination",
@@ -131,8 +143,14 @@
           "method_id": "M.hs_permutation",
           "priority": 3,
           "when_to_prefer": "分组后还要把组分配给不同对象时，先分组再对组作排列。"
+        },
+        {
+          "method_id": "M.hs_partition",
+          "priority": 4,
+          "when_to_prefer": "相同元素分给不同对象且每组至少一个时用隔板法。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.binomial",
@@ -172,7 +190,8 @@
           "priority": 3,
           "when_to_prefer": "求系数和时对变量赋特殊值构造方程，用待定思路反解参数。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.classical",
@@ -221,7 +240,8 @@
           "priority": 4,
           "when_to_prefer": "抽取结果与顺序有关时，分子分母都必须用排列数，不能混用。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.independent",
@@ -256,7 +276,8 @@
           "priority": 2,
           "when_to_prefer": "若每个事件本身是古典概型，先用古典方法算出各自的概率。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.conditional",
@@ -300,7 +321,8 @@
           "priority": 3,
           "when_to_prefer": "分层之间相互独立时，各层概率可直接相乘，简化全概率计算。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.geometric",
@@ -340,7 +362,8 @@
           "priority": 3,
           "when_to_prefer": "若问题实际是离散等可能情形，应回到古典概型而不是强行套区域。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.distribution",
@@ -389,7 +412,8 @@
           "priority": 4,
           "when_to_prefer": "从有限个对象中抽取时，用组合数写出各个取值的概率。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.expectation",
@@ -429,7 +453,8 @@
           "priority": 3,
           "when_to_prefer": "若分布已识别为二项分布，直接用项数乘概率与相应方差公式。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.binomial_dist",
@@ -478,7 +503,8 @@
           "priority": 4,
           "when_to_prefer": "二项分布通项中的组合数需要按选取次数计算，注意与成功次数对应。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.normal",
@@ -513,7 +539,8 @@
           "priority": 2,
           "when_to_prefer": "画出正态曲线并标出均值与所求区间，可避免区间方向搞错。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.sampling",
@@ -548,7 +575,8 @@
           "priority": 2,
           "when_to_prefer": "百分位数与直方图读图要按累积频率定位，画图或列表更不易错。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.regression",
@@ -595,8 +623,14 @@
           "method_id": "M.hs_function_model",
           "priority": 3,
           "when_to_prefer": "数据明显不是线性时，应先考虑按函数类型建模而不是强行线性回归。"
+        },
+        {
+          "method_id": "M.hs_residual",
+          "priority": 3,
+          "when_to_prefer": "要求判断拟合效果或给出残差时，算决定系数。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_prob.contingency",
@@ -636,7 +670,55 @@
           "priority": 3,
           "when_to_prefer": "若两个变量本身是定量的，应改用回归分析而不是列联表检验。"
         }
-      ]
+      ],
+      "kind": "state"
+    },
+    {
+      "id": "S.hs_prob.hypergeometric",
+      "block_id": "B.hs_prob",
+      "name": "超几何分布",
+      "definition": "总体分成两类、不放回抽取若干件，求其中某类件数的概率、分布列或期望。",
+      "signals": [
+        "出现不放回抽取",
+        "产品抽检或正品次品",
+        "要求抽到某类件数的分布列"
+      ],
+      "recognition_examples": [
+        "$10$ 件产品中有 $3$ 件次品，任取 $4$ 件，求次品件数的分布列与期望。"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.hs_prob.binomial_dist",
+          "how": "有放回或独立重复用二项分布，不放回用超几何分布。"
+        },
+        {
+          "scenario_id": "S.hs_prob.classical",
+          "how": "那里只求一个事件概率，这里要求完整的件数分布。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.hs_hypergeometric",
+          "priority": 1,
+          "when_to_prefer": "不放回且总体分两类，直接用组合数写出分布。"
+        },
+        {
+          "method_id": "M.hs_combination",
+          "priority": 2,
+          "when_to_prefer": "概率的分子分母都用组合数计算。"
+        },
+        {
+          "method_id": "M.hs_distribution",
+          "priority": 3,
+          "when_to_prefer": "要求规范写出分布列并检验概率和。"
+        },
+        {
+          "method_id": "M.hs_expectation",
+          "priority": 4,
+          "when_to_prefer": "分布列出来后按定义或公式求期望。"
+        }
+      ],
+      "kind": "state"
     }
   ]
 }

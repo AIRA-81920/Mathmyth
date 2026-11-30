@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import initSqlJs from 'sql.js';
 import { DatabaseEngine } from '../src/core/db/engine.js';
-import { MAX_CANCELS } from '../src/core/queue/dbJobs.js';
+import { requeueFailedLocations } from '../src/core/queue/dbJobs.js';
 import { STALL_MS, answerRouteSnapshots } from '../src/core/chat/answerRoutes.js';
 
 const SQL = await initSqlJs();
@@ -27,24 +27,20 @@ async function fresh() {
 const jobRow = (engine) => engine.db.exec("SELECT status,attempts,payload FROM queue_job WHERE kind='locate'")[0]?.values?.[0];
 const uiStatus = async (engine) => (await engine.loadAnswerQuestionRoutes('c')).map((item) => ({ status: item.status, stalled: item.stalled }));
 
-test('反复被取消也不会永远 pending：到上限就判失败，界面给出可重试状态', async () => {
+// 取消来自用户正常操作（切会话、开始提问、导入数据），不是题目整理失败。
+// 旧设计把取消累积到 6 次就写 failed，结果是用户越活跃，历史题目的路径越早"永远整理不出来"。
+// 现在取消只延后，任务始终回到 pending；界面用 stalled 提示进度，但绝不判死。
+test('反复被取消也不会判失败：取消只延后，任务始终回到 pending', async () => {
   const engine = await fresh();
   assert.equal((await uiStatus(engine))[0].status, 'pending');
-  for (let i = 1; i <= MAX_CANCELS; i += 1) {
+  for (let i = 1; i <= 30; i += 1) {
     const claim = await engine.claimNextJob('2099-01-01T00:00:00.000Z');
     assert.ok(claim, '第 ' + i + ' 次仍应能取到任务');
     const result = await engine.failJob(claim, { cancelled: true });
-    if (i < MAX_CANCELS) {
-      assert.equal(result.terminal, false);
-      assert.equal(jobRow(engine)[0], 'pending');
-    }
+    assert.equal(result.terminal, false, '取消不该终结任务');
+    assert.equal(jobRow(engine)[0], 'pending', '取消后必须回到 pending');
   }
-  const [row] = jobRow(engine);
-  assert.equal(row, 'failed', '取消到上限必须落成 failed');
-  const shown = await uiStatus(engine);
-  assert.equal(JSON.stringify(shown), JSON.stringify([{ status: 'failed', stalled: false }]), '界面状态：' + JSON.stringify(shown));
-  // 停止条件：再 claim 拿不到任务了
-  assert.equal(await engine.claimNextJob('2099-01-01T00:00:00.000Z'), null);
+  assert.equal((await uiStatus(engine))[0].status, 'pending');
 });
 
 test('真失败仍然是 3 次上限，取消次数不占这 3 次预算', async () => {
@@ -57,6 +53,31 @@ test('真失败仍然是 3 次上限，取消次数不占这 3 次预算', async
   assert.equal((await engine.failJob(claim, {})).terminal, false);
   claim = await engine.claimNextJob('2099-01-01T00:00:00.000Z');
   assert.equal((await engine.failJob(claim, {})).terminal, true);
+});
+
+test('启动自愈：历史失败任务会被放回队列，失败归档同步清掉', async () => {
+  const engine = await fresh();
+  // 打满 3 次真失败，落到 failed
+  for (let i = 0; i < 3; i += 1) await engine.failJob(await engine.claimNextJob('2099-01-01T00:00:00.000Z'), {});
+  assert.equal(jobRow(engine)[0], 'failed');
+  assert.equal((await uiStatus(engine))[0].status, 'failed');
+  const result = await requeueFailedLocations(engine);
+  assert.equal(result.requeued, 1);
+  assert.equal(jobRow(engine)[0], 'pending');
+  assert.equal(jobRow(engine)[1], 0, 'attempts 必须归零');
+  assert.ok(await engine.claimNextJob('2099-01-01T00:00:00.000Z'), '自愈后必须能重新领取');
+  const archived = engine.db.exec("SELECT count(*) FROM classification_result WHERE status='failed'")[0].values[0][0];
+  assert.equal(archived, 0, '失败归档不清掉，界面会继续读到旧的失败快照');
+});
+
+// 分类一旦落成 false（误判成非题），旧条件会让整块入口消失，用户连重试按钮都看不到。
+test('任务失败时即使被误判成非题，也要留下"重新整理"入口', () => {
+  const item = answerRouteSnapshots(
+    [{ id: 'locate:a', payload: JSON.stringify({ source: { userMessageId: 'u' } }), status: 'failed', created_at: old, source_message_id: 'a', seq: 2 }],
+    [{ id: 'u', is_math_question: 0 }], []);
+  assert.equal(item.length, 1, '失败的题不能整块消失');
+  assert.equal(item[0].status, 'failed');
+  assert.equal(item[0].isMathQuestion, false);
 });
 
 test('pending 卡太久会标成 stalled，界面据此给出"重新整理"', async () => {

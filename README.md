@@ -55,8 +55,8 @@
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| 手机 | `artifacts/Mathmyth-v4.3.3-release.apk` | Android 7 及以上，正式签名 |
-| 电脑 | `artifacts/desktop/Mathmyth-v4.3.3-Setup.exe` | Windows x64 安装包，未做正式签名 |
+| 手机 | `artifacts/Mathmyth-v4.5.1-release.apk` | Android 7 及以上，正式签名 |
+| 电脑 | `artifacts/desktop/Mathmyth-v4.3.3-Setup.exe` | Windows x64 安装包（停留在 4.3.3，未做正式签名） |
 
 **从 3.1.0 升级的注意**：早期发布的 APK 是调试签名，安卓不允许直接覆盖安装。请先「设置 → 数据 → 导出到文件」
 保存备份，卸载旧版后再装这个包，装好后打开「设置 → 数据 → 导入」。从 4.2.1 起，以后升级可以直接覆盖安装。
@@ -80,7 +80,7 @@ npm ci
 npm run dev        # http://127.0.0.1:5197
 npm run build
 npm run preview    # http://127.0.0.1:4197
-npm test           # 499 项自动测试（4.3.3 验证记录）
+npm test           # 504 项自动测试（4.5.1 验证记录）
 ```
 
 打包两端：
@@ -92,7 +92,7 @@ npm run desktop:build     # Windows x64 NSIS
 ```
 
 无交互构建两端正式包：
-`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-package.ps1 -Target all -Version 4.3.3 -NoPrompt -Release`
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-package.ps1 -Target all -Version 4.5.1 -NoPrompt -Release`
 
 打包脚本会显示当前版本与 Android versionCode，换版本会自动 +1，保证能覆盖安装。
 签名材料（`android/keystore*`、`keystore.properties`）与产物（`artifacts/`、`dist/`）都不进仓库。
@@ -139,6 +139,16 @@ npm run desktop:build     # Windows x64 NSIS
 <details>
 <summary><b>开发日志</b>（近期节点，完整记录见 docs/）</summary>
 
+- **4.5.1**：高中数学方法体系补齐：骨架从 120 方法 / 110 情景扩到 140 方法 / 119 情景——补上幂函数、二分法、
+  弧度制与扇形、超几何分布、残差分析与决定系数、二次函数闭区间最值等教材硬缺口，新增点差法、对称问题、
+  极化恒等式与等和线、倒序相加、隔项递推与奇偶项、周期数列、构造常数列、隐零点法、切线放缩、端点效应与必要性探路、
+  斜二测直观图还原，以及捆绑 / 插空 / 隔板三类计数技巧；配套题库 bankhs71–77 共 37 题，119 个情景全部有入口题。
+- **4.5.0**：两科骨架完成「板块 → 任务 → 情景 → 方法」四层改造（高数 11 板块 53 任务，高中 32 任务）；
+  本题路径修复：用户开始提问不再中断后台归位（取消永不判死）、连线阶段独立 120 秒预算、失败原因写进任务、
+  启动时自动重排历史失败任务、失败或卡住时始终给出「重新整理本题路径」入口；足迹交互重做——情景点击展开、
+  长按进详情，方法是最小分支直接进方法详情；设置页新增「解锁全部足迹」预览。
+- **4.3.4**：数据库升级到 v12，双学科的会话、练习、复习安排按学科隔离过滤；定积分板块先行任务层重构
+  （7 任务 / 23 情景），新增应用内一键解锁全部足迹的开发预览。
 - **4.3.3**：高中数学的本题路径与足迹恢复：知识关系与具体结构按学科分开编译，高中数学从零补上 27 条关系、
   15 个具体结构；「回到题目」不再压住足迹行首的三角；数学校验同时核对两科 64 个结构例子。
 - **4.3.2**：新手引导改成「带着做一遍」：输入框预置一道示例题，点发送后依次引出附件、本题路径、

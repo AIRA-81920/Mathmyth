@@ -373,6 +373,18 @@ select.field-control { appearance: none; padding-right: 38px; background-image: 
 .method-disclosure { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; background: transparent; border: 0; text-align: left; font-size: 14px; }
 .method-disclosure.is-open > span { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .method-coverage, #method-questions { margin-top: 12px; animation: appear var(--motion-duration) var(--motion-ease); }
+/* 折叠段里的小标题：和外面的 h2 拉开层级，避免"点进去又是一排标题"。 */
+.method-detail-block + .method-detail-block { margin-top: 20px; }
+.method-detail-block h3, .method-detail-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.method-detail-title { margin-top: 20px; }
+.method-detail-block ul { padding-left: 20px; }
+.method-detail-block li { margin: 8px 0; }
+/* "还有 N 条"：往回展开一个被限条的块，不是跳到别处。 */
+.method-more { margin-top: 8px; padding: 0; font-size: 12.5px; }
+/* 情景页的折叠段：同一个按钮形态，只是长在 knowledge-section 里。 */
+.knowledge-section .method-disclosure { padding: 0; }
+.knowledge-section .method-disclosure > span { font-weight: 600; }
+.method-section .knowledge-practice-shortcut { margin-top: 4px; }
 .practice-review { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
 .practice-review-content { overflow-y: auto; min-height: 0; padding-top: 16px; }
 .practice-review-content > p { margin-top: 12px; }

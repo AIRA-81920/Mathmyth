@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeft, Download, Upload, Trash2 } from 'lucide-react';
+import { ArrowLeft, Download, Upload, Trash2, Unlock } from 'lucide-react';
 import ModelForm from '../components/ModelForm';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ThemeSettings from '../components/ThemeSettings.jsx';
@@ -160,6 +160,29 @@ export default function Settings({ onClose }) {
           </p>
           {storageStatus === 'error' && <button className="button button-secondary storage-retry" type="button" disabled={busy} onClick={() => runOperation(retryStorage, '本地数据已重新读取或保存。')}>重试</button>}
           <input ref={fileRef} type="file" accept=".sqlite,.db,application/vnd.sqlite3,application/octet-stream" hidden onChange={(event) => { chooseBackup(event.target.files?.[0]); event.target.value = ''; }} />
+        </section>
+
+        <section className="settings-group" aria-labelledby={`${id}-dev`}>
+          <h2 className="settings-group-title" id={`${id}-dev`}>开发预览</h2>
+          <div className="settings-card settings-list">
+            <button className="settings-row" type="button" disabled={busy} onClick={() => runOperation(async () => {
+              const { unlockAllTrailEntries } = await import('../core/dev/unlockTrail.js');
+              const result = await unlockAllTrailEntries();
+              return `已写入 ${result.inserted} 条预览足迹，回到足迹页查看。`;
+            }, '已解锁全部足迹。')}>
+              <Unlock size={18} aria-hidden="true" />
+              <span>解锁全部足迹</span>
+            </button>
+            <button className="settings-row danger-text" type="button" disabled={busy} onClick={() => runOperation(async () => {
+              const { clearDevTrail } = await import('../core/db/database.js');
+              const result = await clearDevTrail();
+              return `已清除 ${result.removed} 条预览足迹。`;
+            }, '已清除预览足迹。')}>
+              <Trash2 size={18} aria-hidden="true" />
+              <span>清除预览足迹</span>
+            </button>
+          </div>
+          <p className="field-hint muted">仅用于预览知识库结构：写入可识别的预览足迹，不改掌握度，也不产生会话；可随时清除。</p>
         </section>
 
         <section className="settings-group" aria-labelledby={`${id}-subject`}>

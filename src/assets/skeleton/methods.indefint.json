@@ -90,7 +90,9 @@
         "S.indefint.sqrt_integrand",
         "S.indefint.trig_rational",
         "S.indefint.rational_function",
-        "S.multiint.polar"
+        "S.multiint.polar",
+        "S.defint.inner_derivative",
+        "S.defint.trig_power"
       ],
       "triggers": [
         "被积函数形如 f(φ(x))·φ'(x)，内层结构与它的导数同时出现",
@@ -179,7 +181,8 @@
         "S.defint.piecewise_absolute",
         "S.indefint.first_substitution",
         "S.indefint.sqrt_integrand",
-        "S.indefint.rational_function"
+        "S.indefint.rational_function",
+        "S.defint.radical_integrand"
       ],
       "triggers": [
         "被积函数含 √(a²-x²)、√(x²+a²)、√(x²-a²) 等二次根式（三角代换）",
@@ -266,7 +269,8 @@
         "S.defint.improper_integral_calc",
         "S.indefint.by_parts_product",
         "S.indefint.by_parts_log_inverse",
-        "S.indefint.recurrence"
+        "S.indefint.recurrence",
+        "S.defint.product_by_parts"
       ],
       "triggers": [
         "被积函数是两类不同函数的乘积，其中一类（多项式、对数、反三角）求导后变简单",
@@ -343,7 +347,8 @@
         "S.defint.newton_leibniz_calc",
         "S.defint.improper_integral_calc",
         "S.deriv.higher_order",
-        "S.indefint.rational_function"
+        "S.indefint.rational_function",
+        "S.defint.rational_integrand"
       ],
       "triggers": [
         "被积函数是两个多项式之商 P(x)/Q(x)",
@@ -426,7 +431,8 @@
       ],
       "applies_to_scenarios": [
         "S.indefint.trig_rational",
-        "S.indefint.recurrence"
+        "S.indefint.recurrence",
+        "S.defint.trig_power"
       ],
       "triggers": [
         "被积函数是 sin x、cos x 的有理式 R(sin x,cos x)",
@@ -505,7 +511,8 @@
       ],
       "applies_to_scenarios": [
         "S.indefint.by_parts_product",
-        "S.indefint.recurrence"
+        "S.indefint.recurrence",
+        "S.defint.trig_power"
       ],
       "triggers": [
         "被积函数含幂次 n，如 sin^n x、cos^n x、(x²+a²)^n",

@@ -4,6 +4,7 @@
     {
       "id": "S.deriv.composite_derivative",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "复合函数求导",
       "definition": "求导对象是由基本初等函数逐层套叠而成的显式复合函数，需求其一阶导数表达式。",
       "signals": [
@@ -43,6 +44,7 @@
     {
       "id": "S.deriv.implicit_derivative",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "隐函数求导",
       "definition": "函数关系由一个含 x、y 的方程 F(x,y)=0 隐含给出，需对方程两边求导以得到 dy/dx。",
       "signals": [
@@ -82,6 +84,7 @@
     {
       "id": "S.deriv.parametric_derivative",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "参数方程求导",
       "definition": "函数由参数式 x=x(t)、y=y(t) 给出，需求 dy/dx 或二阶导数。",
       "signals": [
@@ -117,6 +120,7 @@
     {
       "id": "S.deriv.power_exponential",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "幂指函数 / 连乘式求导",
       "definition": "底与指数都含自变量的幂指函数，或由多个因子连乘、连除、开方构成的式子求导。",
       "signals": [
@@ -152,6 +156,7 @@
     {
       "id": "S.deriv.higher_order",
       "block_id": "B.deriv",
+      "kind": "goal",
       "name": "高阶导数",
       "definition": "求函数的二阶及以上导数，或求其 n 阶导数的一般表达式。",
       "signals": [
@@ -202,6 +207,7 @@
     {
       "id": "S.deriv.piecewise_differentiability",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "分段函数分界点可导性",
       "definition": "分段函数在分段点处的可导性判断，需用左右导数或导数定义处理。",
       "signals": [
@@ -242,6 +248,7 @@
     {
       "id": "S.deriv.abstract_function",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "用导数定义处理抽象函数",
       "definition": "函数无显式表达式（仅给出函数方程或极限条件），需用导数定义求某点导数或函数值。",
       "signals": [
@@ -282,6 +289,7 @@
     {
       "id": "S.deriv.differential_approx",
       "block_id": "B.deriv",
+      "kind": "goal",
       "name": "微分与近似计算",
       "definition": "求函数的微分 dy=f'(x)dx，或用微分（线性近似）对函数值作近似计算与误差估计。",
       "signals": [
@@ -312,6 +320,7 @@
     {
       "id": "S.deriv.tangent_normal",
       "block_id": "B.deriv",
+      "kind": "goal",
       "name": "切线与法线方程",
       "definition": "已知曲线（显式、隐式或参数式）及某点，求该点处的切线或法线方程。",
       "signals": [
@@ -356,7 +365,8 @@
     {
       "id": "S.deriv.basic_definition",
       "block_id": "B.deriv",
-      "name": "基本函数的定义法求导",
+      "kind": "state",
+      "name": "需要用定义求导的基本函数",
       "definition": "从增量差商推导常数、幂、指数、对数、三角函数的导数，而不是识别内外层套叠。",
       "signals": [
         "要求从定义推导基本函数的导数",
@@ -378,6 +388,7 @@
     {
       "id": "S.deriv.inverse",
       "block_id": "B.deriv",
+      "kind": "state",
       "name": "反函数求导",
       "definition": "已知y是某函数的反函数，求导前要确定一一对应的分支与非零导数条件。",
       "signals": [

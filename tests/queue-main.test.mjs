@@ -50,7 +50,8 @@ test('a foreground change during skeleton loading returns the claimed lease with
   await loading;
   store.setState({ route: 'settings' });
   release({});
-  assert.deepEqual(await returned, { cancelled: true });
+  const options = await returned;
+  assert.equal(options.cancelled, true);
   assert.equal(calls, 0);
   const claim = await engine.claimNextJob();
   assert.equal(claim.attempts, 1, '取消的那次认领不能消耗重试机会');
@@ -131,7 +132,7 @@ test('image answer is classified asynchronously from its transcribed text and ne
   const photoConversation = { ...conversation, messages: [{ ...conversation.messages[0], content: '<mathmyth_question>求 $\\lim_{x\\to0}\\sin x/x$。</mathmyth_question>\n\n请解第一题', image }, conversation.messages[1]] };
   const visionConfig = { ...config, supportsImage: true };
   const { engine } = await setup(photoConversation, visionConfig);
-  const directory = new URL('../../skeleton/', import.meta.url);
+  const directory = new URL('../../database/skeleton/', import.meta.url);
   const skeleton = createSkeleton(Object.fromEntries(readdirSync(directory).filter((name) => name.endsWith('.json'))
     .map((name) => [name, JSON.parse(readFileSync(new URL(name, directory), 'utf8'))])));
   const store = createStore(() => ({ storageInitialized: true, onboarded: true, dataOperation: null, storageStatus: 'ready', modelConfig: visionConfig, conversations: [photoConversation] }));

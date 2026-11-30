@@ -635,7 +635,8 @@
         "S.hs_analytic.line_equation",
         "S.hs_analytic.circle_equation",
         "S.hs_analytic.line_circle_position",
-        "S.hs_analytic.circle_circle"
+        "S.hs_analytic.circle_circle",
+        "S.hs_analytic.symmetry_problem"
       ],
       "triggers": [
         "给出一点与斜率或两点",
@@ -1422,6 +1423,196 @@
       ],
       "origin_block_ids": [
         "B.hs_analytic"
+      ]
+    },
+    {
+      "id": "M.hs_point_diff",
+      "name": "点差法（中点弦）",
+      "aliases": [
+        "点差法",
+        "中点弦",
+        "平方差"
+      ],
+      "one_liner": "把两个交点坐标分别代入曲线方程后相减，得到弦的斜率与中点坐标的关系。",
+      "block_ids": [
+        "B.hs_analytic"
+      ],
+      "triggers": [
+        "已知弦的中点",
+        "要求中点弦所在直线方程",
+        "要求弦中点的轨迹"
+      ],
+      "steps": [
+        "设两端点坐标并分别代入曲线方程",
+        "两式相减",
+        "用平方差分解出斜率与中点坐标的关系",
+        "代入中点坐标写出直线方程"
+      ],
+      "preconditions": [
+        "曲线为二次曲线",
+        "弦的两个端点都在曲线上"
+      ],
+      "not_applicable": [
+        "只给弦长不给中点",
+        "曲线不是二次曲线"
+      ],
+      "pitfalls": [
+        "忘记检验直线与曲线确实相交",
+        "斜率不存在的情形漏讨论"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.hs_vieta",
+          "note": "中点弦的两条路径：点差法直接得斜率，联立用韦达求中点。"
+        },
+        {
+          "type": "compose",
+          "target": "M.hs_line_equation",
+          "note": "得到斜率后写点斜式直线方程。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "椭圆 x^2/16+y^2/4=1 中，弦 AB 的中点为 (2,1)，求 AB 所在直线方程。",
+          "answer_sketch": "设两端点代入后相减，得斜率 -1/2，再由点斜式写出方程。",
+          "scenario_id": "S.hs_analytic.intersection"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_analytic"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_analytic.intersection"
+      ]
+    },
+    {
+      "id": "M.hs_symmetric_point",
+      "name": "对称问题",
+      "aliases": [
+        "对称点",
+        "对称直线",
+        "光学性质"
+      ],
+      "one_liner": "点关于直线对称用中点在线上与连线垂直列方程组；直线关于直线对称转化为两点分别对称。",
+      "block_ids": [
+        "B.hs_analytic"
+      ],
+      "triggers": [
+        "求点关于直线的对称点",
+        "求直线关于直线对称的直线",
+        "出现光线反射或最短路径"
+      ],
+      "steps": [
+        "设对称点坐标",
+        "列中点条件与垂直条件",
+        "解方程组得到对称点",
+        "直线对称取两点分别对称后连线"
+      ],
+      "preconditions": [
+        "对称轴方程已知"
+      ],
+      "not_applicable": [
+        "对称对象是曲线"
+      ],
+      "pitfalls": [
+        "只列垂直条件漏中点",
+        "对称轴斜率不存在时未单独处理"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_line_equation",
+          "note": "对称后需要重新写出直线方程。"
+        },
+        {
+          "type": "alternative",
+          "target": "M.hs_symmetry",
+          "note": "对称的两条路径：解析几何用坐标列方程，函数图象用等式转化。"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "求点 (1,2) 关于直线 x+y-1=0 的对称点。",
+          "answer_sketch": "列中点与垂直两个方程，解得对称点 (-1,0)。",
+          "scenario_id": "S.hs_analytic.symmetry_problem"
+        },
+        {
+          "statement": "光线从 A(1,1) 出发经 x 轴反射后过 B(3,2)，求光路长度。",
+          "answer_sketch": "作 A 关于 x 轴的对称点，两点间距离即为光路长度。",
+          "scenario_id": "S.hs_analytic.symmetry_problem"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_analytic"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_analytic.symmetry_problem"
+      ]
+    },
+    {
+      "id": "M.hs_polar_identity",
+      "name": "极化恒等式与等和线",
+      "aliases": [
+        "极化恒等式",
+        "等和线",
+        "向量平方"
+      ],
+      "one_liner": "用数量积等于两向量和与差的平方差除以四，把数量积转成中线与半弦长的平方差；系数和为定值时用等和线。",
+      "block_ids": [
+        "B.hs_analytic"
+      ],
+      "triggers": [
+        "出现数量积的最值",
+        "题中给出中点或可用中点表示",
+        "出现系数和为 1 的向量拆分"
+      ],
+      "steps": [
+        "取中点把两个向量写成和与差",
+        "套极化恒等式转化为距离平方",
+        "等和线情形先确认系数和是否为定值",
+        "把问题化为长度或位置关系求解"
+      ],
+      "preconditions": [
+        "存在中点或可构造中点"
+      ],
+      "not_applicable": [
+        "系数和不固定"
+      ],
+      "pitfalls": [
+        "极化恒等式的四分之一系数漏写",
+        "等和线方向判断反"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.hs_dot_product",
+          "note": "先算数量积，再用极化恒等式转化。"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "圆 O 半径为 1，AB 为直径，P 在圆上，求向量 PA 与 PB 的数量积。",
+          "answer_sketch": "取中点 O，用极化恒等式得 PO 平方减 OA 平方，结果为 0。",
+          "scenario_id": "S.hs_analytic.vector_product"
+        },
+        {
+          "statement": "O 为原点，P 满足 OP=xOA+yOB 且 x+y=1，说明 P 的位置。",
+          "answer_sketch": "系数和为 1，P 在直线 AB 上，即等和线。",
+          "scenario_id": "S.hs_analytic.vector_product"
+        }
+      ],
+      "origin_block_ids": [
+        "B.hs_analytic"
+      ],
+      "applies_to_scenarios": [
+        "S.hs_analytic.vector_product"
       ]
     }
   ]

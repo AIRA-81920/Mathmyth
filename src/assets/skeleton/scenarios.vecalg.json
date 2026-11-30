@@ -4,6 +4,7 @@
     {
       "id": "S.vecalg.vector_product",
       "block_id": "B.vecalg",
+      "kind": "goal",
       "name": "向量运算（数量积/向量积/混合积）",
       "definition": "题目直接围绕向量本身，要求计算数量积、向量积或混合积，并据此求向量的模、夹角、投影、面积、体积或判定共线、共面。",
       "signals": [
@@ -48,6 +49,7 @@
     {
       "id": "S.vecalg.plane_equation",
       "block_id": "B.vecalg",
+      "kind": "state",
       "name": "求平面方程",
       "definition": "题目要求在空间中确定一个平面，所给条件是足以刻画该平面的点、方向或位置关系，最终要写成平面的一般式或点法式方程。",
       "signals": [
@@ -92,6 +94,7 @@
     {
       "id": "S.vecalg.line_equation",
       "block_id": "B.vecalg",
+      "kind": "state",
       "name": "求直线方程",
       "definition": "题目要求确定空间中的一条直线，条件多表现为过一点、有方向向量，或与已知直线/平面平行垂直、过两平面交线，最终写成对称式、参数式或两平面联立式。",
       "signals": [
@@ -127,6 +130,7 @@
     {
       "id": "S.vecalg.position_relation",
       "block_id": "B.vecalg",
+      "kind": "goal",
       "name": "点、线、面位置关系判定",
       "definition": "已知两个或多个点、直线、平面，要求判定它们之间的平行、垂直、相交、重合、异面等位置关系，或求使某种关系成立的参数取值。",
       "signals": [
@@ -176,6 +180,7 @@
     {
       "id": "S.vecalg.distance_angle",
       "block_id": "B.vecalg",
+      "kind": "goal",
       "name": "距离与夹角计算",
       "definition": "题目要求计算两个几何对象之间的距离（点到线面、异面直线、平行平面等）或夹角（线线、线面、面面、向量间），最终给出一个数值或反三角表达式。",
       "signals": [
@@ -220,6 +225,7 @@
     {
       "id": "S.vecalg.surface_of_revolution",
       "block_id": "B.vecalg",
+      "kind": "state",
       "name": "旋转曲面方程",
       "definition": "母线（通常是某坐标面内的曲线）绕某一坐标轴旋转，要求写出旋转所成曲面的方程；或反过来由曲面方程判别它是否为旋转曲面并指出旋转轴。",
       "signals": [
@@ -250,6 +256,7 @@
     {
       "id": "S.vecalg.cylinder_cone",
       "block_id": "B.vecalg",
+      "kind": "state",
       "name": "柱面与锥面的识别",
       "definition": "给出一个曲面方程，要求判别它是柱面还是锥面，并指出母线的方向或锥面的顶点；这类方程的特征是缺变量（柱面）或关于三个变量齐次（锥面）。",
       "signals": [
@@ -284,6 +291,7 @@
     {
       "id": "S.vecalg.curve_projection",
       "block_id": "B.vecalg",
+      "kind": "goal",
       "name": "空间曲线在坐标面上的投影",
       "definition": "空间曲线由两个曲面方程联立给出，要求把它投影到某个坐标面上，通常通过消去目标坐标面之外的变量得到投影柱面，再与目标坐标面联立。",
       "signals": [

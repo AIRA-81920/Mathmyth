@@ -31,7 +31,9 @@
         "S.limit.discontinuity_classification",
         "S.multivar.binary_limit",
         "S.mvt.asymptote",
-        "S.mvt.function_graphing"
+        "S.mvt.function_graphing",
+        "S.defint.variable_limit_limit",
+        "S.limit.parametric_limit"
       ],
       "triggers": [
         "待求极限代入后为 0/0 或 ∞/∞ 型",
@@ -118,7 +120,8 @@
         "S.limit.inf_minus_inf",
         "S.limit.infinitesimal_order",
         "S.mvt.inequality_proof",
-        "S.series.power_series_expansion"
+        "S.series.power_series_expansion",
+        "S.defint.variable_limit_limit"
       ],
       "triggers": [
         "0/0 型中分子或分母是加减结构，等价无穷小替换失效",
@@ -198,7 +201,8 @@
       ],
       "applies_to_scenarios": [
         "S.mvt.rolle_equality",
-        "S.mvt.equation_root"
+        "S.mvt.equation_root",
+        "S.defint.integral_mean_value"
       ],
       "triggers": [
         "要证存在 ξ 使 f'(ξ)=0，或结论可整理为某函数导数等于零",
@@ -266,7 +270,8 @@
       "applies_to_scenarios": [
         "S.mvt.lagrange_cauchy_equality",
         "S.mvt.inequality_proof",
-        "S.mvt.identity_proof"
+        "S.mvt.identity_proof",
+        "S.defint.integral_mean_value"
       ],
       "triggers": [
         "结论含 f(b)−f(a) 与 f'(ξ) 的乘积或端点差商",
@@ -416,7 +421,9 @@
         "S.mvt.equation_root",
         "S.mvt.identity_proof",
         "S.mvt.monotonicity_extremum",
-        "S.mvt.max_min_application"
+        "S.mvt.max_min_application",
+        "S.defint.integral_mean_value",
+        "S.defint.integral_existence"
       ],
       "triggers": [
         "要证的等式含 f 与 f' 的组合，直接套中值定理套不上",
@@ -519,7 +526,8 @@
         "S.limit.bounded_times_zero",
         "S.multivar.binary_limit",
         "S.mvt.inequality_proof",
-        "S.series.positive_term_test"
+        "S.series.positive_term_test",
+        "S.defint.riemann_squeeze"
       ],
       "triggers": [
         "需要把难以直接比较的量夹在两个已知量之间",
@@ -606,7 +614,8 @@
         "S.mvt.max_min_application",
         "S.mvt.concavity_inflection",
         "S.mvt.curvature",
-        "S.mvt.function_graphing"
+        "S.mvt.function_graphing",
+        "S.defint.integral_existence"
       ],
       "triggers": [
         "题目要求确定单调区间或求极值",
@@ -880,7 +889,8 @@
       ],
       "applies_to_scenarios": [
         "S.mvt.equation_root",
-        "S.ode.modeling"
+        "S.ode.modeling",
+        "S.defint.integral_existence"
       ],
       "triggers": [
         "要证明某方程在给定区间内至少有一个根",

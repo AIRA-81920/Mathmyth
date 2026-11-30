@@ -17,8 +17,10 @@ export function routeTrailLocation(skeleton, scenarioIds, previous = {}) {
     if (!group) continue;
     const block = `block:${group.block_id}`;
     expanded[block] = true;
-    const parent = group.scenario_ids.length === 1 ? block : `${block}/group:${group.id}`;
-    if (group.scenario_ids.length !== 1) expanded[`group:${group.id}`] = true;
+    // 任务节点始终存在；旧的情景组才在只有 1 个情景时省略中间层。
+    const collapsed = group.scenario_ids.length === 1 && group.kind !== 'task';
+    const parent = collapsed ? block : `${block}/group:${group.id}`;
+    if (!collapsed) expanded[`group:${group.id}`] = true;
     targetPath = `${parent}/scenario:${id}`;
     expanded[targetPath] = true;
   }

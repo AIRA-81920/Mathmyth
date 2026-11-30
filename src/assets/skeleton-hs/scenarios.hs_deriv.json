@@ -44,7 +44,8 @@
           "priority": 4,
           "when_to_prefer": "已知函数可导且解析式明确时，可先求导函数再代点，用于核对定义法结果。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.calc",
@@ -79,7 +80,8 @@
           "priority": 2,
           "when_to_prefer": "分段点或绝对值点不能直接套公式时，回到定义在关键点求导。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.tangent",
@@ -124,7 +126,8 @@
           "priority": 4,
           "when_to_prefer": "曲线由参数式给出时，先分别求两个导数再作商，属拓展手段。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.geometric",
@@ -173,7 +176,8 @@
           "priority": 4,
           "when_to_prefer": "图象信息零散时，先画出导数符号表，再对照原函数走向。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.monotonicity",
@@ -221,7 +225,8 @@
           "priority": 3,
           "when_to_prefer": "导函数的零点随参数移动时，按零点与给定区间的相对位置分段讨论。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.extremum",
@@ -269,7 +274,8 @@
           "priority": 3,
           "when_to_prefer": "反求参数时先按求导法则写出导函数，再由极值点导数为零列方程。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.zero",
@@ -326,8 +332,14 @@
           "method_id": "M.hs_zero_point",
           "priority": 5,
           "when_to_prefer": "需要严格说明零点存在时，用端点函数值异号补上存在性论证。"
+        },
+        {
+          "method_id": "M.hs_hidden_zero",
+          "priority": 5,
+          "when_to_prefer": "零点无法显式解出但需要估计其范围或判断个数时，设隐零点再代换。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.param_range",
@@ -380,8 +392,19 @@
           "method_id": "M.hs_lhopital",
           "priority": 5,
           "when_to_prefer": "探路时可用它快速估计端点处的临界值，但解答须用课内方法书写。"
+        },
+        {
+          "method_id": "M.hs_endpoint_effect",
+          "priority": 5,
+          "when_to_prefer": "区间端点能直接定出参数范围时，先探路再证充分。"
+        },
+        {
+          "method_id": "M.hs_hidden_zero",
+          "priority": 6,
+          "when_to_prefer": "导函数零点解不出且无法分离参数时使用。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.ineq_proof",
@@ -442,8 +465,19 @@
           "method_id": "M.hs_monotone_deriv",
           "priority": 5,
           "when_to_prefer": "构造的函数显然单调时，直接用单调性代替求最值过程更简洁。"
+        },
+        {
+          "method_id": "M.hs_hidden_zero",
+          "priority": 4,
+          "when_to_prefer": "导数零点解不出时，设隐零点代换超越项。"
+        },
+        {
+          "method_id": "M.hs_tangent_bound",
+          "priority": 5,
+          "when_to_prefer": "能直接用指数对数切线不等式时，比逐个构造函数快。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.ineq_two_var",
@@ -487,12 +521,13 @@
           "priority": 4,
           "when_to_prefer": "结论是两点差商估计时可用它找思路，但属拓展，解答须改用构造函数。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.construct",
       "block_id": "B.hs_deriv",
-      "name": "构造函数与同构变形",
+      "name": "需要构造函数 / 同构的不等式",
       "definition": "题面不等式或等式两边结构相似但变量不同，需要通过构造同一母函数来处理。",
       "signals": [
         "出现指数与对数配对的不等式",
@@ -527,7 +562,8 @@
           "priority": 3,
           "when_to_prefer": "构造母函数后需要求导判单调，按运算法则算出导函数再定号。"
         }
-      ]
+      ],
+      "kind": "state"
     },
     {
       "id": "S.hs_deriv.series_bound",
@@ -577,7 +613,8 @@
           "priority": 5,
           "when_to_prefer": "把和式看成积分近似可快速判断界的方向，但高中课内不作解答依据。"
         }
-      ]
+      ],
+      "kind": "state"
     }
   ]
 }

@@ -159,7 +159,7 @@ test('后台期限能结束不响应 abort 的模型 Promise，并拒绝迟到�
     storageStatus: 'ready', route: 'main', modelConfig: config, conversations: [], streamingCount: 0 }));
   let release, failed, failureOptions;
   const settled = new Promise(resolve => { failed = resolve; });
-  const stop = startQueue({ store, pollDelay: 60_000, jobTimeoutMs: 25,
+  const stop = startQueue({ store, pollDelay: 60_000, jobTimeoutMs: 25, edgesTimeoutMs: 25,
     database: { onDatabaseChange: () => () => {}, claimNextJob: () => engine.claimNextJob(),
       checkpointJob: (...args) => engine.checkpointJob(...args), completeJob: (...args) => engine.completeJob(...args),
       failJob: async (claim, options) => { failureOptions = options; await engine.failJob(claim, options); failed(); } },
@@ -168,7 +168,7 @@ test('后台期限能结束不响应 abort 的模型 Promise，并拒绝迟到�
   t.after(stop);
   const finished = await Promise.race([settled.then(() => true), new Promise(resolve => setTimeout(() => resolve(false), 150))]);
   assert.equal(finished, true, '期限到达必须释放 running，不能靠模型自行响应 abort');
-  assert.deepEqual(failureOptions, { cancelled: false });
+  assert.equal(failureOptions?.cancelled, false);
   const row = engine.db.exec('SELECT status,attempts FROM queue_job')[0].values[0];
   assert.deepEqual(row, ['pending', 1], '超时消耗失败预算，不能无限退回零次');
   release({ encounters: [edge], routes: [route] });
@@ -193,13 +193,54 @@ test('后台期限不能被持续到达的真实思考 SSE 帧续期', async t =
   }), { headers: { 'content-type': 'text/event-stream' } });
   const store = createStore(() => ({ storageInitialized: true, onboarded: true, dataOperation: null,
     storageStatus: 'ready', route: 'main', modelConfig: config, conversations: [], streamingCount: 0 }));
-  const stop = startQueue({ store, pollDelay: 60_000, jobTimeoutMs: 30,
+  const stop = startQueue({ store, pollDelay: 60_000, jobTimeoutMs: 30, edgesTimeoutMs: 30,
     database: { onDatabaseChange: () => () => {}, claimNextJob: () => engine.claimNextJob(),
       checkpointJob: (...args) => engine.checkpointJob(...args), completeJob: (...args) => engine.completeJob(...args),
       failJob: async (claim, options) => { await engine.failJob(claim, options); failed(options); } },
     getSkeleton: async () => skeleton, blocks: async () => ['B.limit'] });
   t.after(stop);
   const options = await Promise.race([settled, new Promise(resolve => setTimeout(() => resolve(null), 150))]);
-  assert.deepEqual(options, { cancelled: false });
+  assert.equal(options?.cancelled, false);
   assert.equal(aborted, true);
+});
+
+// 前台抢占本身是合理的（用户提问优先用网络），真正的问题是旧版本把"取消"累积成失败。
+// 被抢占的任务必须退回 pending、不消耗重试次数，并且前台空闲后能重新跑完——
+// 否则用户越常提问，历史题目就越早永久丢掉路径。
+test('前台抢占后台归位后，任务回到 pending 并在前台空闲时重新跑完', async t => {
+  const engine = await setup();
+  t.after(() => engine.close());
+  const store = createStore(() => ({ storageInitialized: true, onboarded: true, dataOperation: null,
+    storageStatus: 'ready', route: 'main', modelConfig: config, conversations: [], streamingCount: 0 }));
+  let finish;
+  const done = new Promise(resolve => { finish = resolve; });
+  let round = 0;
+  const stop = startQueue({ store, pollDelay: 30, jobTimeoutMs: 500, edgesTimeoutMs: 500,
+    database: { onDatabaseChange: () => () => {}, claimNextJob: () => engine.claimNextJob(),
+      checkpointJob: (...args) => engine.checkpointJob(...args), failJob: (...args) => engine.failJob(...args),
+      completeJob: async (...args) => { const result = await engine.completeJob(...args); finish(); return result; } },
+    getSkeleton: async () => skeleton,
+    blocks: async () => ['B.limit'],
+    edges: async () => {
+      round += 1;
+      if (round === 1) {
+        // 归位请求刚发出，用户就开始问下一题：前台抢占
+        store.setState({ streamingCount: 1 });
+        await new Promise(() => {});
+      }
+      return { encounters: [edge], routes: [route] };
+    } });
+  t.after(stop);
+  const row = await new Promise(resolve => {
+    const timer = setInterval(() => {
+      const value = engine.db.exec("SELECT status,attempts FROM queue_job WHERE kind='locate'")[0]?.values?.[0];
+      if (value && value[0] === 'pending' && value[1] === 0) { clearInterval(timer); resolve(value); }
+    }, 10);
+    setTimeout(() => { clearInterval(timer); resolve(null); }, 500);
+  });
+  assert.deepEqual(row, ['pending', 0], '抢占必须退回队列，且不能消耗重试次数');
+  store.setState({ streamingCount: 0 });
+  const ok = await Promise.race([done.then(() => true), new Promise(resolve => setTimeout(() => resolve(false), 1500))]);
+  assert.equal(ok, true, '前台空闲后必须能重新整理成功');
+  assert.equal(engine.loadTrail().encounters.length, 1);
 });

@@ -15,7 +15,7 @@ import { loadSkeleton } from '../core/skeleton/load.js'
 import { useChatPracticeStore } from '../store/chatPracticeStore.js'
 import { visibleMessages, revisionIndex } from '../core/chat/revisions.js'
 import { wantsChatPractice } from '../core/chat/practiceIntent.js'
-import { getMessageQuestionClassification, requestMessageQuestionClassification, setQuestionStar, onDatabaseChange, loadAnswerQuestionRoutes } from '../core/db/database.js'
+import { getMessageQuestionClassification, requestMessageQuestionClassification, setQuestionStar, onDatabaseChange, loadAnswerQuestionRoutes, listChatPracticeOrigins } from '../core/db/database.js'
 import '../styles/message-actions.css'
 import { readAttachment, FILE_ACCEPT } from '../core/files/input.js'
 import { isNative, pickNativePhoto, photoToFile, onRestoredPhoto } from '../core/platform/photos.js'
@@ -92,6 +92,38 @@ function Ask({ active = true }) {
   const busy = messages.some((message) => message.status === 'streaming') || practiceBusy
   // 一题一槽：同一对话里只有最新一张练习卡默认展开。
   const latestPracticeMessageId = [...messages].reverse().find((message) => message.practiceItemId)?.id
+  // 卡片挂在"发起它的那条回答"下面，而不是一律追加到对话末尾。
+  // 来源回答 id 存在练习题的 provenance 里，这里只读一份 messageId → answerId 的映射。
+  const practiceMessageKey = messages.filter((message) => message.practiceItemId).map((message) => message.id).join('|')
+  const [practiceOrigins, setPracticeOrigins] = useState({})
+  useEffect(() => {
+    if (!currentId) { setPracticeOrigins({}); return }
+    let live = true
+    const load = async () => {
+      try {
+        const list = await listChatPracticeOrigins(currentId)
+        if (live) setPracticeOrigins(Object.fromEntries(list.map((item) => [item.messageId, item.answerId])))
+      } catch { /* 查询失败就退回末尾显示，不阻塞问答 */ }
+    }
+    load()
+    const unsubscribe = onDatabaseChange(({ method }) => {
+      if (['createPracticeRun', 'appendPracticeItems', 'deleteConversation', 'commitImport', 'clearDatabase'].includes(method)) load()
+    })
+    return () => { live = false; unsubscribe() }
+  }, [currentId, practiceMessageKey])
+  const practiceByAnswer = useMemo(() => {
+    const known = new Set(messages.map((message) => message.id))
+    const map = new Map()
+    for (const message of messages) {
+      if (!message.practiceItemId) continue
+      const answerId = practiceOrigins[message.id]
+      if (!answerId || !known.has(answerId)) continue
+      const list = map.get(answerId) ?? []
+      list.push(message)
+      map.set(answerId, list)
+    }
+    return map
+  }, [messages, practiceOrigins])
   const [highlightId, setHighlightId] = useState('')
   useEffect(() => {
     if (!questionFocus?.messageId) return
@@ -108,6 +140,8 @@ function Ask({ active = true }) {
     onFocused: focus => { if (useAppStore.getState().questionFocus === focus) useAppStore.setState({ questionFocus: null }) } })
   // P1：长会话先只渲染最近 4 轮，向上滚到窗口上沿再分批补出更早的消息。
   const messageWindow = useMessageWindow({ flowRef, messages, currentId, focus: questionFocus })
+  const renderedMessages = useMemo(() => messages.slice(messageWindow.start), [messages, messageWindow.start])
+  const renderedIds = useMemo(() => new Set(renderedMessages.map((message) => message.id)), [renderedMessages])
   const [pendingNav, setPendingNav] = useState(0)
   // 补全窗口的那一帧渲染完成后才定位，避免在只有后几轮的 DOM 上算出"没有上一个输入"。
   useLayoutEffect(() => {
@@ -433,6 +467,13 @@ function Ask({ active = true }) {
     questionScroll.navigate(direction)
   }
 
+  // 练习卡的统一样子：末尾兜底和"挂到来源回答下面"共用同一份，避免两处行为分叉。
+  const writePractice = (id) => { const practice = useChatPracticeStore.getState(); setEditing(null); setPickerOpen(false)
+    setAnswering({ id, text: practice.drafts[id] ?? practice.items[id]?.answer?.draft ?? practice.items[id]?.answer?.steps ?? '' }) }
+  const anotherPractice = (id, ai) => useAppStore.getState().startRelatedFromItem(id, { ai })
+  const renderPracticeCard = (message) => <ChatPracticeCard key={message.id} messageId={message.id} itemId={message.practiceItemId}
+    isLatest={message.id === latestPracticeMessageId} highlighted={highlightId === message.id}
+    onAnother={anotherPractice} onWrite={writePractice} />
   return (
     <div className="ask-page flex min-h-0 flex-1 flex-col">
       <div ref={flowRef} className="conversation-flow" role="log" aria-label="对话" aria-live="polite" aria-relevant="additions"
@@ -441,7 +482,12 @@ function Ask({ active = true }) {
         {/* P1 哨兵：贴住内容区顶部，-22 抵消 .conversation-content 的 gap，渲染窗口外消息时不留空白 */}
         <div ref={messageWindow.sentinelRef} aria-hidden="true" style={{ height: 1, marginBottom: -22 }} />
         {conversationLoading && <p className="muted message-status" role="status">正在读取会话…</p>}
-        {messages.slice(messageWindow.start).map((message) => {
+        {renderedMessages.map((message) => {
+          // 这张练习卡已经有来源回答，并且来源回答就在当前渲染窗口里：
+          // 它会在来源回答下面渲染，这里跳过，避免同一张卡出现两次。
+          const sourceAnswerId = message.practiceItemId ? practiceOrigins[message.id] : null
+          if (sourceAnswerId && renderedIds.has(sourceAnswerId)) return null
+          const anchoredCards = message.role === 'assistant' ? practiceByAnswer.get(message.id) : null
           const versions = message.role === 'user' ? revisionLookup.versionsOf(message.id) : []
           const versionIndex = versions.findIndex(item => item.id === message.id)
           const switchVersion = (offset) => { if (selectMessageRevision(versions[versionIndex + offset]?.id)) { setMenu(null); setEditing(null); setAnswering(null) } }
@@ -466,9 +512,7 @@ function Ask({ active = true }) {
             {(message.attachments ?? (message.image ? [{ ...message.image, kind: 'image' }] : [])).map((attachment) => attachment.kind === 'image'
               ? <img key={attachment.id} className="message-image" src={attachment.dataUrl} alt="题目原图" loading="lazy" decoding="async" />
               : <div key={attachment.id} className="message-document"><FileText size={20} /><span>{attachment.name}</span></div>)}
-            {message.practiceItemId ? <ChatPracticeCard itemId={message.practiceItemId} isLatest={message.id === latestPracticeMessageId} highlighted={highlightId === message.id}
-              onAnother={(id, ai) => useAppStore.getState().startRelatedFromItem(id, { ai })}
-              onWrite={(id) => { const practice = useChatPracticeStore.getState(); setEditing(null); setPickerOpen(false); setAnswering({ id, text: practice.drafts[id] ?? practice.items[id]?.answer?.draft ?? practice.items[id]?.answer?.steps ?? '' }) }} />
+            {message.practiceItemId ? renderPracticeCard(message)
               : message.partial
                 // 题面还在流里（JSON 未收尾）：纯文本显示，半截 $…$ 不进 KaTeX
                 ? <p className="message-partial">{message.content}{message.pendingDetail && <span className="muted field-hint"> · {message.pendingDetail}</span>}</p>
@@ -482,6 +526,10 @@ function Ask({ active = true }) {
             </div>}
             {message.role === 'assistant' && message.status === 'complete' && !message.practiceItemId && questionRoutes[message.id]?.map(result =>
               <AnswerLearningFooter key={`${message.id}:${result.messageId}`} result={result} skeleton={skeleton} disabled={busy || blocked} />)}
+            {/* 从这条回答点出来的练习卡，挂在它下面；多条按创建顺序排，最新一张展开。 */}
+            {!!anchoredCards?.length && <div className="message-anchored-practices">
+              {anchoredCards.map((practice) => <div className="message-anchored-practice" key={practice.id}>{renderPracticeCard(practice)}</div>)}
+            </div>}
           </article>
           {versions.length > 1 && <nav className="message-version-controls" aria-label="消息版本" data-no-area-swipe>
             <button type="button" className="icon-button" aria-label="上一版问答" disabled={busy || blocked || versionIndex <= 0} onClick={() => switchVersion(-1)}><ChevronLeft size={17} /></button>

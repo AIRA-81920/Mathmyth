@@ -13,6 +13,9 @@
 .chat-practice-summary p { margin: 8px 0; font-size: 13px; line-height: 1.7; }
 .chat-practice-card button { max-width: 100%; white-space: normal; }
 
+/* 挂在来源回答下面的练习卡：与回答正文留一点距离，不改变卡片自身样式。 */
+.message-anchored-practices { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+
 /* 折叠后的练习卡：只占一行，点一下展开；新的练习卡出现时旧卡自动收成这样。 */
 .chat-practice-card.is-collapsed { padding: 0; border: 0; }
 .chat-practice-collapsed { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 10px 12px;

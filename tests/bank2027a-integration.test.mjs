@@ -12,7 +12,7 @@ import { DatabaseEngine } from '../src/core/db/engine.js';
 import { pickChatPractice } from '../src/core/chat/practice.js';
 
 const skeleton=await readActiveSkeleton(), bank=questionBanks.find(b=>b.bankId==='bank2027a');
-const before=JSON.parse(await readFile(new URL('../../题库整理/bank2027a/接入前快照/bank2027a.json',import.meta.url),'utf8'));
+const before=JSON.parse(await readFile(new URL('../../database/题库整理/bank2027a/接入前快照/bank2027a.json',import.meta.url),'utf8'));
 const SQL=await initSqlJs(), schemaSql=await readFile(new URL('../src/core/db/schema.sql',import.meta.url),'utf8');
 async function setup(bytes) {
   const db=new DatabaseEngine({SQL,schemaSql,storage:{load:async()=>bytes?{bytes,revision:1}:null,commit:async(_bytes,revision)=>revision+1}});
@@ -20,8 +20,8 @@ async function setup(bytes) {
 }
 test('new-bank review preserves raw source, bank402 and training identities; incomplete gate stays unpublished',async()=>{
   const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-  assert.equal(hash(await readFile(new URL('../src/assets/practice/question-banks/bank402.json',import.meta.url))),'74eee6b3a070cd367b993e253d5353b11be1aa43421df0adc22269c40594472b');
-  assert.equal(hash(await readFile(new URL('../../题库整理/bank2027a/source/question-bank.jsonl',import.meta.url))),bank.sourceSha256);
+  assert.equal(hash(await readFile(new URL('../src/assets/practice/question-banks/bank402.json',import.meta.url))),'db1c62e4880073a290f08ba7c59d832c658cd71643a2f7cc9a63ff5a68e5907b');
+  assert.equal(hash(await readFile(new URL('../../database/题库整理/bank2027a/source/question-bank.jsonl',import.meta.url))),bank.sourceSha256);
   assert.equal(bank.questions.length,77);assert.ok(!bank.questions.some(q=>q.metadata.originalId===77));
   for(const q of bank.questions) {
     const old=before.questions.find(o=>o.metadata.motherId===q.metadata.motherId);

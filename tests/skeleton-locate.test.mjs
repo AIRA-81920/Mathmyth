@@ -4,15 +4,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createSkeleton } from '../src/core/skeleton/index.js';
 import { parseBlocks, parseBlockLocation, parseEncounters } from '../src/core/ai/locate.js';
 
-const directory = new URL('../../skeleton/', import.meta.url);
+const directory = new URL('../../database/skeleton/', import.meta.url);
 const skeleton = createSkeleton(Object.fromEntries(readdirSync(directory).filter((name) => name.endsWith('.json'))
   .map((name) => [name, JSON.parse(readFileSync(new URL(name, directory), 'utf8'))])));
 
 test('real skeleton has no broken active edges and keeps missing additions explicit', () => {
   assert.equal(skeleton.blocks.length, 11);
-  assert.equal(skeleton.scenarioById.size, 111);
-  assert.equal(skeleton.methodById.size, 111);
-  assert.equal(skeleton.pendingAdditions.length, 4);
+  assert.equal(skeleton.scenarioById.size, 125);
+  assert.equal(skeleton.methodById.size, 115);
+  assert.equal(skeleton.pendingAdditions.length, 3);
   assert.equal(skeleton.aliases.get('M.taylor'), 'M.taylor_expansion');
   for (const scenario of skeleton.scenarioById.values()) {
     for (const edge of scenario.methods) assert.ok(skeleton.methodById.has(edge.method_id));

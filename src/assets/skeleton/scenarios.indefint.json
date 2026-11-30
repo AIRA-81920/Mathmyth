@@ -4,6 +4,7 @@
     {
       "id": "S.indefint.basic_formula",
       "block_id": "B.indefint",
+      "kind": "terminal",
       "name": "直接套基本积分公式",
       "definition": "被积函数是基本初等函数的线性组合，或可经简单恒等变形化为基本形式，用基本积分公式表与积分线性性质即可直接求出原函数。",
       "signals": [
@@ -39,7 +40,8 @@
     {
       "id": "S.indefint.first_substitution",
       "block_id": "B.indefint",
-      "name": "可凑微分的复合结构",
+      "kind": "state",
+      "name": "内层导数存在（凑微分）",
       "definition": "被积函数中一部分恰是另一部分（中间变量 u=φ(x)）的导数或相差常数倍，可把 φ'(x)dx 整体凑成 d(φ(x))，再按基本公式积分。",
       "signals": [
         "被积函数形如 f(φ(x))·φ'(x)，外层是熟悉函数，内层与其导数成对出现",
@@ -78,6 +80,7 @@
     {
       "id": "S.indefint.sqrt_integrand",
       "block_id": "B.indefint",
+      "kind": "state",
       "name": "含根式的积分（三角代换/根式代换）",
       "definition": "被积函数含 √(a²-x²)、√(x²±a²)、√(ax+b) 等根式，需用三角代换或根式整体代换消去根号后再积分。",
       "signals": [
@@ -118,6 +121,7 @@
     {
       "id": "S.indefint.trig_rational",
       "block_id": "B.indefint",
+      "kind": "state",
       "name": "三角函数有理式积分",
       "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
       "signals": [
@@ -153,6 +157,7 @@
     {
       "id": "S.indefint.rational_function",
       "block_id": "B.indefint",
+      "kind": "state",
       "name": "有理函数积分",
       "definition": "被积函数是两个多项式之商 P(x)/Q(x)，通过整式除法与部分分式分解化为简单分式后逐项积分。",
       "signals": [
@@ -198,7 +203,8 @@
     {
       "id": "S.indefint.by_parts_product",
       "block_id": "B.indefint",
-      "name": "乘积型分部积分",
+      "kind": "state",
+      "name": "两类函数相乘（分部）",
       "definition": "被积函数是两类不同函数的乘积（幂×指数、幂×三角、指数×三角等），可用分部积分逐步降次或形成循环来求出原函数。",
       "signals": [
         "被积函数是幂函数与指数函数的乘积，如 x^n e^{ax}",
@@ -233,7 +239,8 @@
     {
       "id": "S.indefint.by_parts_log_inverse",
       "block_id": "B.indefint",
-      "name": "含对数/反三角函数的分部积分",
+      "kind": "state",
+      "name": "含 ln / 反三角（分部）",
       "definition": "被积函数含 ln x、arcsin x、arctan x 等对数或反三角函数，或其与别的函数相乘，需把对数/反三角设为 u 做分部积分。",
       "signals": [
         "被积函数含 ln x、log_a x、arcsin x、arccos x、arctan x、arccot x",
@@ -263,6 +270,7 @@
     {
       "id": "S.indefint.recurrence",
       "block_id": "B.indefint",
+      "kind": "state",
       "name": "递推型积分",
       "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
       "signals": [
