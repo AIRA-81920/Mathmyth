@@ -74,7 +74,8 @@ test('completed answer runs two background phases and writes exposure without pr
   stop();
   assert.deepEqual(calls, ['blocks', 'edges']);
   assert.equal(engine.loadTrail().encounters.length, 1);
-  assert.ok(engine.loadTrail().mastery.every((row) => row.state === 'exposed' && row.successCount === 0 && row.faces.length === 0));
+  // 掌握度系统已废除：完成归位任务只写接触足迹，mastery 永远为空。
+  assert.deepEqual(engine.loadTrail().mastery, []);
   await engine.saveChanges({ conversations: [conversation] });
   assert.equal(await engine.claimNextJob(), null);
   engine.close();
@@ -159,6 +160,6 @@ test('image answer is classified asynchronously from its transcribed text and ne
     assert.equal(calls,2);
     assert.equal(engine.loadTrail().encounters.length,1);
     assert.equal(engine.getMessageQuestionClassification('u1').isMathQuestion,true);
-    assert.ok(engine.loadTrail().mastery.every((row) => row.successCount === 0));
+    assert.deepEqual(engine.loadTrail().mastery, []);
   } finally { stop?.(); globalThis.fetch = originalFetch; engine.close(); }
 });

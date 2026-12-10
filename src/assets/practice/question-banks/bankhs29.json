@@ -1410,7 +1410,7 @@
         },
         {
           "id": "r-invert-ratio",
-          "summary": "把 $\\frac{b}{a}$ 与 $\\frac{a}{b}$ 弄反，误得 $\\frac{1}{\\sin 50^{\\circ}}$",
+          "summary": "把 $\\frac{b}{a}$ 与 $\\frac{a}{b}$ 弄反",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1513,7 +1513,7 @@
         },
         {
           "id": "r-invert-ratio",
-          "name": "把 $\\frac{b}{a}$ 与 $\\frac{a}{b}$ 弄反，误得 $\\frac{1}{\\sin 50^{\\circ}}$"
+          "name": "把 $\\frac{b}{a}$ 与 $\\frac{a}{b}$ 弄反"
         }
       ],
       "questionKey": "06d8d47a1cfe5e7702cba5d2985014bcc9d1c7df3ec2bdc86e32b3a08f43cb49",
@@ -1527,7 +1527,7 @@
       "routes": [
         {
           "id": "r-coordinate-diff",
-          "summary": "先按坐标作差得到 $(-1,1)$，再代入模长公式",
+          "summary": "先按坐标作差，再代入模长公式",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1568,7 +1568,7 @@
         },
         {
           "id": "r-add-instead",
-          "summary": "把减号误看成加号，算成 $\\boldsymbol a+\\boldsymbol b=(5,5)$",
+          "summary": "把减号看成加号，写成 $\\boldsymbol a+\\boldsymbol b=(5,5)$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1673,11 +1673,11 @@
         },
         {
           "id": "r-add-instead",
-          "name": "把减号误看成加号，算成 $\\boldsymbol a+\\boldsymbol b=(5,5)$"
+          "name": "把减号看成加号，写成 $\\boldsymbol a+\\boldsymbol b=(5,5)$"
         },
         {
           "id": "r-coordinate-diff",
-          "name": "先按坐标作差得到 $(-1,1)$，再代入模长公式"
+          "name": "先按坐标作差，再代入模长公式"
         }
       ],
       "questionKey": "850b91bb85c218c2aaf02adcd32a972172dff65be92877397a7eee95ecd29df8",
@@ -1732,7 +1732,7 @@
         },
         {
           "id": "r-dot-misread",
-          "summary": "把 $\\vec a\\cdot\\vec b$ 误算为 $2$，多出 $\\lambda+\\mu$ 项而误选 B",
+          "summary": "把 $\\vec a\\cdot\\vec b$，多出 $\\lambda+\\mu$ 项而",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -1838,7 +1838,7 @@
         },
         {
           "id": "r-dot-misread",
-          "name": "把 $\\vec a\\cdot\\vec b$ 误算为 $2$，多出 $\\lambda+\\mu$ 项而误选 B"
+          "name": "把 $\\vec a\\cdot\\vec b$，多出 $\\lambda+\\mu$ 项而"
         },
         {
           "id": "r-coordinate-dot",
@@ -2041,7 +2041,7 @@
       "routes": [
         {
           "id": "r-eccentricity-dot",
-          "summary": "由离心率得 $b^{2}$ 与 $a^{2}$ 的比例，再由顶点向量数量积定 $a^{2}$",
+          "summary": "由离心率求 $b^{2}$ 与 $a^{2}$ 的比例，再由顶点向量数量积定 $a^{2}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.ellipse",
@@ -2206,7 +2206,7 @@
         },
         {
           "id": "r-eccentricity-dot",
-          "name": "由离心率得 $b^{2}$ 与 $a^{2}$ 的比例，再由顶点向量数量积定 $a^{2}$"
+          "name": "由离心率求 $b^{2}$ 与 $a^{2}$ 的比例，再由顶点向量数量积定 $a^{2}$"
         }
       ],
       "questionKey": "8524b9456515b97f3b3d403cdfa4bfdda8235b4b62b820d6360998a83ce51430",
@@ -2268,7 +2268,7 @@
         },
         {
           "id": "r-wrong-p",
-          "summary": "把 $2p=1$ 误记成 $p=1$，焦半径多算 $\\frac{1}{4}$",
+          "summary": "把 $2p=1$ 记成 $p=1$，焦半径多算 $\\frac{1}{4}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.parabola",
@@ -2377,7 +2377,7 @@
         },
         {
           "id": "r-wrong-p",
-          "name": "把 $2p=1$ 误记成 $p=1$，焦半径多算 $\\frac{1}{4}$"
+          "name": "把 $2p=1$ 记成 $p=1$，焦半径多算 $\\frac{1}{4}$"
         }
       ],
       "questionKey": "2ab71257c31ca4069de065e5ce2a6b0e365c9b38bc6ec527dfd648696e9872ea",
@@ -2914,7 +2914,7 @@
       "routes": [
         {
           "id": "r-symmetric-point",
-          "summary": "先由点的对称得 $z_{2}$，再按复数乘法计算",
+          "summary": "先由点的对称求 $z_{2}$，再按复数乘法计算",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_geometry",
@@ -2955,7 +2955,7 @@
         },
         {
           "id": "r-conjugate-only",
-          "summary": "把关于虚轴对称误当成共轭，得 $z_{2}=2-\\mathrm{i}$",
+          "summary": "把关于虚轴对称当成共轭，取 $z_{2}=2-\\mathrm{i}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_geometry",
@@ -3056,7 +3056,7 @@
       "options": [
         {
           "id": "r-symmetric-point",
-          "name": "先由点的对称得 $z_{2}$，再按复数乘法计算"
+          "name": "先由点的对称求 $z_{2}$，再按复数乘法计算"
         },
         {
           "id": "r-negate-conjugate",
@@ -3064,7 +3064,7 @@
         },
         {
           "id": "r-conjugate-only",
-          "name": "把关于虚轴对称误当成共轭，得 $z_{2}=2-\\mathrm{i}$"
+          "name": "把关于虚轴对称当成共轭，取 $z_{2}=2-\\mathrm{i}$"
         }
       ],
       "questionKey": "ed7d8bf7af9b74b575fb3d9f49e4f21262d1be08193f847a88ef53778ca7d050",
@@ -3140,7 +3140,7 @@
         },
         {
           "id": "r-wrong-focal-distance",
-          "summary": "余弦定理中把 $|F_{1}F_{2}|^{2}$ 误写成 $c^{2}=3$，少算 $4$ 倍",
+          "summary": "余弦定理中把 $|F_{1}F_{2}|^{2}$ 写成 $c^{2}=3$，少算 $4$ 倍",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.conic_focal",
@@ -3247,7 +3247,7 @@
       "options": [
         {
           "id": "r-wrong-focal-distance",
-          "name": "余弦定理中把 $|F_{1}F_{2}|^{2}$ 误写成 $c^{2}=3$，少算 $4$ 倍"
+          "name": "余弦定理中把 $|F_{1}F_{2}|^{2}$ 写成 $c^{2}=3$，少算 $4$ 倍"
         },
         {
           "id": "r-cosine-then-median",

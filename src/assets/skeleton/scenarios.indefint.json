@@ -115,6 +115,11 @@
           "method_id": "M.rationalization",
           "priority": 3,
           "when_to_prefer": "根式为 √x±√y 或分式含根式时，先有理化整理成便于换元的形式再积分"
+        },
+        {
+          "method_id": "M.add_subtract_split",
+          "priority": 2,
+          "when_to_prefer": "分子可拆成两项时优先考虑：分子本身是多项式（如换元后的 (u-1)/√u）按分配律直接拆，分子是单项（如 ∫x²/√(a²-x²)dx）则加一项减一项凑；往往比直接三角代换省力"
         }
       ]
     },
@@ -122,35 +127,39 @@
       "id": "S.indefint.trig_rational",
       "block_id": "B.indefint",
       "kind": "state",
-      "name": "三角函数有理式积分",
-      "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+      "name": "三角分式与万能代换",
+      "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
       "signals": [
-        "被积函数由 sin x、cos x 经四则运算与乘方构成，或含 tan x、cot x、sec x、csc x",
-        "出现 dx/(a sin x + b cos x)、dx/(sin x cos x)、sin^m x cos^n x 等形态",
-        "直接凑微分难以奏效，需要用统一变量把三角函数化为有理式",
-        "分子分母都含三角函数，形成'三角分式'"
+        "分子或分母含 sin x、cos x、tan x、sec x 的四则组合",
+        "出现 dx/(a sin x + b cos x)、dx/(sin x cos x) 等三角分式",
+        "出现 dx/(2+cos x) 这类分母是一次三角函数组合的结构",
+        "直接凑微分难以奏效，需要用统一变量把三角函数化为有理式"
       ],
       "recognition_examples": [
-        "∫ dx/(3 + 5cos x)",
-        "∫ sin²x cos³x dx",
-        "∫ dx/(sin x cos²x)"
+        "∫ dx/(2+cos x)",
+        "∫ dx/(sin x cos x)",
+        "∫ dx/(3+5cos x)"
       ],
       "distinguish_from": [
         {
-          "scenario_id": "S.indefint.recurrence",
-          "how": "奇次幂可拆出一个因子凑微分即属本情景；偶次高幂需递推或降幂的才归递推型情景"
+          "scenario_id": "S.indefint.trig_power_product",
+          "how": "那里是纯幂次乘积；分母含三角函数的分式才走万能代换。"
+        },
+        {
+          "scenario_id": "S.indefint.trig_mixed_frequency",
+          "how": "那里是不同频率的乘积；这里是分式。"
         }
       ],
       "methods": [
         {
           "method_id": "M.trig_rational_integral",
           "priority": 1,
-          "when_to_prefer": "R 为一般情形（无 sin/cos 奇偶对称）时用万能代换 t=tan(x/2) 化为有理式，为通用首选"
+          "when_to_prefer": "分母含 sin x、cos x 的分式，一般情形用万能代换 t=tan(x/2)。"
         },
         {
           "method_id": "M.first_substitution",
           "priority": 2,
-          "when_to_prefer": "当 sin^m x cos^n x 中 m、n 至少一个为奇数时，拆出一个因子后用 u=sin x 或 u=cos x 凑微分，更快"
+          "when_to_prefer": "分母恰好是某个三角函数的导数因子时，凑微分更快。"
         }
       ]
     },
@@ -197,6 +206,11 @@
           "method_id": "M.polynomial_division",
           "priority": 4,
           "when_to_prefer": "假分式先拆成整式与真分式，再决定后续积分方法。"
+        },
+        {
+          "method_id": "M.add_subtract_split",
+          "priority": 5,
+          "when_to_prefer": "分子本身是多项式时按分配律直接拆成两个分式，或加一项减同一项凑出可拆形式；与多项式除法的区别是不靠除法。"
         }
       ]
     },
@@ -305,6 +319,101 @@
           "method_id": "M.trig_rational_integral",
           "priority": 3,
           "when_to_prefer": "sin^n x、cos^n x 等偶次三角幂可先用三角有理式的降幂/奇偶性思路处理"
+        }
+      ]
+    },
+    {
+      "id": "S.indefint.trig_power_product",
+      "block_id": "B.indefint",
+      "kind": "state",
+      "name": "三角函数的幂乘积",
+      "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+      "signals": [
+        "出现 sin^m x cos^n x 的纯幂次乘积",
+        "出现 tan^n x、sec^n x、cot^n x、csc^n x",
+        "没有分母，或分母只是常数",
+        "需要按幂次奇偶选择拆因子还是降幂"
+      ],
+      "recognition_examples": [
+        "∫ sin³x cos²x dx",
+        "∫ sin²x cos⁴x dx",
+        "∫ tan³x dx",
+        "∫ sec⁴x dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.indefint.trig_rational",
+          "how": "这里是纯幂次乘积；分母含三角函数的分式属于三角有理式，走万能代换。"
+        },
+        {
+          "scenario_id": "S.indefint.trig_mixed_frequency",
+          "how": "这里同频同角；出现 sin ax cos bx 且 a≠b 时走积化和差。"
+        },
+        {
+          "scenario_id": "S.indefint.recurrence",
+          "how": "低次幂用拆因子或降幂一次算完；只有在递推能把幂次降到基础情形时才归递推。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.trig_odd_power_split",
+          "priority": 1,
+          "when_to_prefer": "m、n 中至少一个奇数时，拆出奇次因子凑微分最快。"
+        },
+        {
+          "method_id": "M.trig_power_reduce",
+          "priority": 2,
+          "when_to_prefer": "m、n 都是偶数时，用降幂公式化到一次项。"
+        },
+        {
+          "method_id": "M.trig_tan_sec_power",
+          "priority": 3,
+          "when_to_prefer": "出现正切或正割的幂时，按 n 的奇偶拆 sec²x 或分部降次。"
+        },
+        {
+          "method_id": "M.first_substitution",
+          "priority": 4,
+          "when_to_prefer": "拆出奇次因子之后，本质就是第一类换元，可把它当作统一入口。"
+        }
+      ]
+    },
+    {
+      "id": "S.indefint.trig_mixed_frequency",
+      "block_id": "B.indefint",
+      "kind": "state",
+      "name": "异频三角函数的乘积",
+      "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
+      "signals": [
+        "出现 sin ax cos bx、sin ax sin bx、cos ax cos bx",
+        "两个三角因子的频率不同",
+        "换元找不到能配对的导数因子",
+        "直接积分表里没有对应公式"
+      ],
+      "recognition_examples": [
+        "∫ sin3x cos5x dx",
+        "∫ sin2x sin7x dx",
+        "∫ cos2x cos4x dx"
+      ],
+      "distinguish_from": [
+        {
+          "scenario_id": "S.indefint.trig_power_product",
+          "how": "这里是不同频率的乘积；同频同角的幂乘积走拆因子或降幂。"
+        },
+        {
+          "scenario_id": "S.indefint.trig_rational",
+          "how": "这里是乘积不是分式；三角分式走万能代换。"
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "M.trig_product_to_sum",
+          "priority": 1,
+          "when_to_prefer": "频率不同时，积化和差化成两个一次项，逐项积分。"
+        },
+        {
+          "method_id": "M.basic_integral_formula",
+          "priority": 2,
+          "when_to_prefer": "化成一次项后直接查基本积分表。"
         }
       ]
     }

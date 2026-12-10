@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1697,7 +1732,7 @@
         },
         {
           "id": "r-wrong-radius",
-          "summary": "配方时把常数项算错，球半径放大为 $\\sqrt3a$",
+          "summary": "配方时把常数项，球半径放大为 $\\sqrt3a$",
           "steps": [
             {
               "scenarioId": "S.multivar.conditional_extremum",
@@ -1800,7 +1835,7 @@
         },
         {
           "id": "r-wrong-radius",
-          "name": "配方时把常数项算错，球半径放大为 $\\sqrt3a$"
+          "name": "配方时把常数项，球半径放大为 $\\sqrt3a$"
         },
         {
           "id": "r-lagrange",
@@ -1818,7 +1853,7 @@
       "routes": [
         {
           "id": "r-derivative",
-          "summary": "对参数 $t$ 求导得到切向量 $\\mathbf r^{\\prime}(0)$",
+          "summary": "对参数 $t$ 求导",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -1866,7 +1901,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "对 $\\mathrm{e}^{-t}$ 求导漏掉负号",
+          "summary": "对 $\\mathrm{e}^{-t}$ 求导",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -1964,11 +1999,11 @@
       "options": [
         {
           "id": "r-sign-error",
-          "name": "对 $\\mathrm{e}^{-t}$ 求导漏掉负号"
+          "name": "对 $\\mathrm{e}^{-t}$ 求导"
         },
         {
           "id": "r-derivative",
-          "name": "对参数 $t$ 求导得到切向量 $\\mathbf r^{\\prime}(0)$"
+          "name": "对参数 $t$ 求导"
         },
         {
           "id": "r-intersection",
@@ -2034,7 +2069,7 @@
         },
         {
           "id": "r-no-normalize",
-          "summary": "忘记把方向向量单位化，直接与梯度点乘",
+          "summary": "直接与梯度点乘",
           "steps": [
             {
               "scenarioId": "S.multivar.directional_gradient",
@@ -2138,7 +2173,7 @@
       "options": [
         {
           "id": "r-no-normalize",
-          "name": "忘记把方向向量单位化，直接与梯度点乘"
+          "name": "直接与梯度点乘"
         },
         {
           "id": "r-gradient-dot",
@@ -2563,7 +2598,7 @@
         },
         {
           "id": "r-drop-sin",
-          "summary": "沿 $y=x$ 只看 $\\frac{|xy|}{x^2+y^2}$，漏掉 $\\sin$ 因子",
+          "summary": "沿 $y=x$ 只看 $\\frac{|xy|}{x^2+y^2}$",
           "steps": [
             {
               "scenarioId": "S.multivar.total_differential",
@@ -2665,7 +2700,7 @@
       "options": [
         {
           "id": "r-drop-sin",
-          "name": "沿 $y=x$ 只看 $\\frac{|xy|}{x^2+y^2}$，漏掉 $\\sin$ 因子"
+          "name": "沿 $y=x$ 只看 $\\frac{|xy|}{x^2+y^2}$"
         },
         {
           "id": "r-definition-bound",
@@ -2926,7 +2961,7 @@
         },
         {
           "id": "r-normal-as-tangent",
-          "summary": "误把曲面法向量当作曲线切向量",
+          "summary": "把曲面法向量当作曲线切向量",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -3023,7 +3058,7 @@
       "options": [
         {
           "id": "r-normal-as-tangent",
-          "name": "误把曲面法向量当作曲线切向量"
+          "name": "把曲面法向量当作曲线切向量"
         },
         {
           "id": "r-param",
@@ -3272,7 +3307,7 @@
         },
         {
           "id": "r-sign",
-          "summary": "把显式曲面法向量写成 $(2x,2y,1)$，符号出错",
+          "summary": "把显式曲面法向量写成 $(2x,2y,1)$，符号计算",
           "steps": [
             {
               "scenarioId": "S.multivar.surface_tangent",
@@ -3370,7 +3405,7 @@
       "options": [
         {
           "id": "r-sign",
-          "name": "把显式曲面法向量写成 $(2x,2y,1)$，符号出错"
+          "name": "把显式曲面法向量写成 $(2x,2y,1)$，符号计算"
         },
         {
           "id": "r-normal",
@@ -3447,7 +3482,7 @@
         },
         {
           "id": "r-ignore-z",
-          "summary": "把 $z$ 当作与 $x$ 无关，漏掉 $f_z z_x$",
+          "summary": "把 $z$ 当作与 $x$ 无关",
           "steps": [
             {
               "scenarioId": "S.multivar.composite_derivative",
@@ -3555,7 +3590,7 @@
         },
         {
           "id": "r-ignore-z",
-          "name": "把 $z$ 当作与 $x$ 无关，漏掉 $f_z z_x$"
+          "name": "把 $z$ 当作与 $x$ 无关"
         },
         {
           "id": "r-chain",

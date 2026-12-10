@@ -48,7 +48,8 @@ test('staged hints are durable, idempotent, and never become independent by reop
   const graded = await restored.gradePracticeItem(run.id, id, stepAttempt());
   assert.equal(graded.items[0].answer.independent, false);
   assert.equal(graded.items[0].answer.attemptHistory[0].assisted, true);
-  assert.ok(restored.loadTrail().mastery.every(row => row.successCount === 0));
+  // 掌握度系统已废除：借助提示后的作答不再产生任何 mastery 行。
+  assert.deepEqual(restored.loadTrail().mastery, []);
   engine.close(); restored.close();
 });
 
@@ -59,7 +60,9 @@ test('route recognition and supported execution remain distinct observations', a
   assert.equal(graded.items[0].answer.attemptHistory[0].independent, true);
   assert.match(practiceEvidenceSummary(graded.items[0]).pending, /关键操作/);
   await engine.gradePracticeItem(run.id, id, stepAttempt());
-  assert.ok(engine.loadTrail().mastery.filter(row => row.targetType === 'method').every(row => row.successCount === 0));
+  // 识别与执行是两条独立观察：两者都只留接触足迹，不再累加掌握度。
+  assert.ok(engine.loadTrail().encounters.length >= 1);
+  assert.deepEqual(engine.loadTrail().mastery, []);
   engine.close();
 });
 
@@ -69,7 +72,8 @@ test('an information request records neither an error nor a consumed independent
   const before = engine.loadPracticeItem(id); assert.equal(before.result, null); assert.equal(before.answer.attemptCounts.steps, 0);
   const graded = await engine.gradePracticeItem(run.id, id, stepAttempt());
   assert.equal(graded.items[0].answer.independent, true);
-  assert.ok(engine.loadTrail().mastery.some(row => row.successCount === 1)); engine.close();
+  // 独立答对只记录实际执行过的情景-方法边（这里就是题面允许的那条边）。
+  assert.ok(engine.loadTrail().encounters.some(row => row.methodId === q.allowedEdges[0].methodId)); engine.close();
 });
 
 test('a correct final result retains its assessment scope through backup without claiming execution', async () => {
@@ -83,7 +87,7 @@ test('a correct final result retains its assessment scope through backup without
     assert.equal(item.answer.attemptHistory[0].assessmentScope, 'result'); assert.equal(item.answer.attemptHistory[0].resultCorrect, true);
     assert.equal(item.answer.outcome, 'uncertain'); assert.equal(item.result, null);
     assert.equal(item.answer.attemptCounts.steps, 0);
-    assert.ok(current.loadTrail().mastery.every(entry => entry.successCount === 0));
+    assert.deepEqual(current.loadTrail().mastery, []);
     const summary = practiceEvidenceSummary(item);
     assert.match(summary.done, /结果正确/); assert.match(summary.done, /尚未检验/);
     assert.doesNotMatch(summary.done, /完成了|辨认出了/);
@@ -97,7 +101,7 @@ test('looking at hints later preserves the original independent success snapshot
   const item = engine.loadPracticeItem(id);
   assert.equal(item.answer.attemptHistory[0].assisted, false); assert.equal(item.answer.attemptHistory[0].independent, true);
   assert.match(practiceEvidenceSummary(item).done, /没有使用本题提示/);
-  assert.ok(engine.loadTrail().mastery.some(row => row.successCount === 1)); engine.close();
+  assert.ok(engine.loadTrail().encounters.some(row => row.methodId === q.allowedEdges[0].methodId)); engine.close();
 });
 
 test('review choice is explicit, idempotent, cancellable and portable with source and draft', async () => {
@@ -144,13 +148,15 @@ test('failed persistence never shows a successful review arrangement', async () 
   assert.equal(engine.listPracticeReviews().length, 0); engine.close();
 });
 
-test('disputes preserve original text and suspend only unsupported independent credits', async () => {
+test('disputes preserve original text and stop any further independent evidence', async () => {
   const engine = await setup(), run = await create(engine), id = run.items[0].id;
   await engine.gradePracticeItem(run.id, id, stepAttempt());
-  assert.ok(engine.loadTrail().mastery.some(row => row.successCount === 1));
+  assert.equal(engine.loadTrail().encounters.length, 1);
   await engine.disputePracticeItem(run.id, id);
   assert.equal(engine.loadPracticeItem(id).answer.steps, stepAttempt().steps);
-  assert.ok(engine.loadTrail().mastery.every(row => row.successCount === 0));
+  // 掌握度系统已废除：异议不再撤销已记录的接触足迹，只是冻结这次判定。
+  assert.equal(engine.loadTrail().encounters.length, 1);
+  assert.deepEqual(engine.loadTrail().mastery, []);
   assert.match(practiceEvidenceSummary(engine.loadPracticeItem(id)).done, /异议/); engine.close();
 });
 
@@ -215,7 +221,9 @@ test('disputing a later retry does not retract an earlier independent success', 
   const item = engine.loadPracticeItem(id);
   assert.equal(item.answer.attemptHistory[0].disputed, undefined);
   assert.equal(item.answer.attemptHistory[1].disputed, true);
-  assert.ok(engine.loadTrail().mastery.some(row => row.successCount === 1)); engine.close();
+  // 后面的重试被判异议，但不抹掉第一条独立作答留下的接触足迹。
+  assert.equal(engine.loadTrail().encounters.length, 1);
+  assert.deepEqual(engine.loadTrail().mastery, []); engine.close();
 });
 
 test('a caller-supplied prepared target cannot mark edited mathematics as reviewed', async () => {
@@ -260,5 +268,7 @@ test('many retries keep the first independent observation and its later credit',
   assert.equal(item.answer.attemptHistory[0].outcome, 'right');
   assert.equal(item.answer.attemptHistory[0].independent, true);
   await engine.disputePracticeItem(run.id, id);
-  assert.ok(engine.loadTrail().mastery.some(row => row.successCount === 1)); engine.close();
+  // 大量重试后仍只保留第一次独立作答的那条足迹，掌握度接口保持为空。
+  assert.equal(engine.loadTrail().encounters.length, 1);
+  assert.deepEqual(engine.loadTrail().mastery, []); engine.close();
 });

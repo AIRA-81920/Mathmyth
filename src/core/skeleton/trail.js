@@ -1,8 +1,6 @@
-// Visibility is an explicit product policy supplied by the caller. In
-// particular, this module does not resolve the exposed-state document conflict.
-export function buildTrail(skeleton, data, includeNode) {
-  if (typeof includeNode !== 'function') throw new Error('足迹显示规则尚未指定。');
-  const mastery = new Map(data.mastery.map((row) => [`${row.targetType}:${row.targetId}`, row]));
+// 足迹按「实际接触过哪些情景-方法边」长出来。
+// 掌握度系统已废除：所有碰过的情景和方法都显示，不再按熟练程度过滤。
+export function buildTrail(skeleton, data) {
   const touched = new Map();
   for (const encounter of data.encounters) {
     const scenario = skeleton.scenarioById.get(encounter.scenarioId);
@@ -17,15 +15,10 @@ export function buildTrail(skeleton, data, includeNode) {
   const scenarioNodes = new Map();
   for (const [id, methods] of touched) {
     const scenario = skeleton.scenarioById.get(id);
-    const state = mastery.get(`scenario:${id}`);
-    const children = scenario.methods.filter((edge) => methods.has(edge.method_id)).flatMap((edge) => {
-      const row = mastery.get(`method:${edge.method_id}`);
-      if (!includeNode(row, 'method', edge.method_id)) return [];
-      return [{ ...skeleton.methodById.get(edge.method_id), kind: 'method', mastery: row,
-        whenToPrefer: edge.when_to_prefer, encounters: methods.get(edge.method_id) }];
-    });
-    if (!includeNode(state, 'scenario', id) && !children.length) continue;
-    scenarioNodes.set(id, { id, name: scenario.name, kind: 'scenario', mastery: state, children });
+    const children = scenario.methods.filter((edge) => methods.has(edge.method_id)).map((edge) => ({
+      ...skeleton.methodById.get(edge.method_id), kind: 'method',
+      whenToPrefer: edge.when_to_prefer, encounters: methods.get(edge.method_id) }));
+    scenarioNodes.set(id, { id, name: scenario.name, kind: 'scenario', children });
   }
   return skeleton.blocks.flatMap((block) => {
     const children = skeleton.groups.filter((group) => group.block_id === block.id).flatMap((group) => {

@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1516,7 +1551,7 @@
         },
         {
           "id": "r-single-line",
-          "summary": "只取 $y=x$ 一条路径得到 $1$，就断定极限为 $1$",
+          "summary": "只取 $y=x$ 一条路径",
           "steps": [
             {
               "scenarioId": "S.multivar.binary_limit",
@@ -1636,7 +1671,7 @@
         },
         {
           "id": "r-single-line",
-          "name": "只取 $y=x$ 一条路径得到 $1$，就断定极限为 $1$"
+          "name": "只取 $y=x$ 一条路径"
         },
         {
           "id": "r-two-axes",
@@ -1723,7 +1758,7 @@
         },
         {
           "id": "r-interior-only",
-          "summary": "只解内部驻点方程，遗漏边界",
+          "summary": "只解内部驻点方程",
           "steps": [
             {
               "scenarioId": "S.multivar.closed_region_extremum",
@@ -1837,7 +1872,7 @@
       "options": [
         {
           "id": "r-interior-only",
-          "name": "只解内部驻点方程，遗漏边界"
+          "name": "只解内部驻点方程"
         },
         {
           "id": "r-interior-boundary",
@@ -1907,7 +1942,7 @@
         },
         {
           "id": "r-drop-term",
-          "summary": "求 $F_z$ 时漏掉 $-xz^3$ 项对 $z$ 的导数",
+          "summary": "求 $F_z$ 时不计算 $-xz^3$ 项对 $z$ 的导数",
           "steps": [
             {
               "scenarioId": "S.multivar.implicit_derivative",
@@ -2004,7 +2039,7 @@
       "options": [
         {
           "id": "r-drop-term",
-          "name": "求 $F_z$ 时漏掉 $-xz^3$ 项对 $z$ 的导数"
+          "name": "求 $F_z$ 时不计算 $-xz^3$ 项对 $z$ 的导数"
         },
         {
           "id": "r-formula",
@@ -2081,7 +2116,7 @@
         },
         {
           "id": "r-second-order-only",
-          "summary": "只看二阶偏导符号就断定存在极小值",
+          "summary": "只看二阶偏导符号",
           "steps": [
             {
               "scenarioId": "S.multivar.unconditional_extremum",
@@ -2175,7 +2210,7 @@
         },
         {
           "id": "r-second-order-only",
-          "name": "只看二阶偏导符号就断定存在极小值"
+          "name": "只看二阶偏导符号"
         },
         {
           "id": "r-eliminate-y",
@@ -2437,7 +2472,7 @@
         },
         {
           "id": "r-no-sixth",
-          "summary": "把四面体体积写成三截距之积，漏掉系数 $\\frac16$",
+          "summary": "把四面体体积写成三截距之积",
           "steps": [
             {
               "scenarioId": "S.multivar.conditional_extremum",
@@ -2549,7 +2584,7 @@
         },
         {
           "id": "r-no-sixth",
-          "name": "把四面体体积写成三截距之积，漏掉系数 $\\frac16$"
+          "name": "把四面体体积写成三截距之积"
         }
       ],
       "questionKey": "ea2d97bfe21b25f45a10cf098d0a8de8d541a3db993da64fab18efa63f4210a1",
@@ -2625,7 +2660,7 @@
         },
         {
           "id": "r-miss-half",
-          "summary": "对 $\\tan\\frac t2$ 求导时漏掉内层系数 $\\frac12$",
+          "summary": "对 $\\tan\\frac t2$ 求导时内层系数取 1",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -2723,7 +2758,7 @@
       "options": [
         {
           "id": "r-miss-half",
-          "name": "对 $\\tan\\frac t2$ 求导时漏掉内层系数 $\\frac12$"
+          "name": "对 $\\tan\\frac t2$ 求导时内层系数取 1"
         },
         {
           "id": "r-derivative",
@@ -2793,7 +2828,7 @@
         },
         {
           "id": "r-xx-yy",
-          "summary": "误用 $f_{xx}=f_{yy}$ 来定参数",
+          "summary": "使用 $f_{xx}=f_{yy}$ 来定参数",
           "steps": [
             {
               "scenarioId": "S.multivar.partial_derivative",
@@ -2910,7 +2945,7 @@
         },
         {
           "id": "r-xx-yy",
-          "name": "误用 $f_{xx}=f_{yy}$ 来定参数"
+          "name": "使用 $f_{xx}=f_{yy}$ 来定参数"
         },
         {
           "id": "r-mixed-partials",
@@ -3149,7 +3184,7 @@
         },
         {
           "id": "r-miss-two",
-          "summary": "对 $3x^2$ 求偏导时漏乘 $2$",
+          "summary": "对 $3x^2$ 求偏导时系数取 1",
           "steps": [
             {
               "scenarioId": "S.multivar.surface_tangent",
@@ -3248,7 +3283,7 @@
         },
         {
           "id": "r-miss-two",
-          "name": "对 $3x^2$ 求偏导时漏乘 $2$"
+          "name": "对 $3x^2$ 求偏导时系数取 1"
         }
       ],
       "questionKey": "51f092314d38da347722b8da438ae929f01cce928fe50633787d28269cf0876e",
@@ -3317,7 +3352,7 @@
         },
         {
           "id": "r-sign-mistake",
-          "summary": "把 $v_y$ 的负号写反，交叉项无法抵消",
+          "summary": "把 $v_y$ 的负号取反",
           "steps": [
             {
               "scenarioId": "S.multivar.composite_derivative",
@@ -3419,7 +3454,7 @@
       "options": [
         {
           "id": "r-sign-mistake",
-          "name": "把 $v_y$ 的负号写反，交叉项无法抵消"
+          "name": "把 $v_y$ 的负号取反"
         },
         {
           "id": "r-x-then-y",
@@ -3489,7 +3524,7 @@
         },
         {
           "id": "r-cube-sign",
-          "summary": "把 $(-1)^3$ 当作 $1$，导致 $z_x$ 符号错误",
+          "summary": "把 $(-1)^3$ 当作 $1$",
           "steps": [
             {
               "scenarioId": "S.multivar.total_differential",
@@ -3588,7 +3623,7 @@
         },
         {
           "id": "r-cube-sign",
-          "name": "把 $(-1)^3$ 当作 $1$，导致 $z_x$ 符号错误"
+          "name": "把 $(-1)^3$ 当作 $1$"
         },
         {
           "id": "r-dz-formula",

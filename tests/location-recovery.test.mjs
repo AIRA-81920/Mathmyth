@@ -94,6 +94,36 @@ test('非法配对仍被拒绝，错误区分 ID 问题和摘录问题并指向�
     error => error.location?.stepIndex === 0 && error.location?.edgePresent === true && error.location?.evidenceMatched === false);
 });
 
+// 路径挂到哪道题，证据就只能来自那道题自己的解答。
+// 早先的校验把 context 里所有历史回答都算作证据来源，结果一道题的路径会引用另一道题的解法。
+test('路径证据只能来自该题自己的解答，历史回答里的片段不算', () => {
+  const multi = {
+    userMessageId: 'u2',
+    answer: '令 u=x²，拆成 √(1+u) - 1/√(1+u)。',
+    questionMessages: [{ messageId: 'u1', question: '第一题' }],
+    answers: [{ userMessageId: 'u1', messageId: 'a1', content: '令 x = tan θ，再拆 tan²θ = sec²θ - 1。' }],
+    context: [
+      { messageId: 'u1', role: 'user', content: '第一题' },
+      { messageId: 'a1', role: 'assistant', content: '令 x = tan θ，再拆 tan²θ = sec²θ - 1。' },
+      { messageId: 'u2', role: 'user', content: '第二题' },
+    ],
+  };
+  // 当前题摘了历史回答里的三角代换片段：必须拒绝，不能把别的题的解法搬到这道题上
+  assert.throws(() => validateQuestionRoutes([{ user_message_id: 'u2', question_index: 1,
+    paths: [{ steps: [{ ...step, evidence: '令 x = tan θ' }] }] }], [edge], multi), /依据/);
+  // 追问挂到原题，证据来自原题自己的解答：必须通过
+  const clean = validateQuestionRoutes([{ user_message_id: 'u1', question_index: 1,
+    paths: [{ steps: [{ ...step, evidence: '令 x = tan θ' }] }] }], [edge], multi);
+  assert.equal(clean[0].paths[0].steps[0].evidence, '令 x = tan θ');
+});
+
+test('路径不能挂到不属于这道题的用户消息上', () => {
+  const stray = { userMessageId: 'u2', answer: '解答。', questionMessages: [],
+    context: [{ messageId: 'u0', role: 'user', content: '闲聊' }] };
+  assert.throws(() => validateQuestionRoutes([{ user_message_id: 'u0', question_index: 1,
+    paths: [{ steps: [{ ...step, evidence: '解答。' }] }] }], [edge], stray), /来源无效/);
+});
+
 const SQL = await initSqlJs();
 const schemaSql = readFileSync(new URL('../src/core/db/schema.sql', import.meta.url), 'utf8');
 async function setup(age = 0) {

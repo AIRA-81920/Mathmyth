@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1516,7 +1551,7 @@
         },
         {
           "id": "r-ignore-abs",
-          "summary": "直接对含绝对值的函数求导，误判导数恒负",
+          "summary": "直接对含绝对值的函数求导",
           "steps": [
             {
               "scenarioId": "S.mvt.equation_root",
@@ -1635,7 +1670,7 @@
         },
         {
           "id": "r-ignore-abs",
-          "name": "直接对含绝对值的函数求导，误判导数恒负"
+          "name": "直接对含绝对值的函数求导"
         },
         {
           "id": "r-piecewise-monotone",
@@ -1701,7 +1736,7 @@
         },
         {
           "id": "r-miss-cross",
-          "summary": "展开平方时漏掉交叉项 $2\\cdot6^x$",
+          "summary": "展开平方时不写交叉项 $2\\cdot6^x$",
           "steps": [
             {
               "scenarioId": "S.indefint.basic_formula",
@@ -1811,7 +1846,7 @@
         },
         {
           "id": "r-miss-cross",
-          "name": "展开平方时漏掉交叉项 $2\\cdot6^x$"
+          "name": "展开平方时不写交叉项 $2\\cdot6^x$"
         }
       ],
       "questionKey": "12559afd0c488de55c670496c9d68d9708ed5113607f44275b34c9b8805c0901",
@@ -1901,7 +1936,7 @@
         },
         {
           "id": "r-asymptote-b",
-          "summary": "斜渐近线只算斜率 $k$，漏算截距 $b$",
+          "summary": "斜渐近线只算斜率 $k$",
           "steps": [
             {
               "scenarioId": "S.mvt.function_graphing",
@@ -2023,7 +2058,7 @@
       "options": [
         {
           "id": "r-asymptote-b",
-          "name": "斜渐近线只算斜率 $k$，漏算截距 $b$"
+          "name": "斜渐近线只算斜率 $k$"
         },
         {
           "id": "r-derivative-table",
@@ -2076,7 +2111,7 @@
         },
         {
           "id": "r-parameter",
-          "summary": "引入含参积分 $F(a)$ 作为生成函数，对其恒等式求导得到同一递推",
+          "summary": "引入含参积分 $F(a)$ 作为生成函数，对其恒等式求导",
           "steps": [
             {
               "scenarioId": "S.indefint.recurrence",
@@ -2216,7 +2251,7 @@
       "options": [
         {
           "id": "r-parameter",
-          "name": "引入含参积分 $F(a)$ 作为生成函数，对其恒等式求导得到同一递推"
+          "name": "引入含参积分 $F(a)$ 作为生成函数，对其恒等式求导"
         },
         {
           "id": "r-wrong-order",
@@ -2300,7 +2335,7 @@
         },
         {
           "id": "r-power-error",
-          "summary": "极小值求对，但把 $4^{5/2}$ 算成 16 导致 $k$ 减半",
+          "summary": "极小值求对，但把 $4^{5/2}$ 写成 16",
           "steps": [
             {
               "scenarioId": "S.mvt.max_min_application",
@@ -2420,7 +2455,7 @@
         },
         {
           "id": "r-power-error",
-          "name": "极小值求对，但把 $4^{5/2}$ 算成 16 导致 $k$ 减半"
+          "name": "极小值求对，但把 $4^{5/2}$ 写成 16"
         },
         {
           "id": "r-min-value",
@@ -2493,7 +2528,7 @@
         },
         {
           "id": "r-wrong-sign",
-          "summary": "辅助函数取 $1/f+x$，符号写反且端点不等仍套罗尔",
+          "summary": "辅助函数取 $1/f+x$，符号取反后仍套罗尔",
           "steps": [
             {
               "scenarioId": "S.mvt.rolle_equality",
@@ -2597,7 +2632,7 @@
       "options": [
         {
           "id": "r-wrong-sign",
-          "name": "辅助函数取 $1/f+x$，符号写反且端点不等仍套罗尔"
+          "name": "辅助函数取 $1/f+x$，符号取反后仍套罗尔"
         },
         {
           "id": "r-construct-reciprocal",
@@ -2855,7 +2890,7 @@
         },
         {
           "id": "r-miss-sign",
-          "summary": "令 $u=1-x^6$ 时漏掉微分中的负号",
+          "summary": "令 $u=1-x^6$ 时微分符号取正",
           "steps": [
             {
               "scenarioId": "S.indefint.first_substitution",
@@ -2965,7 +3000,7 @@
         },
         {
           "id": "r-miss-sign",
-          "name": "令 $u=1-x^6$ 时漏掉微分中的负号"
+          "name": "令 $u=1-x^6$ 时微分符号取正"
         }
       ],
       "questionKey": "4254fd4bd867c25134c21fa6257ec7a4ac1d4476784910f7796c160a1ab34158",
@@ -3171,7 +3206,7 @@
       "routes": [
         {
           "id": "r-sub-then-constants",
-          "summary": "换元 $t=\\ln x$ 得 $f'(t)$，分段积分后用 $f(0)=0$ 与连接点连续性定两个常数",
+          "summary": "换元 $t=\\ln x$ 后分段积分，再用 $f(0)=0$ 与连接点连续性定两个常数",
           "steps": [
             {
               "scenarioId": "S.indefint.basic_formula",
@@ -3342,7 +3377,7 @@
         },
         {
           "id": "r-sub-then-constants",
-          "name": "换元 $t=\\ln x$ 得 $f'(t)$，分段积分后用 $f(0)=0$ 与连接点连续性定两个常数"
+          "name": "换元 $t=\\ln x$ 后分段积分，再用 $f(0)=0$ 与连接点连续性定两个常数"
         },
         {
           "id": "r-definite-integral",

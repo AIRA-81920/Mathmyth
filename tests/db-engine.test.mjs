@@ -102,31 +102,35 @@ test('chat deletion offers preserved detached learning or removal of its own lea
   const other = conversation('other'); await engine.saveChanges({conversations:[other]});
   const next = await engine.claimNextJob(); await engine.completeJob(next,[{scenario_id:'S.limit.inf_over_inf',method_id:'M.lhopital',is_main:true}]);
   await engine.deleteConversation('other',true);
-  data = engine.loadTrail(); assert.equal(data.encounters.length,1); assert.ok(data.mastery.some((row) => row.targetId==='M.lhopital'));
-  assert.ok(!data.mastery.some((row) => row.targetId==='S.limit.inf_over_inf'));
+  // 掌握度系统已废除：删掉「自己」的学习记录后，只留下另一会话那条被摘挂的接触足迹，
+  // mastery 接口永远是空数组。
+  data = engine.loadTrail(); assert.equal(data.encounters.length,1); assert.equal(data.encounters[0].scenarioId,'S.limit.0over0');
+  assert.deepEqual(data.mastery, []);
   const candidate = await engine.prepareImport(await engine.exportDatabase()); await engine.commitImport(candidate.token); engine.close();
 });
 
-test('首次引导的收尾连掌握度一起删，普通删除仍然保留别的会话练出来的掌握度', async () => {
+test('删除会话（含引导收尾）只清掉接触足迹，掌握度接口始终为空', async () => {
   const make = async () => {
     const { engine } = await populated();
     const claim = await engine.claimNextJob();
     await engine.completeJob(claim, [{ scenario_id: 'S.limit.0over0', method_id: 'M.lhopital', is_main: true }]);
-    // 引导里"做对过"的结果：成功次数已经累起来，普通删除会把它留下。
-    await engine.transaction((db) => db.run(`INSERT INTO mastery(id,learner_id,target_type,target_id,state,success_count,faces,updated_at)
-      VALUES('m-guided',(SELECT id FROM learner LIMIT 1),'method','M.lhopital','mastered',5,'{"faces":[]}','2026-10-09')
-      ON CONFLICT(learner_id,target_type,target_id) DO UPDATE SET success_count=5, state='mastered'`));
+    // 掌握度系统已废除：completeJob 只写接触足迹，不再产生任何 mastery 行。
+    assert.equal(engine.loadTrail().encounters.length, 1);
+    assert.deepEqual(engine.loadTrail().mastery, []);
     return engine;
   };
   const deep = await make();
   await deep.deleteConversation('conversation-one', true, true);
-  assert.equal(deep.db.exec('SELECT count(*) FROM mastery')[0].values[0][0], 0, '引导的收尾必须把掌握度带走');
+  // 引导收尾仍然把这次「使用」留下的足迹带走（会话级联删除 encounter）。
   assert.equal(deep.db.exec('SELECT count(*) FROM encounter')[0].values[0][0], 0);
+  assert.deepEqual(deep.loadTrail(), { mastery: [], encounters: [] });
   deep.close();
 
   const normal = await make();
   await normal.deleteConversation('conversation-one', true);
-  assert.equal(normal.db.exec('SELECT count(*) FROM mastery')[0].values[0][0], 1, '普通删除不该动已经练出成绩的掌握度');
+  // 普通删除同样只动会话与足迹；掌握度表已不再被写入，因此这里永远为空。
+  assert.equal(normal.db.exec('SELECT count(*) FROM encounter')[0].values[0][0], 0);
+  assert.deepEqual(normal.loadTrail().mastery, []);
   normal.close();
 });
 
@@ -236,7 +240,8 @@ test('malformed row values, corrupted image MIME, unknown triggers and bad JSON 
     (db) => { db.run('PRAGMA ignore_check_constraints=ON'); db.run("UPDATE message SET role='system'"); },
     (db) => db.run("UPDATE image SET mime='image/jpeg'"),
     (db) => db.run("CREATE TRIGGER surprise AFTER INSERT ON setting BEGIN DELETE FROM conversation; END"),
-    (db) => db.run("INSERT INTO mastery VALUES('m',(SELECT id FROM learner LIMIT 1),'scenario','S.demo','consolidating',1,'not-json','2026-10-09')"),
+    // 掌握度系统已废除：导入校验不再检查 mastery 行，这里改用仍被校验的学科取值。
+    (db) => db.run("UPDATE conversation SET subject='physics'"),
   ];
   for (const mutate of mutations) {
     await assert.rejects(engine.prepareImport(await altered(before, mutate)), (error) => Boolean(error.userMessage));

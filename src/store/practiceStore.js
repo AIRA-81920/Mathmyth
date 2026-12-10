@@ -19,7 +19,7 @@ const inputDrafts = new Map();
 const DRAFT_DELAY = 350;
 const draftTimers = new Map(), draftPending = new Map(), draftSavedAt = new Map(), savedDrafts = new Map();
 const initial = { screen: 'entry', choices: [], choiceIndex: 0, session: null, itemIndex: 0,
-  selectedIds: [], steps: '', mode: 'selection', level: 'single', busy: false, modelBusy: false, generating: false, generationProgress: '', error: '', feedbackHidden: false,
+  selectedIds: [], steps: '', mode: 'selection', level: 'multi', busy: false, modelBusy: false, generating: false, generationProgress: '', error: '', feedbackHidden: false,
   pendingStart: null, pendingNext: false,
   history: [], historyBusy: false, historyMore: false };
 // 内存里的未提交输入优先；没有内存记录时用库里的草稿。
@@ -90,7 +90,6 @@ export const usePracticeStore = create((set, get) => ({
     set({ choiceIndex, error: '' });
     return true;
   },
-  setLevel: (level) => { if (['single', 'multi', 'best'].includes(level) && !get().busy && !get().generating) set({ level }); },
   showEntry: () => {
     if (get().busy) return;
     entryEpoch += 1;
@@ -174,7 +173,7 @@ export const usePracticeStore = create((set, get) => ({
       if (!useAi) {
         const usage = await database.loadPracticeUsage();
         if (owner !== generationEpoch || useAppStore.getState().dataOperation) return;
-        const input = await prepareLocalPracticeInput(edge, skeleton, get().level, usage);
+        const input = await prepareLocalPracticeInput(edge, skeleton, 'multi', usage);
         if (task.signal.aborted) throw Object.assign(new Error(), { name: 'AbortError' });
         if (!input) { set({ error: '这个目标还没有已准备的本地题。可以换一个目标，或主动让 AI 编写变式。' }); return; }
         if (owner !== generationEpoch || useAppStore.getState().dataOperation) return;
@@ -183,7 +182,7 @@ export const usePracticeStore = create((set, get) => ({
         return;
       }
       await generatePractice({ config: { ...useAppStore.getState().modelConfig }, skeleton, anchor: edge.anchor,
-        scenarioId: edge.scenarioId, methodId: edge.methodId, level: get().level, signal: task.signal,
+        scenarioId: edge.scenarioId, methodId: edge.methodId, level: 'multi', signal: task.signal,
         onProgress: (progress) => { if (owner === generationEpoch) set({ generationProgress: progress }); },
         onItem: async (item) => {
           if (owner !== generationEpoch || useAppStore.getState().dataOperation) return;
@@ -228,11 +227,9 @@ export const usePracticeStore = create((set, get) => ({
   setSteps: (steps) => { set({ steps }); rememberInput(get()); const item = get().session?.items[get().itemIndex]; if (item) get().scheduleDraft(item.id); },
   toggleMethod: (id) => {
     if (get().busy) return;
-    set((state) => {
-      const question = state.session?.items[state.itemIndex]?.question;
-      return { selectedIds: isRouteQuestion(question) && question.selectionMode !== 'multi' ? [id]
-        : state.selectedIds.includes(id) ? state.selectedIds.filter((value) => value !== id) : [...state.selectedIds, id] };
-    });
+    // 练习统一按多选处理：点一下加上，再点一下去掉。
+    set((state) => ({ selectedIds: state.selectedIds.includes(id)
+      ? state.selectedIds.filter((value) => value !== id) : [...state.selectedIds, id] }));
     rememberInput(get());
     const item = get().session?.items[get().itemIndex]; if (item) get().scheduleDraft(item.id);
   },

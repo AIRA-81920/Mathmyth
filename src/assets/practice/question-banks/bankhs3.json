@@ -1207,7 +1207,7 @@
       "routes": [
         {
           "id": "r-solve-b",
-          "summary": "先解二次不等式得到 B，再把 A 的元素逐个代入取交集",
+          "summary": "先解二次不等式，再把 A 的元素逐个代入取交集",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1248,7 +1248,7 @@
         },
         {
           "id": "r-lose-negative",
-          "summary": "解二次不等式时只取非负半轴，得到 $B=[0,1]$ 而误选 B",
+          "summary": "解二次不等式时只取非负半轴",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1355,7 +1355,7 @@
       "options": [
         {
           "id": "r-solve-b",
-          "name": "先解二次不等式得到 B，再把 A 的元素逐个代入取交集"
+          "name": "先解二次不等式，再把 A 的元素逐个代入取交集"
         },
         {
           "id": "r-number-line",
@@ -1363,7 +1363,7 @@
         },
         {
           "id": "r-lose-negative",
-          "name": "解二次不等式时只取非负半轴，得到 $B=[0,1]$ 而误选 B"
+          "name": "解二次不等式时只取非负半轴"
         }
       ],
       "questionKey": "99f4a15ebf2884148afb7453280117a35486203d824e98c5a62fe363529f284c",
@@ -1425,7 +1425,7 @@
         },
         {
           "id": "r-wrong-range",
-          "summary": "只平移一次得到 $\\frac{5}{4}$，却直接套用 $[2,3]$ 上的解析式",
+          "summary": "只平移一次，却直接套用 $[2,3]$ 上的解析式",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -1534,7 +1534,7 @@
         },
         {
           "id": "r-wrong-range",
-          "name": "只平移一次得到 $\\frac{5}{4}$，却直接套用 $[2,3]$ 上的解析式"
+          "name": "只平移一次，却直接套用 $[2,3]$ 上的解析式"
         },
         {
           "id": "r-even-period",
@@ -1792,7 +1792,7 @@
         },
         {
           "id": "r-misread-forall",
-          "summary": "把存在量词 $p$ 误读成全称量词，因 $\\sin x$ 可取到 $1$ 而判 $p$ 假",
+          "summary": "把存在量词 $p$ 读作成全称量词，因 $\\sin x$ 可取到 $1$",
           "steps": [
             {
               "scenarioId": "S.hs_func.quantifier_negation",
@@ -1904,7 +1904,7 @@
         },
         {
           "id": "r-misread-forall",
-          "name": "把存在量词 $p$ 误读成全称量词，因 $\\sin x$ 可取到 $1$ 而判 $p$ 假"
+          "name": "把存在量词 $p$ 读作成全称量词，因 $\\sin x$ 可取到 $1$"
         }
       ],
       "questionKey": "9390bdf303c096a9f95a1ad402a85b4d806a0d69c484467184ecaf380d5f15e3",
@@ -1966,7 +1966,7 @@
         },
         {
           "id": "r-wrong-shift",
-          "summary": "把关于 $x=1$ 的对称误当成向左平移 $2$ 个单位",
+          "summary": "把关于 $x=1$ 的对称当成向左平移 $2$ 个单位",
           "steps": [
             {
               "scenarioId": "S.hs_func.symmetry",
@@ -2071,7 +2071,7 @@
       "options": [
         {
           "id": "r-wrong-shift",
-          "name": "把关于 $x=1$ 的对称误当成向左平移 $2$ 个单位"
+          "name": "把关于 $x=1$ 的对称当成向左平移 $2$ 个单位"
         },
         {
           "id": "r-map-point",
@@ -2093,7 +2093,7 @@
       "routes": [
         {
           "id": "r-symmetry",
-          "summary": "用关于 $x=2$ 的对称关系消去 $g$，得到 $f$ 的递推，再赋值补算首两项",
+          "summary": "用关于 $x=2$ 的对称关系消去 $g$，再赋值补算首两项",
           "steps": [
             {
               "scenarioId": "S.hs_func.abstract_function",
@@ -2155,7 +2155,7 @@
         },
         {
           "id": "r-misuse-axis",
-          "summary": "误把关于 $x=2$ 的轴对称当成 $g(3)=g(2)$，导致 $f(1)$ 求错",
+          "summary": "把关于 $x=2$ 的轴对称写成 $g(3)=g(2)$",
           "steps": [
             {
               "scenarioId": "S.hs_func.abstract_function",
@@ -2268,11 +2268,11 @@
       "options": [
         {
           "id": "r-misuse-axis",
-          "name": "误把关于 $x=2$ 的轴对称当成 $g(3)=g(2)$，导致 $f(1)$ 求错"
+          "name": "把关于 $x=2$ 的轴对称写成 $g(3)=g(2)$"
         },
         {
           "id": "r-symmetry",
-          "name": "用关于 $x=2$ 的对称关系消去 $g$，得到 $f$ 的递推，再赋值补算首两项"
+          "name": "用关于 $x=2$ 的对称关系消去 $g$，再赋值补算首两项"
         },
         {
           "id": "r-pairing",
@@ -2290,7 +2290,7 @@
       "routes": [
         {
           "id": "r-monotone-cube",
-          "summary": "用 $y=x^3$ 在 $\\mathbb{R}$ 上单调递增，直接得到 C",
+          "summary": "用 $y=x^3$ 在 $\\mathbb{R}$ 上单调递增",
           "steps": [
             {
               "scenarioId": "S.hs_func.inequality_property",
@@ -2324,7 +2324,7 @@
         },
         {
           "id": "r-one-example",
-          "summary": "只取 $a=2,b=1$ 一组正数验证，误认为 $|a|>|b|$ 恒成立",
+          "summary": "只取 $a=2,b=1$ 一组正数验证，认为 $|a|>|b|$ 恒成立",
           "steps": [
             {
               "scenarioId": "S.hs_func.inequality_property",
@@ -2424,11 +2424,11 @@
       "options": [
         {
           "id": "r-one-example",
-          "name": "只取 $a=2,b=1$ 一组正数验证，误认为 $|a|>|b|$ 恒成立"
+          "name": "只取 $a=2,b=1$ 一组正数验证，认为 $|a|>|b|$ 恒成立"
         },
         {
           "id": "r-monotone-cube",
-          "name": "用 $y=x^3$ 在 $\\mathbb{R}$ 上单调递增，直接得到 C"
+          "name": "用 $y=x^3$ 在 $\\mathbb{R}$ 上单调递增"
         },
         {
           "id": "r-factor-diff",
@@ -2480,7 +2480,7 @@
         },
         {
           "id": "r-square",
-          "summary": "把方程两边平方降次，误把增根也算作交点",
+          "summary": "把方程两边平方降次，把增根也算作交点",
           "steps": [
             {
               "scenarioId": "S.hs_func.zero_point",
@@ -2594,7 +2594,7 @@
         },
         {
           "id": "r-square",
-          "name": "把方程两边平方降次，误把增根也算作交点"
+          "name": "把方程两边平方降次，把增根也算作交点"
         },
         {
           "id": "r-graph",
@@ -2660,7 +2660,7 @@
         },
         {
           "id": "r-lose-sign",
-          "summary": "把 $\\lg V=-0.1$ 的负号漏掉，误得 $V\\approx 1.2$",
+          "summary": "把 $\\lg V=-0.1$ 的负号",
           "steps": [
             {
               "scenarioId": "S.hs_func.exp_log_calc",
@@ -2769,7 +2769,7 @@
         },
         {
           "id": "r-lose-sign",
-          "name": "把 $\\lg V=-0.1$ 的负号漏掉，误得 $V\\approx 1.2$"
+          "name": "把 $\\lg V=-0.1$ 的负号"
         }
       ],
       "questionKey": "24104d712682801375809280c9d9703f07ab4c0fdda1951419d952a8d8d8cd83",

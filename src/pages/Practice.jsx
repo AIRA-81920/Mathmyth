@@ -9,13 +9,34 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { practiceEvidenceSummary } from '../core/learning/practiceSummary.js';
 import { usePracticeStore } from '../store/practiceStore.js';
 import { useAppStore } from '../store/appStore.js';
-import { isRouteQuestion, practiceLevels, selectionPrompt } from '../core/practice/routes.js';
+import { isRouteQuestion, selectionPrompt } from '../core/practice/routes.js';
 import { practicePresentation } from '../core/practice/presentation.js';
 import { reviewedMathMarkdown } from '../core/practice/reviewedMath.js';
 import { onDatabaseChange } from '../core/db/database.js';
 import '../styles/practice-routes.css';
 
 const dateLabel = (value) => new Date(value).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+// 练习页的首次提示：只在第一次看到"选一组题来练"时出现一次。
+// 和首启引导分开记账（各用各的 localStorage key）：用户跳过引导、自己点进练习时
+// 也能看到，不会因为跳了引导就永远不知道"这里是在选思路，不是在刷题"。
+// 两个学科共用同一套页面，所以高中数学同样生效。
+const PRACTICE_TIP_KEY = 'mathmyth.tip.practice.v1';
+function PracticeTip() {
+  const [open, setOpen] = useState(() => {
+    try { return !localStorage.getItem(PRACTICE_TIP_KEY); } catch { return false; /* 隐私模式：不打扰 */ }
+  });
+  if (!open) return null;
+  const close = () => {
+    try { localStorage.setItem(PRACTICE_TIP_KEY, '1'); } catch { /* 忽略 */ }
+    setOpen(false);
+  };
+  return <div className="practice-tip" role="note">
+    <p>先选一组题，再决定练哪条思路。每轮 3 道，随时可以展开路线与答案。</p>
+    <button type="button" className="practice-text-button" onClick={close}>知道了</button>
+  </div>;
+}
+
 function Practice({ active = true }) {
   const state = usePracticeStore();
   const initialized = useAppStore((app) => app.storageInitialized);
@@ -52,7 +73,7 @@ function Practice({ active = true }) {
       {state.error && <p className="muted">{state.error}</p>}
       {state.generating && <button type="button" className="practice-text-button" onClick={state.cancel}>停止出题</button>}
       <button type="button" className="button button-secondary" onClick={state.showEntry}>返回练习</button></div>;
-    const routeBased = isRouteQuestion(item.question), single = routeBased && item.question.selectionMode !== 'multi';
+    const routeBased = isRouteQuestion(item.question);
     const feedback = item.answer?.feedback && !state.feedbackHidden;
     const expanded = expandedItemId === item.id;
     async function toggleDetails() {
@@ -70,15 +91,15 @@ function Practice({ active = true }) {
       <main className="practice-content">
         {state.generating && <p className="muted field-hint" role="status">后续题目正在生成，当前题可以先练。<button type="button" className="practice-text-button" onClick={state.cancel}>停止出题</button></p>}
         <div className="practice-question"><MathMarkdown>{item.question.metadata?.bankId ? reviewedMathMarkdown(item.question.question) : item.question.question}</MathMarkdown></div>
-        {item.question.metadata?.reviewStatus === 'model_unverified' && <p className="muted field-hint">AI 变式草稿，尚未人工核对。本题作答不计入掌握度。</p>}
+        {item.question.metadata?.reviewStatus === 'model_unverified' && <p className="muted field-hint">AI 变式草稿，尚未人工核对。</p>}
         <p className="practice-prompt">{state.mode === 'selection' ? selectionPrompt(item.question) : '写出你实际会怎样变形，以及接下来出现的新结构。关键步骤即可。'}</p>
         <div className="practice-modes" role="group" aria-label="作答方式">
           <button type="button" className={state.mode === 'selection' ? 'is-active' : ''} disabled={state.busy} onClick={() => state.setMode('selection')}>{routeBased ? '选路线' : '选方法'}</button>
           <button type="button" className={state.mode === 'steps' ? 'is-active' : ''} disabled={state.busy} onClick={() => state.setMode('steps')}>写关键步骤</button>
         </div>
         {state.mode === 'selection' ? <div className="practice-options">{item.question.options.map((option) => <label key={option.id} className={`practice-option${state.selectedIds.includes(option.id) ? ' is-selected' : ''}`}>
-          <input type={single ? 'radio' : 'checkbox'} name="practice-route" value={option.id} checked={state.selectedIds.includes(option.id)} disabled={state.busy} onChange={() => state.toggleMethod(option.id)} />
-          <span className={`practice-check${single ? ' is-radio' : ''}`} aria-hidden="true">{state.selectedIds.includes(option.id) && <Check size={14} />}</span><span className="practice-option-name"><MathMarkdown>{option.name}</MathMarkdown></span>
+          <input type="checkbox" name="practice-route" value={option.id} checked={state.selectedIds.includes(option.id)} disabled={state.busy} onChange={() => state.toggleMethod(option.id)} />
+          <span className="practice-check" aria-hidden="true">{state.selectedIds.includes(option.id) && <Check size={14} />}</span><span className="practice-option-name"><MathMarkdown>{option.name}</MathMarkdown></span>
         </label>)}</div> : <textarea className="field-control practice-steps" aria-label="你的关键步骤" placeholder="写下关键变形和使用条件，支持公式和大白话…" value={state.steps} disabled={state.busy} onChange={(event) => state.setSteps(event.target.value)} />}
         {feedback && <div className="practice-feedback" role="status"><MathMarkdown>{item.answer.feedback}</MathMarkdown></div>}
         {state.error && <p className="muted field-hint" role="status">{state.error}</p>}
@@ -109,11 +130,11 @@ function Practice({ active = true }) {
   return <div className="practice-entry">
     <PracticeContinuations active={active} />
     <h1>选一组题来练</h1>
+    <PracticeTip />
     <PracticeTargetPicker choices={state.choices} selected={edge} disabled={state.busy || state.generating} onSelect={state.selectChoice} />
     <div className="practice-goal-description"><MathMarkdown>{goal.description}</MathMarkdown></div>
     {goal.example && <div className="muted practice-goal-example"><MathMarkdown>{`例如：${goal.example}`}</MathMarkdown></div>}
     {edge.count > 0 && <p className="muted">见过 {edge.count} 道这类题</p>}
-    <div className="practice-levels" role="group" aria-label="训练方式">{practiceLevels.map((level) => <button type="button" key={level.id} className={state.level === level.id ? 'is-active' : ''} disabled={state.busy || state.generating} onClick={() => state.setLevel(level.id)}>{level.name}</button>)}</div>
     <p className="muted practice-round-hint">{edge.localReady && edge.questionCount < 3 ? `每轮 ${edge.questionCount} 道题` : '每轮 3 道题'}</p>
     {edge.localReady && <p className="muted field-hint">已有 {edge.questionCount} 道本地题，优先未做的。</p>}
     {!edge.localReady && <p className="muted field-hint practice-unprepared">还没有这类题的本地题组。</p>}

@@ -1255,7 +1255,7 @@
         },
         {
           "id": "r-wrong-term",
-          "summary": "把前 $n$ 项和误当成项数与末项的乘积，得 $d=1$",
+          "summary": "把前 $n$ 项和当成项数与末项的乘积后求 $d$",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1364,7 +1364,7 @@
         },
         {
           "id": "r-wrong-term",
-          "name": "把前 $n$ 项和误当成项数与末项的乘积，得 $d=1$"
+          "name": "把前 $n$ 项和当成项数与末项的乘积后求 $d$"
         }
       ],
       "questionKey": "db701f3b7061032d002687d18f473615117aaab040a8cf00ad648ee8ecbb6061",
@@ -1557,7 +1557,7 @@
       "routes": [
         {
           "id": "r-sum-formula",
-          "summary": "用等比求和公式通分，约去公因式后得到关于 $q$ 的三次方程并因式分解",
+          "summary": "用等比求和公式通分，约去公因式后整理成三次方程并因式分解",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1588,7 +1588,7 @@
         },
         {
           "id": "r-expand",
-          "summary": "把 $S_3$、$S_2$ 按 $1+q+\\cdots$ 展开相加，直接得到完全平方式",
+          "summary": "把 $S_3$、$S_2$ 按 $1+q+\\cdots$ 展开相加",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1612,7 +1612,7 @@
         },
         {
           "id": "r-accept-one",
-          "summary": "因式分解得到 $q=1$ 后不排除它，直接把公比取为 $1$",
+          "summary": "因式分，直接把公比取为 $1$",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1715,15 +1715,15 @@
       "options": [
         {
           "id": "r-sum-formula",
-          "name": "用等比求和公式通分，约去公因式后得到关于 $q$ 的三次方程并因式分解"
+          "name": "用等比求和公式通分，约去公因式后整理成三次方程并因式分解"
         },
         {
           "id": "r-expand",
-          "name": "把 $S_3$、$S_2$ 按 $1+q+\\cdots$ 展开相加，直接得到完全平方式"
+          "name": "把 $S_3$、$S_2$ 按 $1+q+\\cdots$ 展开相加"
         },
         {
           "id": "r-accept-one",
-          "name": "因式分解得到 $q=1$ 后不排除它，直接把公比取为 $1$"
+          "name": "因式分，直接把公比取为 $1$"
         }
       ],
       "questionKey": "00f9cfdb40217d7e224a535db5170088d7266d8bbf9a5fa0939a638ee9983cdf",

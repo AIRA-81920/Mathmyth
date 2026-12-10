@@ -237,6 +237,17 @@
             "S.indefint.sqrt_integrand",
             "S.indefint.rational_function",
             "S.indefint.trig_rational",
+            "S.indefint.trig_power_product",
+            "S.indefint.trig_mixed_frequency"
+          ]
+        },
+        {
+          "id": "G.indefint.parts",
+          "name": "分部积分与递推",
+          "kind": "task",
+          "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+          "order": 2,
+          "scenario_ids": [
             "S.indefint.by_parts_product",
             "S.indefint.by_parts_log_inverse",
             "S.indefint.recurrence"
@@ -648,9 +659,9 @@
         },
         {
           "id": "G.series.sum",
-          "name": "求幂级数的和函数",
+          "name": "求幂级数的和函数与数项级数的和",
           "kind": "task",
-          "goal": "在收敛域内求幂级数的和函数",
+          "goal": "在收敛域内求幂级数的和函数，并把数项级数转化为幂级数在特殊点的取值",
           "order": 3,
           "scenario_ids": [
             "S.series.summation_function",

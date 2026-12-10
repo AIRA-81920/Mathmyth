@@ -29,3 +29,15 @@ export function normalizeMathContent(content = '') {
   flush()
   return result.join('\n')
 }
+
+// 归位摘录的解答依据常常丢了数学定界符：原文是 $$ 块，摘出来的片段只剩裸 LaTeX。
+// 这里只给「整段就是公式」的情况补定界符——含 LaTeX 命令、不含中文、也没有任何现成定界符。
+// 混排文本一律不猜，避免把普通文字塞进公式里渲染出错。
+export function evidenceMarkdown(content = '') {
+  const value = String(content ?? '')
+  if (!value) return ''
+  if (/\$|\\\[|\\\(/.test(value)) return value
+  if (!/\\[a-zA-Z]/.test(value)) return value
+  if (/[\u4e00-\u9fa5]/.test(value)) return value
+  return `$$${value.trim()}$$`
+}

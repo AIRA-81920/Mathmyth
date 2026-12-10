@@ -1425,7 +1425,7 @@
         },
         {
           "id": "r-max-as-equal",
-          "summary": "只用平方和的上界 $|PF_{1}||PF_{2}|\\leq8$ 并误认为等号成立，得面积 4",
+          "summary": "只用平方和的上界 $|PF_{1}||PF_{2}|\\leq8$ 并认为等号成立",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1529,7 +1529,7 @@
         },
         {
           "id": "r-max-as-equal",
-          "name": "只用平方和的上界 $|PF_{1}||PF_{2}|\\leq8$ 并误认为等号成立，得面积 4"
+          "name": "只用平方和的上界 $|PF_{1}||PF_{2}|\\leq8$ 并认为等号成立"
         },
         {
           "id": "r-def-right-angle",
@@ -1588,7 +1588,7 @@
         },
         {
           "id": "r-only-x",
-          "summary": "只把横坐标相乘，漏掉纵坐标的乘积项",
+          "summary": "只把横坐标相乘",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1693,7 +1693,7 @@
         },
         {
           "id": "r-only-x",
-          "name": "只把横坐标相乘，漏掉纵坐标的乘积项"
+          "name": "只把横坐标相乘"
         },
         {
           "id": "r-coordinate",
@@ -1759,7 +1759,7 @@
         },
         {
           "id": "r-drop-cross",
-          "summary": "展开 $|\\vec{a}+2\\vec{b}|^{2}$ 时漏掉交叉项，直接得 $|\\vec{b}|^{2}=\\frac{3}{4}$",
+          "summary": "展开 $|\\vec{a}+2\\vec{b}|^{2}$ 时不写交叉项",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -1866,7 +1866,7 @@
         },
         {
           "id": "r-drop-cross",
-          "name": "展开 $|\\vec{a}+2\\vec{b}|^{2}$ 时漏掉交叉项，直接得 $|\\vec{b}|^{2}=\\frac{3}{4}$"
+          "name": "展开 $|\\vec{a}+2\\vec{b}|^{2}$ 时不写交叉项"
         },
         {
           "id": "r-perp-square",
@@ -1932,7 +1932,7 @@
         },
         {
           "id": "r-chord-full",
-          "summary": "把整条弦长当作 $R^{2}-d^{2}$ 中的减项，得 $d=0$，推出 $b=0$",
+          "summary": "把整条弦长当作 $R^{2}-d^{2}$ 中的减项后求解",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -2045,7 +2045,7 @@
         },
         {
           "id": "r-chord-full",
-          "name": "把整条弦长当作 $R^{2}-d^{2}$ 中的减项，得 $d=0$，推出 $b=0$"
+          "name": "把整条弦长当作 $R^{2}-d^{2}$ 中的减项后求解"
         },
         {
           "id": "r-distance",
@@ -2111,7 +2111,7 @@
         },
         {
           "id": "r-short-axis",
-          "summary": "把短轴长误当作 $b$，令距离等于 $\\frac{b}{4}$",
+          "summary": "把短轴长当作 $b$，令距离等于 $\\frac{b}{4}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.ellipse",
@@ -2222,7 +2222,7 @@
         },
         {
           "id": "r-short-axis",
-          "name": "把短轴长误当作 $b$，令距离等于 $\\frac{b}{4}$"
+          "name": "把短轴长当作 $b$，令距离等于 $\\frac{b}{4}$"
         }
       ],
       "questionKey": "18d28508d3b0d4e191ed7f221f5741e07e29ec2ca47d7ca9f7c71f59ff4d83f3",
@@ -2284,7 +2284,7 @@
         },
         {
           "id": "r-wrong-p",
-          "summary": "把 $p=4$ 当作焦点横坐标，取 $x_{P}=4$ 得 $k=16$",
+          "summary": "把 $p=4$ 当作焦点横坐标，取 $x_{P}=4$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.parabola",
@@ -2386,7 +2386,7 @@
       "options": [
         {
           "id": "r-wrong-p",
-          "name": "把 $p=4$ 当作焦点横坐标，取 $x_{P}=4$ 得 $k=16$"
+          "name": "把 $p=4$ 当作焦点横坐标，取 $x_{P}=4$"
         },
         {
           "id": "r-focus",
@@ -2456,7 +2456,7 @@
         },
         {
           "id": "r-skip-delta",
-          "summary": "只由 $k_{AB}=\\frac{9}{k_{OM}}$ 构造直线，不检验判别式，直接选 A",
+          "summary": "只由 $k_{AB}=\\frac{9}{k_{OM}}$ 构造直线，不检验判别式，直接",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.intersection",
@@ -2567,7 +2567,7 @@
         },
         {
           "id": "r-skip-delta",
-          "name": "只由 $k_{AB}=\\frac{9}{k_{OM}}$ 构造直线，不检验判别式，直接选 A"
+          "name": "只由 $k_{AB}=\\frac{9}{k_{OM}}$ 构造直线，不检验判别式，直接"
         }
       ],
       "questionKey": "c3576c28cbcb9178f46f8757435254b1ff8b7e70eb95b3b583b37456c7c42213",
@@ -2629,7 +2629,7 @@
         },
         {
           "id": "r-endpoint-only",
-          "summary": "认定最大值总在 $y_{0}=-b$ 处取得，从而 $e\\in(0,1)$ 全部满足",
+          "summary": "从而 $e\\in(0,1)$ 全部满足",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.range_extremum",
@@ -2742,7 +2742,7 @@
         },
         {
           "id": "r-endpoint-only",
-          "name": "认定最大值总在 $y_{0}=-b$ 处取得，从而 $e\\in(0,1)$ 全部满足"
+          "name": "从而 $e\\in(0,1)$ 全部满足"
         },
         {
           "id": "r-quadratic",
@@ -2808,7 +2808,7 @@
         },
         {
           "id": "r-four-concyclic",
-          "summary": "误认为四点共圆，把第四点代入已求圆并强行舍去矛盾",
+          "summary": "认为四点共圆，把第四点代入已求圆并强行舍去矛盾",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.circle_equation",
@@ -2916,7 +2916,7 @@
         },
         {
           "id": "r-four-concyclic",
-          "name": "误认为四点共圆，把第四点代入已求圆并强行舍去矛盾"
+          "name": "认为四点共圆，把第四点代入已求圆并强行舍去矛盾"
         },
         {
           "id": "r-general-form",
@@ -2982,7 +2982,7 @@
         },
         {
           "id": "r-misquadrant",
-          "summary": "算出 $6+8i$ 后误把点 $(6,8)$ 判为第二象限",
+          "summary": "把 $6+8i$ 对应的点 $(6,8)$ 按第二象限处理",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_geometry",
@@ -3087,7 +3087,7 @@
         },
         {
           "id": "r-misquadrant",
-          "name": "算出 $6+8i$ 后误把点 $(6,8)$ 判为第二象限"
+          "name": "把 $6+8i$ 对应的点 $(6,8)$ 按第二象限处理"
         },
         {
           "id": "r-expand",
@@ -3153,7 +3153,7 @@
         },
         {
           "id": "r-wrong-equal-side",
-          "summary": "误取 $|MF_{2}|=|F_{1}F_{2}|=8$，解出不在第一象限的点",
+          "summary": "取 $|MF_{2}|=|F_{1}F_{2}|=8$，解出不在第一象限的点",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.conic_focal",
@@ -3263,7 +3263,7 @@
       "options": [
         {
           "id": "r-wrong-equal-side",
-          "name": "误取 $|MF_{2}|=|F_{1}F_{2}|=8$，解出不在第一象限的点"
+          "name": "取 $|MF_{2}|=|F_{1}F_{2}|=8$，解出不在第一象限的点"
         },
         {
           "id": "r-definition",
@@ -3505,7 +3505,7 @@
         },
         {
           "id": "r-reverse-midpoint",
-          "summary": "把中点关系写反，取 $P(x,\\frac{y}{2})$ 代入",
+          "summary": "把中点关系对调，取 $P(x,\\frac y2)$ 代入",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.locus",
@@ -3610,7 +3610,7 @@
       "options": [
         {
           "id": "r-reverse-midpoint",
-          "name": "把中点关系写反，取 $P(x,\\frac{y}{2})$ 代入"
+          "name": "把中点关系对调，取 $P(x,\\frac y2)$ 代入"
         },
         {
           "id": "r-related-point",
@@ -3680,7 +3680,7 @@
         },
         {
           "id": "r-misread-cos",
-          "summary": "算出 $\\cos=\\frac{\\sqrt{3}}{2}$ 却误读成 $60^{\\circ}$",
+          "summary": "把 $\\cos=\\frac{\\sqrt{3}}{2}$ 对应的角取作 $60^{\\circ}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_calc",
@@ -3785,7 +3785,7 @@
         },
         {
           "id": "r-misread-cos",
-          "name": "算出 $\\cos=\\frac{\\sqrt{3}}{2}$ 却误读成 $60^{\\circ}$"
+          "name": "把 $\\cos=\\frac{\\sqrt{3}}{2}$ 对应的角取作 $60^{\\circ}$"
         },
         {
           "id": "r-coordinate",
@@ -3851,7 +3851,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "把 $\\overrightarrow{EB}$ 写成 $\\overrightarrow{AB}+\\overrightarrow{AE}$，符号出错",
+          "summary": "把 $\\overrightarrow{EB}$ 写成 $\\overrightarrow{AB}+\\overrightarrow{AE}$，符号计算",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_geometry",
@@ -3957,7 +3957,7 @@
       "options": [
         {
           "id": "r-sign-error",
-          "name": "把 $\\overrightarrow{EB}$ 写成 $\\overrightarrow{AB}+\\overrightarrow{AE}$，符号出错"
+          "name": "把 $\\overrightarrow{EB}$ 写成 $\\overrightarrow{AB}+\\overrightarrow{AE}$，符号计算"
         },
         {
           "id": "r-linear",
@@ -4027,7 +4027,7 @@
         },
         {
           "id": "r-wrong-i2",
-          "summary": "把 $i^{2}$ 记作 $+1$，展开后得到 $8-8i$",
+          "summary": "把 $i^{2}$ 记作 $+1$ 后展开",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -4131,7 +4131,7 @@
         },
         {
           "id": "r-wrong-i2",
-          "name": "把 $i^{2}$ 记作 $+1$，展开后得到 $8-8i$"
+          "name": "把 $i^{2}$ 记作 $+1$ 后展开"
         },
         {
           "id": "r-square-twice",
@@ -4358,7 +4358,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "把式子误算成 $2|\\vec{a}|^{2}+\\vec{a}\\cdot\\vec{b}=1$",
+          "summary": "把式子写成 $2|\\vec{a}|^{2}+\\vec{a}\\cdot\\vec{b}=1$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -4467,7 +4467,7 @@
         },
         {
           "id": "r-sign-error",
-          "name": "把式子误算成 $2|\\vec{a}|^{2}+\\vec{a}\\cdot\\vec{b}=1$"
+          "name": "把式子写成 $2|\\vec{a}|^{2}+\\vec{a}\\cdot\\vec{b}=1$"
         }
       ],
       "questionKey": "78c694a833b808086fae9ff88a88db95294605178f107a19e920d844f7b08503",
@@ -4529,7 +4529,7 @@
         },
         {
           "id": "r-missing-root",
-          "summary": "解垂直条件时只保留 $x=-3$，漏掉 $x=0$，误判 A 正确",
+          "summary": "解垂直条件时只保留 $x=-3$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -4633,7 +4633,7 @@
         },
         {
           "id": "r-missing-root",
-          "name": "解垂直条件时只保留 $x=-3$，漏掉 $x=0$，误判 A 正确"
+          "name": "解垂直条件时只保留 $x=-3$"
         },
         {
           "id": "r-condition-solve",

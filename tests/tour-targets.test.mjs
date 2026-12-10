@@ -4,64 +4,66 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('引导每一步都指向真实控件，且只有"动手"节点才等事件', async () => {
+test('引导只指向核心链路上的真实控件', async () => {
   const tour = await read('../src/components/AppTour.jsx');
-  const app = await read('../src/app/App.jsx');
   const ask = await read('../src/pages/Ask.jsx');
-  const settings = await read('../src/pages/Settings.jsx');
   const routePanel = await read('../src/components/QuestionRoutePanel.jsx');
-  const footer = await read('../src/components/AnswerLearningFooter.jsx');
   const outline = await read('../src/components/TrailOutline.jsx');
-  const drawer = await read('../src/app/HistoryDrawer.jsx');
-  const theme = await read('../src/components/ThemeSettings.jsx');
-  const sources = [app, ask, settings, routePanel, footer, outline, drawer, theme].join('\n');
+  const sources = [ask, routePanel, outline].join('\n');
 
   const targets = [...tour.matchAll(/target: '([^']+)'/g)].map((match) => match[1]);
-  assert.ok(targets.length >= 10, '引导应当覆盖主链路与设置页');
+  assert.equal(targets.length, 4, '首启只保留四步');
 
   // 每个选择器依赖的标记必须真的在源码里，改 aria-label / class 就会让这一步失效。
   const dependencies = [
     ['.composer .send-button', 'className="composer"'],
-    ['button[aria-label="添加附件"]', 'aria-label="添加附件"'],
     ['.answer-learning .question-route-toggle', 'question-route-toggle'],
     ['.question-route-locate', 'question-route-locate'],
     ['.trail-outline', 'trail-outline'],
-    ['.trail-row.trail-title', 'trail-title'],
-    ['#tab-practice', 'id={`tab-${area.id}`}'],
-    ['button[aria-label="历史与设置"]', 'aria-label="历史与设置"'],
-    ['.drawer-settings', 'drawer-settings'],
-    ['[aria-labelledby$="-subject"] .settings-group-title', 'aria-labelledby={`${id}-subject`}'],
-    ['.settings-about-summary', 'settings-about-summary'],
-    ['.settings-about-details button', 'settings-about-details'],
-    ['[data-theme-value="light"]', 'data-theme-value={value}'],
   ];
   for (const [selector, token] of dependencies) {
     assert.ok(targets.includes(selector), '引导里少了这一步：' + selector);
     assert.ok(sources.includes(token), selector + ' 依赖的标记找不到了：' + token);
   }
+
+  // 设置页、附件、抽屉、色温这些低频或通用的东西不再进入首启。
+  for (const gone of ['添加附件', 'drawer-settings', 'settings-about-summary', 'data-theme-value']) {
+    assert.equal(tour.includes(gone), false, '首启不该再讲：' + gone);
+  }
 });
 
-test('动手节点必须有事件判据，不许模拟点击', async () => {
+test('推进有三条路：事件、知道了、自动收起，且绝不拦点击', async () => {
   const tour = await read('../src/components/AppTour.jsx');
-  // 每个 action 节点都要有 done；note 节点只旁注，不需要。
+  const css = await read('../src/styles/app.css');
+
+  // 只剩三个"动手"节点：发题、看路径、放进足迹。
   const blocks = tour.split(/\n  \{\n/).slice(1);
   const actions = blocks.filter((block) => block.includes("kind: 'action'"));
-  assert.ok(actions.length >= 8, '动手节点不该只剩几个');
-  for (const block of actions) {
-    assert.match(block, /done: \(/, '动手节点缺少事件判据');
-  }
-  // 允许的只有"收掉引导自己打开的浮层"，绝不许替用户点这一步的目标。
-  const targets = [...tour.matchAll(/target: '([^']+)'/g)].map((match) => match[1]);
-  const leaveLines = tour.split('\n').filter((line) => line.includes('leave:'));
-  assert.ok(leaveLines.length >= 1, '打开过浮层的那一步必须自己收尾');
-  for (const line of leaveLines) {
-    for (const target of targets) assert.ok(!line.includes(`'${target}'`), 'leave 不许点这一步的目标：' + target);
-  }
-  assert.equal(/targetOf\(step\)[^;]*\.click\(/.test(tour), false, '引导不允许替用户点目标控件');
-  // 旧的"下一步"按钮必须消失：推进只能靠事件（注释里提到不算）。
-  assert.equal(tour.includes('下一步</button>'), false, '引导不该再有"下一步"按钮');
-  assert.match(tour, /setInterval\(check/, '要有轮询兜住 DOM 就绪这类事件');
-  assert.match(tour, /useAppStore\.subscribe\(check\)/, '要有 store 订阅兜住状态类事件');
+  assert.equal(actions.length, 3, '动作步只该剩三个');
+  for (const block of actions) assert.match(block, /done: \(/, '动手节点缺少事件判据');
+
+  // 事件仍是主推进源，但它不再是唯一出路。
+  assert.match(tour, /setInterval\(check/);
+  assert.match(tour, /useAppStore\.subscribe\(check\)/);
+  assert.match(tour, /done = current\.done\(baseline\.current\)/, '事件判据仍是主推进源');
+
+  // 每步都能直接点「知道了」过去，最后一步收尾。
+  assert.match(tour, /\{last \? '完成' : '知道了'\}/, '每步都要有直接向前的出口');
+  // 右上角 × 结束整段，不再藏在左下角小字里。
+  assert.match(tour, /aria-label="结束引导"/);
+  // 8 秒没动作缩成胶囊：不挡内容、不拦操作。
+  assert.match(tour, /COLLAPSE_MS = 8000/);
+  assert.match(tour, /className="tour-pill"/);
+
+  // 整屏挡板彻底消失：聚光改由 box-shadow 画，根节点完全不接点击。
+  assert.equal(tour.includes('tour-mask'), false, '不许再用整屏挡板');
+  assert.equal(css.includes('.tour-mask'), false, '挡板样式要一起删掉');
+  assert.match(css, /\.tour-root \{ position: fixed; inset: 0; z-index: 90; pointer-events: none; \}/);
+  assert.match(css, /0 0 0 9999px var\(--tour-scrim\)/, '暗角要用不拦点击的 box-shadow');
+
+  // 用户滑去别的分区就静默，绝不把人拽回来。
+  assert.match(tour, /if \(!inArea\) return null/);
+  assert.match(tour, /activeArea !== current\?\.area/);
 });
 
 test('跳过与看完分开记，重看入口仍然可用', async () => {
@@ -80,7 +82,7 @@ test('跳过与看完分开记，重看入口仍然可用', async () => {
   assert.match(settings, /重新观看使用引导/);
 });
 
-test('引导被打断后能接上，且过期不冒充没看过', async () => {
+test('引导被打断后能接上，且不会无限等待', async () => {
   const tour = await read('../src/components/AppTour.jsx');
   const app = await read('../src/app/App.jsx');
   const actions = await read('../src/store/tourActions.js');
@@ -88,15 +90,16 @@ test('引导被打断后能接上，且过期不冒充没看过', async () => {
   // 记下"这次引导发的是哪道题"
   assert.match(pool, /localStorage\.setItem\(PENDING_KEY/);
   assert.match(actions, /writePendingGuide\(question\)/);
-  // 下次进来：库里已经有这条用户消息，就从"看附件"接着走，不逼人重发
+  // 下次进来：库里已经有这条用户消息，就从"看路径"接着走，不逼人重发
   assert.match(app, /readPendingGuide\(\)/);
   assert.match(app, /message\.content === pending\.question/);
   assert.match(app, /setTourStart\(sent \? 1 : 0\)/);
   assert.match(tour, /startAt = 0/);
   assert.match(tour, /clearPendingGuide\(\)/);
-  // 目标长时间不出现要给出路，不能看起来像卡死
-  assert.match(tour, /setStalled\(true\), 30000/);
-  assert.match(tour, /可以先跳过这一步/);
+  // 目标长期不出现：气泡先缩胶囊，整段最多陪 5 分钟。
+  assert.match(tour, /EXPIRE_MS = 5 \* 60 \* 1000/);
+  assert.match(tour, /setTimeout\(\(\) => finish\('skipped'\), EXPIRE_MS\)/);
+  assert.equal(tour.includes('setStalled'), false, '旧版的 30 秒兜底文案已废弃');
 });
 
 test('引导是真实使用：预置题面、默认开思考、结束时删掉这次的数据', async () => {
@@ -133,6 +136,20 @@ test('引导是真实使用：预置题面、默认开思考、结束时删掉�
   assert.match(tour, /setChatDraft\(guidedId, ''\)/);
 });
 
+test('收尾删会话有上限，不会无限轮询', async () => {
+  const tour = await read('../src/components/AppTour.jsx');
+  assert.match(tour, /if \(\+\+tries < 20\) setTimeout\(remove, 700\)/);
+});
+
+test('练习页入口有一次性提示，两个学科共用', async () => {
+  const practice = await read('../src/pages/Practice.jsx');
+  const css = await read('../src/styles/app.css');
+  assert.match(practice, /PRACTICE_TIP_KEY = 'mathmyth\.tip\.practice\.v1'/);
+  assert.match(practice, /function PracticeTip\(\)/);
+  assert.match(practice, /<PracticeTip \/>/);
+  assert.match(css, /\.practice-tip/);
+});
+
 test('回答期间允许准备下一问：附件与思考开关不再被 busy 拦住', async () => {
   const ask = await read('../src/pages/Ask.jsx');
   assert.match(ask, /disabled=\{blocked \|\| Boolean\(writing\)\} aria-label="添加附件"/);
@@ -157,44 +174,24 @@ test('主题控件只有一份实现，首启与设置共用', async () => {
   assert.match(settings, /import ThemeSettings from '\.\.\/components\/ThemeSettings\.jsx'/);
   assert.match(onboarding, /import ThemeSettings from '\.\.\/components\/ThemeSettings\.jsx'/);
   assert.match(theme, /export default function ThemeSettings/);
-  // 长按「浅色」调色温：引导里教的就是这一套
+  // 长按「浅色」调色温是设置页的能力：控件本身仍然要存在（不再由首启引导去教）
   assert.match(theme, /data-theme-value=\{value\}/);
   assert.match(theme, /light-temperature-dialog/);
 });
-test('气泡不许盖住这一步的目标，浮层留下的一律自己收', async () => {
+
+test('气泡不许盖住这一步的目标，脚本从不替用户点目标', async () => {
   const tour = await read('../src/components/AppTour.jsx');
-  const ask = await read('../src/pages/Ask.jsx');
   // 位置算法必须带"压没压住目标"的判定，而不是简单的上/下二选一。
   assert.match(tour, /function placeCallout\(ring, height, viewport, prefer\)/);
   assert.match(tour, /const covers = \(spot\) =>/);
   assert.match(tour, /placeCallout\(ring, calloutHeight, viewport, step\.place\)/);
-  // 点开之后往下长内容的步骤，气泡固定放上方。
+  // 点开之后往下长内容的步骤（本题路径），气泡固定放上方。
   const blocks = tour.split(/\n  \{\n/).slice(1);
-  for (const id of ['routes', 'version']) {
-    const block = blocks.find((entry) => entry.includes(`id: '${id}'`));
-    assert.ok(block, '找不到这一步：' + id);
-    assert.match(block, /place: 'above'/, id + ' 的内容是往下长的，气泡得放上方');
-  }
-  // 附件面板由第 2 步打开，交给它自己的关闭按钮收掉；不点目标按钮。
-  const attach = blocks.find((entry) => entry.includes("id: 'attach'"));
-  // 面板不在这步收：用户刚点开就没了会莫名其妙（首启还要过一道系统相册权限）
-  assert.match(attach, /document\.querySelectorAll\('\.composer-attachments \[aria-label\^="移除"\]'\)\.forEach/);
-  assert.equal(attach.includes('关闭附件面板'), false, '第 2 步不要收面板');
-  // 演示用的附件必须撤掉：它会把输入框撑高，第 4 步的目标被顶到看不见；
-  // 面板留到第 3 步收尾再关，那时它才真的碍事。
   const routes = blocks.find((entry) => entry.includes("id: 'routes'"));
-  assert.match(routes, /leave: \(\) => dismiss\('#attachment-panel\.is-open \[aria-label="关闭附件面板"\]'\)/);
-  assert.match(ask, /aria-label="关闭附件面板"/);
-  assert.match(ask, /<AnimatedDisclosure open=\{pickerOpen\} id="attachment-panel"/);
-  // 全程只跑一次收尾：推进和跳过都要清。
+  assert.ok(routes, '找不到本题路径这一步');
+  assert.match(routes, /place: 'above'/, '路径卡往下长，气泡得放上方');
+  // 引导绝不替用户点这一步的目标控件。
+  assert.equal(/targetOf\(step\)[^;]*\.click\(/.test(tour), false, '引导不允许替用户点目标控件');
+  // 推进与跳过都要收掉上一步留下的浮层。
   assert.match(tour, /STEPS\[indexRef\.current\]\?\.leave\?\.\(\)/, '推进与跳过都要收掉上一步的浮层');
-  // 第 7 步不再要求用户点顶部标签：进场就由引导切到练习，只做旁注。
-  const practice = blocks.find((entry) => entry.includes("id: 'practice'"));
-  assert.match(practice, /kind: 'note'/, '练习这一步不该再让用户去点标签');
-  assert.match(practice, /enter: \(\) => state\(\)\.setActiveArea\('practice'\)/);
-  assert.match(tour, /STEPS\[index\]\?\.enter\?\.\(\)/, '要有进场钩子来代劳切页');
-  // 用户能自己关掉的东西没了，要给一句"怎么找回来"，不能干等。
-  assert.match(tour, /waiting: '抽屉被关掉了/);
-  assert.match(tour, /waiting: '「版本」又收起来了/);
-  assert.match(tour, /waiting: '还没发出去/);
 });

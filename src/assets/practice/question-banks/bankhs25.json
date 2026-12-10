@@ -1262,7 +1262,7 @@
         },
         {
           "id": "r-right-end",
-          "summary": "只看减区间的右端点，漏掉左端点的限制",
+          "summary": "只看减区间的右端点",
           "steps": [
             {
               "scenarioId": "S.hs_trig.auxiliary_angle",
@@ -1370,7 +1370,7 @@
       "options": [
         {
           "id": "r-right-end",
-          "name": "只看减区间的右端点，漏掉左端点的限制"
+          "name": "只看减区间的右端点"
         },
         {
           "id": "r-aux",
@@ -1426,7 +1426,7 @@
         },
         {
           "id": "r-formula-wrong",
-          "summary": "把周期公式误记成 $T=2\\pi\\omega$",
+          "summary": "把周期公式记成 $T=2\\pi\\omega$",
           "steps": [
             {
               "scenarioId": "S.hs_trig.graph_property",
@@ -1533,7 +1533,7 @@
         },
         {
           "id": "r-formula-wrong",
-          "name": "把周期公式误记成 $T=2\\pi\\omega$"
+          "name": "把周期公式记成 $T=2\\pi\\omega$"
         }
       ],
       "questionKey": "a8471743b2a5fe39864822d2678d7e602a4b90cf8ba10f69f298683f390fdeeb",
@@ -1609,7 +1609,7 @@
         },
         {
           "id": "r-swap",
-          "summary": "正弦定理代入时把 $a$ 与 $c$ 的位置写反",
+          "summary": "正弦定理代入时把 $a$ 与 $c$ 的位置对调",
           "steps": [
             {
               "scenarioId": "S.hs_trig.sine_cosine_rule",
@@ -1730,7 +1730,7 @@
         },
         {
           "id": "r-swap",
-          "name": "正弦定理代入时把 $a$ 与 $c$ 的位置写反"
+          "name": "正弦定理代入时把 $a$ 与 $c$ 的位置对调"
         },
         {
           "id": "r-angle",
@@ -1968,7 +1968,7 @@
         },
         {
           "id": "r-shift-wrong",
-          "summary": "把左加右减记反，按向右平移求解析式",
+          "summary": "按“左加右减”的反向平移求解析式",
           "steps": [
             {
               "scenarioId": "S.hs_trig.graph_transform",
@@ -2070,7 +2070,7 @@
       "options": [
         {
           "id": "r-shift-wrong",
-          "name": "把左加右减记反，按向右平移求解析式"
+          "name": "按“左加右减”的反向平移求解析式"
         },
         {
           "id": "r-transform",
@@ -2310,7 +2310,7 @@
         },
         {
           "id": "r-square-diff",
-          "summary": "把平方差误当成差角的余弦",
+          "summary": "把平方差当成差角的余弦",
           "steps": [
             {
               "scenarioId": "S.hs_trig.identity_transform",
@@ -2421,7 +2421,7 @@
         },
         {
           "id": "r-square-diff",
-          "name": "把平方差误当成差角的余弦"
+          "name": "把平方差当成差角的余弦"
         },
         {
           "id": "r-induce",
@@ -2839,7 +2839,7 @@
         },
         {
           "id": "r-eliminate",
-          "summary": "先用整体角锁定 D 为错误项，再用排除法确认其余各项",
+          "summary": "先用整体角锁定 D 项，再用排除法确认其余各项",
           "steps": [
             {
               "scenarioId": "S.hs_trig.graph_property",
@@ -2870,7 +2870,7 @@
         },
         {
           "id": "r-negative-period",
-          "summary": "认为周期必须为正，判 A 项错误",
+          "summary": "认为周期必须为正，判 A 项",
           "steps": [
             {
               "scenarioId": "S.hs_trig.graph_property",
@@ -2972,11 +2972,11 @@
       "options": [
         {
           "id": "r-eliminate",
-          "name": "先用整体角锁定 D 为错误项，再用排除法确认其余各项"
+          "name": "先用整体角锁定 D 项，再用排除法确认其余各项"
         },
         {
           "id": "r-negative-period",
-          "name": "认为周期必须为正，判 A 项错误"
+          "name": "认为周期必须为正，判 A 项"
         },
         {
           "id": "r-check-all",
@@ -3056,7 +3056,7 @@
         },
         {
           "id": "r-miss-cross",
-          "summary": "配方时漏掉交叉项 $2\\sin A\\sin C$",
+          "summary": "配方时不写交叉项 $2\\sin A\\sin C$",
           "steps": [
             {
               "scenarioId": "S.hs_trig.sine_cosine_rule",
@@ -3189,7 +3189,7 @@
         },
         {
           "id": "r-miss-cross",
-          "name": "配方时漏掉交叉项 $2\\sin A\\sin C$"
+          "name": "配方时不写交叉项 $2\\sin A\\sin C$"
         }
       ],
       "questionKey": "cc4ea069b3f2d14015aa244c04830557a28890b01cfea7cfd09d3b8c72b037f2",
@@ -3251,7 +3251,7 @@
         },
         {
           "id": "r-tan-linearity",
-          "summary": "误把 $\\tan(A-B)$ 当作 $\\tan A-\\tan B$",
+          "summary": "把 $\\tan(A-B)$ 当作 $\\tan A-\\tan B$",
           "steps": [
             {
               "scenarioId": "S.hs_trig.angle_relation",
@@ -3354,7 +3354,7 @@
       "options": [
         {
           "id": "r-tan-linearity",
-          "name": "误把 $\\tan(A-B)$ 当作 $\\tan A-\\tan B$"
+          "name": "把 $\\tan(A-B)$ 当作 $\\tan A-\\tan B$"
         },
         {
           "id": "r-combine",

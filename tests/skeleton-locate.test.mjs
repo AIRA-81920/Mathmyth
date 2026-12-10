@@ -10,8 +10,8 @@ const skeleton = createSkeleton(Object.fromEntries(readdirSync(directory).filter
 
 test('real skeleton has no broken active edges and keeps missing additions explicit', () => {
   assert.equal(skeleton.blocks.length, 11);
-  assert.equal(skeleton.scenarioById.size, 125);
-  assert.equal(skeleton.methodById.size, 115);
+  assert.equal(skeleton.scenarioById.size, 127);
+  assert.equal(skeleton.methodById.size, 126);
   assert.equal(skeleton.pendingAdditions.length, 3);
   assert.equal(skeleton.aliases.get('M.taylor'), 'M.taylor_expansion');
   for (const scenario of skeleton.scenarioById.values()) {

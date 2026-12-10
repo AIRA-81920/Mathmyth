@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1885,7 +1920,7 @@
         },
         {
           "id": "r-derive-product",
-          "summary": "把 $x\\ln x$ 直接当商求导用洛必达，得出 $-\\infty$",
+          "summary": "把 $x\\ln x$ 直接当商求导用洛必达",
           "steps": [
             {
               "scenarioId": "S.limit.zero_times_inf",
@@ -2005,7 +2040,7 @@
         },
         {
           "id": "r-derive-product",
-          "name": "把 $x\\ln x$ 直接当商求导用洛必达，得出 $-\\infty$"
+          "name": "把 $x\\ln x$ 直接当商求导用洛必达"
         }
       ],
       "questionKey": "87f75aac8577523dde67db2885d4850860d8116209024168335dc14ec4aad3ea",
@@ -2067,7 +2102,7 @@
         },
         {
           "id": "r-merge-critical",
-          "summary": "把临界点 $x=1$ 并入 $x>1$ 一类，漏掉 $F(1)=\\dfrac12$",
+          "summary": "把临界点 $x=1$ 并入 $x>1$ 一类",
           "steps": [
             {
               "scenarioId": "S.limit.function_sequence_limit",
@@ -2167,7 +2202,7 @@
         },
         {
           "id": "r-merge-critical",
-          "name": "把临界点 $x=1$ 并入 $x>1$ 一类，漏掉 $F(1)=\\dfrac12$"
+          "name": "把临界点 $x=1$ 并入 $x>1$ 一类"
         },
         {
           "id": "r-partition-direct",
@@ -2223,7 +2258,7 @@
         },
         {
           "id": "r-compression-error",
-          "summary": "对误差 $2-a_{n}$ 作压缩估计，用夹逼同时得到收敛性与极限值",
+          "summary": "对误差 $2-a_n$ 作压缩估计并用夹逼",
           "steps": [
             {
               "scenarioId": "S.limit.recurrence_sequence",
@@ -2247,7 +2282,7 @@
         },
         {
           "id": "r-ignore-convergence",
-          "summary": "不证收敛直接设极限代入，并错误保留负根 $-1$",
+          "summary": "不证收敛直接设极限代入，并保留负根 $-1$",
           "steps": [
             {
               "scenarioId": "S.limit.recurrence_sequence",
@@ -2350,11 +2385,11 @@
       "options": [
         {
           "id": "r-compression-error",
-          "name": "对误差 $2-a_{n}$ 作压缩估计，用夹逼同时得到收敛性与极限值"
+          "name": "对误差 $2-a_n$ 作压缩估计并用夹逼"
         },
         {
           "id": "r-ignore-convergence",
-          "name": "不证收敛直接设极限代入，并错误保留负根 $-1$"
+          "name": "不证收敛直接设极限代入，并保留负根 $-1$"
         },
         {
           "id": "r-monotone-bounded",
@@ -2420,7 +2455,7 @@
         },
         {
           "id": "r-no-reciprocal",
-          "summary": "把反函数导数当成原函数导数，漏掉取倒数",
+          "summary": "把反函数导数当成原函数导数",
           "steps": [
             {
               "scenarioId": "S.deriv.inverse",
@@ -2516,7 +2551,7 @@
       "options": [
         {
           "id": "r-no-reciprocal",
-          "name": "把反函数导数当成原函数导数，漏掉取倒数"
+          "name": "把反函数导数当成原函数导数"
         },
         {
           "id": "r-reciprocal",
@@ -2593,7 +2628,7 @@
         },
         {
           "id": "r-bad-chain-rule",
-          "summary": "求导时漏掉 $\\arctan\\dfrac1x$ 的内层导数，误得 $F'\\ne0$",
+          "summary": "求导时不计算 $\\arctan\\dfrac1x$ 的内层导数",
           "steps": [
             {
               "scenarioId": "S.mvt.identity_proof",
@@ -2693,7 +2728,7 @@
         },
         {
           "id": "r-bad-chain-rule",
-          "name": "求导时漏掉 $\\arctan\\dfrac1x$ 的内层导数，误得 $F'\\ne0$"
+          "name": "求导时不计算 $\\arctan\\dfrac1x$ 的内层导数"
         },
         {
           "id": "r-aux-derivative",
@@ -2952,7 +2987,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "$z=1/y$ 求导漏掉负号，线性方程符号随之改变",
+          "summary": "$z=1/y$ 求导，线性方程符号随之改变",
           "steps": [
             {
               "scenarioId": "S.ode.bernoulli",
@@ -3053,7 +3088,7 @@
         },
         {
           "id": "r-sign-error",
-          "name": "$z=1/y$ 求导漏掉负号，线性方程符号随之改变"
+          "name": "$z=1/y$ 求导，线性方程符号随之改变"
         },
         {
           "id": "r-z-substitution",
@@ -3119,7 +3154,7 @@
         },
         {
           "id": "r-paraboloid-confusion",
-          "summary": "把柱面当平面圆，把根号平方后误当旋转抛物面",
+          "summary": "把柱面当平面圆，把根号平方后当作旋转抛物面",
           "steps": [
             {
               "scenarioId": "S.vecalg.cylinder_cone",
@@ -3218,7 +3253,7 @@
         },
         {
           "id": "r-paraboloid-confusion",
-          "name": "把柱面当平面圆，把根号平方后误当旋转抛物面"
+          "name": "把柱面当平面圆，把根号平方后当作旋转抛物面"
         }
       ],
       "questionKey": "d5cee0f7720ca0ad2f4acd3ff5c95ca1119e8826907722a39ffc2ebf8ff4df9c",

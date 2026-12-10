@@ -4,17 +4,29 @@ import { publicEvidenceMatcher } from './routeEvidence.js';
 export function validateQuestionRoutes(routes, encounters, source) {
   if (routes == null) return [];
   if (!Array.isArray(routes) || routes.length > 12) throw new Error('本题路径分组无效。');
-  const users = new Set([source.userMessageId, ...(source.questionMessages ?? []).map(m => m.messageId), ...(source.context ?? []).filter(m => m.role === 'user').map(m => m.messageId)].filter(Boolean));
+  // 路径只能挂到「这条回答对应的用户消息」或「被判定为数学题的原题消息」上。
+  // context 里其余用户消息属于别的对话轮次，不该被当成这道题的原题。
+  const users = new Set([source.userMessageId, ...(source.questionMessages ?? []).map(m => m.messageId)].filter(Boolean));
+  // 路径挂到哪道题，证据就只能来自那道题自己的解答。
+  // 当前回答属于 source.userMessageId；追问时原题的解答随任务存在 source.answers 里。
+  // 早先把 context 里所有历史回答都算作证据来源，会让一道题的路径引用另一道题的解法。
+  const answerByUser = new Map();
+  if (typeof source.answer === 'string') answerByUser.set(source.userMessageId, source.answer);
+  for (const entry of source.answers ?? []) {
+    if (entry?.userMessageId && typeof entry.content === 'string') answerByUser.set(entry.userMessageId, entry.content);
+  }
   const edges = new Set(encounters.map(e => `${e.scenario_id}:${e.method_id ?? ''}`));
   const seen = new Set();
-  const publicAnswers = [source.answer, ...(source.context ?? []).filter(message => message.role === 'assistant').map(message => message.content)].filter(value => typeof value === 'string');
-  const matchEvidence = publicEvidenceMatcher(publicAnswers);
   return routes.map((route, routeIndex) => {
     const anchor = route.user_message_id;
     if (!users.has(anchor) || !Number.isInteger(route.question_index) || route.question_index < 1 || route.question_index > 12) throw new Error('本题路径来源无效。');
     const key = `${anchor}:${route.question_index}`;
     if (seen.has(key)) throw new Error('本题路径重复。');
     seen.add(key);
+    // 这条路径的证据范围：它声称归属的那道题的解答，加上当前这条回答。
+    // 追问时 AI 返回该题更新后的完整 paths，原题步骤的证据在原题回答里、新增步骤的证据在当前回答里，
+    // 两者都要认；而 context 里别的题的回答一律不算，避免一道题的路径引用另一道题的解法。
+    const matchEvidence = publicEvidenceMatcher([answerByUser.get(anchor), source.answer].filter(value => typeof value === 'string'));
     function validateSteps(steps, pathIndex = 0) {
       if (!Array.isArray(steps) || !steps.length || steps.length > 16) throw new Error('本题路径步骤无效。');
       return steps.map((step, stepIndex) => {

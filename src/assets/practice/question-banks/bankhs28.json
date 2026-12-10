@@ -1207,7 +1207,7 @@
       "routes": [
         {
           "id": "r-cosine-symmetry",
-          "summary": "由 $PC=PD$ 定出 $P$ 在 $CD$ 中垂面内，余弦定理求 $PA$ 后由对称得 $PB$，再用面积公式",
+          "summary": "由 $PC=PD$ 定出 $P$ 在 $CD$ 中垂面内，用余弦定理求 $PA$，再由对称求 $PB$，最后用面积公式",
           "steps": [
             {
               "scenarioId": "S.hs_geom.volume",
@@ -1238,7 +1238,7 @@
         },
         {
           "id": "r-drop-height",
-          "summary": "余弦定理得 $PB$ 后，在 $\\triangle PBC$ 中作高 $PH\\perp BC$，用底乘高求面积",
+          "summary": "用余弦定理求 $PB$ 后，在 $\\triangle PBC$ 中作高 $PH\\perp BC$，用底乘高求面积",
           "steps": [
             {
               "scenarioId": "S.hs_geom.volume",
@@ -1269,7 +1269,7 @@
         },
         {
           "id": "r-wrong-angle",
-          "summary": "把 $\\angle PCA$ 误当作 $\\angle PCB$，直接用两边夹角算面积",
+          "summary": "把 $\\angle PCA$ 当作 $\\angle PCB$，直接用两边夹角算面积",
           "steps": [
             {
               "scenarioId": "S.hs_geom.volume",
@@ -1370,15 +1370,15 @@
       "options": [
         {
           "id": "r-drop-height",
-          "name": "余弦定理得 $PB$ 后，在 $\\triangle PBC$ 中作高 $PH\\perp BC$，用底乘高求面积"
+          "name": "用余弦定理求 $PB$ 后，在 $\\triangle PBC$ 中作高 $PH\\perp BC$，用底乘高求面积"
         },
         {
           "id": "r-wrong-angle",
-          "name": "把 $\\angle PCA$ 误当作 $\\angle PCB$，直接用两边夹角算面积"
+          "name": "把 $\\angle PCA$ 当作 $\\angle PCB$，直接用两边夹角算面积"
         },
         {
           "id": "r-cosine-symmetry",
-          "name": "由 $PC=PD$ 定出 $P$ 在 $CD$ 中垂面内，余弦定理求 $PA$ 后由对称得 $PB$，再用面积公式"
+          "name": "由 $PC=PD$ 定出 $P$ 在 $CD$ 中垂面内，用余弦定理求 $PA$，再由对称求 $PB$，最后用面积公式"
         }
       ],
       "questionKey": "a671a1ce4aac31b31c8bfafc49dea8be09844119656b3184374d87c2da7ce1ab",
@@ -1440,7 +1440,7 @@
         },
         {
           "id": "r-forget-third",
-          "summary": "求出半径后按圆柱体积公式算圆锥体积，漏掉 $\\frac{1}{3}$",
+          "summary": "求出半径后按圆柱体积公式计算圆锥体积",
           "steps": [
             {
               "scenarioId": "S.hs_geom.volume",
@@ -1551,7 +1551,7 @@
         },
         {
           "id": "r-forget-third",
-          "name": "求出半径后按圆柱体积公式算圆锥体积，漏掉 $\\frac{1}{3}$"
+          "name": "求出半径后按圆柱体积公式计算圆锥体积"
         },
         {
           "id": "r-radius-first",
@@ -1631,7 +1631,7 @@
         },
         {
           "id": "r-angle-misread",
-          "summary": "把母线与底面所成角误当作母线与高的夹角，导致高与半径互换",
+          "summary": "把母线与底面所成角当作母线与高的夹角，导致高与半径互换",
           "steps": [
             {
               "scenarioId": "S.hs_geom.volume",
@@ -1748,7 +1748,7 @@
       "options": [
         {
           "id": "r-angle-misread",
-          "name": "把母线与底面所成角误当作母线与高的夹角，导致高与半径互换"
+          "name": "把母线与底面所成角当作母线与高的夹角，导致高与半径互换"
         },
         {
           "id": "r-area-slant",

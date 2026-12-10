@@ -182,7 +182,7 @@ export default function Settings({ onClose }) {
               <span>清除预览足迹</span>
             </button>
           </div>
-          <p className="field-hint muted">仅用于预览知识库结构：写入可识别的预览足迹，不改掌握度，也不产生会话；可随时清除。</p>
+          <p className="field-hint muted">仅用于预览知识库结构：写入可识别的预览足迹，不产生会话；可随时清除。</p>
         </section>
 
         <section className="settings-group" aria-labelledby={`${id}-subject`}>
@@ -237,7 +237,7 @@ export default function Settings({ onClose }) {
       <ConfirmDialog
         open={confirmClear}
         title="清空所有数据？"
-        description="将清空本机的会话、原图、作答记录、收藏、个人易错点和模型配置，回到首启界面。App 内置题库保留；此前的练习次数和进度会清零。"
+        description="将清空本机的会话、原图、作答记录、收藏、个人易错点和模型配置，回到首启界面。App 内置题库保留；此前的练习记录会清零。"
         confirmLabel="清空所有数据"
         danger
         onCancel={() => setConfirmClear(false)}

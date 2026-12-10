@@ -543,7 +543,7 @@ function Ask({ active = true }) {
       <form className="composer" onSubmit={submit} aria-label={editing ? '编辑消息' : answering ? '聊天练习作答' : '题目输入'}>
         {busy && thinkingOn && <div className="composer-hint">切后台可能会中断，稍等它说完</div>}
         {bankOffer && <div className="composer-bank-offer">
-          <span className="muted">题库题更难，做完记掌握度</span>
+          <span className="muted">题库题更难，做完会记入练习记录</span>
           <button type="button" className="button button-secondary" disabled={busy || blocked} onClick={() => {
             const text = draft
             updateDraft(''); setPickerOpen(false)

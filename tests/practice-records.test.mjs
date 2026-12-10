@@ -5,6 +5,8 @@ import initSqlJs from 'sql.js';
 import { DatabaseEngine } from '../src/core/db/engine.js';
 import { fingerprintQuestion } from '../src/core/mastery/fingerprint.js';
 
+// 熟练度系统已废除：这里只验证做题记录、足迹和备份恢复仍然可靠，
+// 不再断言 mastery 状态、success_count 或 practice_credit 凭证。
 const SQL = await initSqlJs();
 const schemaSql = await readFile(new URL('../src/core/db/schema.sql', import.meta.url), 'utf8');
 const methodId = 'M.lhopital', scenarioId = 'S.limit.0over0';
@@ -52,24 +54,30 @@ test('deleting chat during generation leaves a resumable failed round rather tha
   assert.equal(engine.loadActivePractice().generationStatus,'failed');
   assert.ok((await engine.advancePracticeItem(run.id,run.items[0].id)).finishedAt);engine.close();
 });
-test('real SQLite practice separates recognition/execution, credits a question once, and requires distinct faces', async () => {
+test('做题记录保留每次尝试和足迹，但不再写入 mastery 或 practice_credit', async () => {
   const { engine, items } = await setup();
   const run = await engine.createPracticeRun({ scenarioId, methodId, items });
   for (const item of run.items) await engine.gradePracticeItem(run.id, item.id, selection);
+  // 同一题再次作答仍会追加尝试记录，只是不再产生「独立成功凭证」。
   await engine.gradePracticeItem(run.id, run.items[0].id, selection);
-  let mastery = engine.loadTrail().mastery;
-  assert.equal(mastery.find((row) => row.targetType === 'scenario').state, 'mastered');
-  assert.equal(mastery.find((row) => row.targetType === 'scenario').successCount, 3);
-  assert.equal(mastery.find((row) => row.targetType === 'method').successCount, 0);
-  for (const item of run.items.slice(0,2)) await engine.gradePracticeItem(run.id, item.id, steps);
-  assert.equal(engine.loadTrail().mastery.find((row) => row.targetType === 'method').state, 'mastered');
-  await engine.gradePracticeItem(run.id, run.items[2].id, { ...steps, assessment: { ...steps.assessment, outcome: 'wrong' } });
-  mastery = engine.loadTrail().mastery.find((row) => row.targetType === 'method');
-  assert.equal(mastery.state, 'consolidating'); assert.equal(mastery.successCount, 1); assert.equal(mastery.faces.length, 2);
+  const repeated = engine.loadPracticeItem(run.items[0].id);
+  assert.equal(repeated.answer.outcome, 'right');
+  assert.equal(repeated.answer.attemptHistory.length, 2);
+  assert.equal(repeated.answer.attemptCounts.selection, 2);
+  assert.deepEqual(engine.loadTrail().mastery, []);
+  assert.equal(engine.db.exec('SELECT count(*) FROM mastery')[0].values[0][0], 0);
+  assert.equal(engine.db.exec('SELECT count(*) FROM practice_credit')[0].values[0][0], 0);
+  // 足迹仍然记录「这道题碰过哪些情景-方法边」。
   assert.ok(engine.loadTrail().encounters.some((row) => row.practiceItemId && row.question));
+  for (const item of run.items.slice(0, 2)) await engine.gradePracticeItem(run.id, item.id, steps);
+  const executed = engine.loadPracticeItem(run.items[1].id).answer;
+  assert.equal(executed.attemptHistory.length, 2);
+  assert.equal(executed.attemptHistory.at(-1).outcome, 'right');
+  assert.equal(executed.attemptHistory.at(-1).independent, true);
+  assert.deepEqual(engine.loadTrail().mastery, []);
   engine.close();
 });
-test('revealing a solution preserves counts and prevents later independent credit, including after export/import', async () => {
+test('揭示答案后仍保留作答与尝试历史，后续尝试标记为非独立', async () => {
   const { engine, items } = await setup();
   const run = await engine.createPracticeRun({ scenarioId, methodId, items });
   await engine.gradePracticeItem(run.id, run.items[0].id, steps);
@@ -78,7 +86,12 @@ test('revealing a solution preserves counts and prevents later independent credi
   const candidate = await engine.prepareImport(await engine.exportDatabase());
   await engine.commitImport(candidate.token);
   await engine.gradePracticeItem(run.id, run.items[1].id, steps);
-  assert.equal(engine.loadTrail().mastery.find((row) => row.targetType === 'method').successCount, 1);
-  assert.equal(engine.loadPracticeItem(run.items[1].id).answer.revealed, true);
+  const restored = engine.loadPracticeItem(run.items[1].id);
+  assert.equal(restored.answer.revealed, true);
+  assert.equal(restored.answer.attemptHistory.length, 1);
+  assert.equal(restored.answer.attemptHistory[0].independent, false);
+  assert.equal(restored.answer.attemptHistory[0].revealed, true);
+  assert.match(restored.answer.feedback, /这题已看过答案/);
+  assert.deepEqual(engine.loadTrail().mastery, []);
   engine.close();
 });

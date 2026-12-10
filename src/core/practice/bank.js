@@ -20,7 +20,7 @@ function findLocalTarget(target, targets) {
 
 // Practice choices contain summaries, not question arrays. Recover the exact
 // installed pool before crossing the Worker boundary; only this pool travels.
-export async function prepareLocalPracticeInput(target, skeleton, level = 'single', history = []) {
+export async function prepareLocalPracticeInput(target, skeleton, level = 'multi', history = []) {
   const { preparedRouteTargets } = await loadRouteBank();
   const preparedTarget = findLocalTarget(target, preparedRouteTargets);
   if (!preparedTarget) return null;
@@ -30,12 +30,11 @@ export async function prepareLocalPracticeInput(target, skeleton, level = 'singl
     items, localPrepared: true, preparedTarget };
 }
 
-export async function prepareLocalRound(target, skeleton, level = 'single', history = []) {
+export async function prepareLocalRound(target, skeleton, level = 'multi', history = []) {
   const { preparedRouteTargets } = await loadRouteBank();
   const group = findLocalTarget(target, preparedRouteTargets);
   if (!group) return null;
-  // Keep original mother identities stable across levels and presentations so
-  // replay cannot produce another independent mastery credit.
+  // 保持母题身份稳定，让做题历史能认出这是同一道题；熟练度凭证已废除。
   const items = await Promise.all(group.questions.map((question) => prepareRouteQuestion(question, skeleton, level)));
   const usage = new Map();
   for (const entry of history) {

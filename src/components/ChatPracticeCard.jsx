@@ -28,7 +28,7 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
     return onDatabaseChange(({ method }) => { if (['gradePracticeItem', 'revealPracticeItem', 'recordPracticeHint', 'finishChatPractice', 'setPracticeReview', 'disputePracticeItem'].includes(method)) state.load(itemId); });
   }, [itemId, state.load, dataOperation, learnerId]);
   if (!item) return <p className="muted" role="status">{state.errors[itemId] || '正在读取题库练习…'}</p>;
-  const q = item.question, learning = q.metadata?.learning, multi = q.selectionMode === 'multi';
+  const q = item.question, learning = q.metadata?.learning;
   const disabled = Boolean(busy || dataOperation), finished = Boolean(item.finishedAt);
   // 来源标题：三条入口出来的卡不再都叫"试一道类似题"。
   const origin = learning?.reviewId ? '接着上次练习'
@@ -74,12 +74,12 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
     <p className="chat-practice-caption muted"><span>{origin}{finished ? ' · 已结束' : ''}</span><button type="button" className="practice-text-button chat-practice-collapse" onClick={() => setOpen(false)}>收起</button></p>
     <MathMarkdown>{q.metadata?.bankId ? reviewedMathMarkdown(q.question) : q.question}</MathMarkdown>
     {learning?.changedCondition && !learning?.reviewId && <p className="muted field-hint">{learning.changedCondition}</p>}
-    {q.metadata?.reviewStatus === 'model_unverified' && <p className="muted field-hint">AI 变式草稿，尚未人工核对；本题作答不计入掌握度。</p>}
+    {q.metadata?.reviewStatus === 'model_unverified' && <p className="muted field-hint">AI 变式草稿，尚未人工核对。</p>}
     {!finished && <>
       <p className="chat-practice-prompt">{learning ? '先写出关键变形即可。没思路时可以看提示，也可以先选路线。' : selectionPrompt(q)}</p>
       {routesVisible && <div className="chat-practice-options">{q.options.map((option, i) => <label key={option.id} className={selected.includes(option.id) ? 'is-selected' : ''}>
-        <input type={multi ? 'checkbox' : 'radio'} value={option.id} name={`chat-route-${itemId}`} disabled={disabled} checked={selected.includes(option.id)}
-          onChange={() => setSelected(multi ? selected.includes(option.id) ? selected.filter(id => id !== option.id) : [...selected, option.id] : [option.id])} />
+        <input type="checkbox" value={option.id} name={`chat-route-${itemId}`} disabled={disabled} checked={selected.includes(option.id)}
+          onChange={() => setSelected(selected.includes(option.id) ? selected.filter(id => id !== option.id) : [...selected, option.id])} />
         <span>{String.fromCharCode(65 + i)}.</span><MathMarkdown>{option.name}</MathMarkdown>
       </label>)}</div>}
       <div className="chat-practice-actions">
@@ -108,7 +108,7 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
       {onAnother && <button type="button" className="practice-text-button" disabled={disabled || anotherBusy} onClick={() => another()}>{anotherBusy ? '正在找题…' : finished ? '再练一道' : '再选一道'}</button>}
       {onAnother && <button type="button" className="practice-text-button" disabled={disabled} onClick={() => useAppStore.getState().setActiveArea('practice')}>换个方向</button>}
     </div>
-    {anotherError && <p className="muted field-hint" role="status">{anotherError}{anotherCanAi && <button type="button" className="practice-text-button" disabled={disabled || anotherBusy} onClick={() => another(true)}>让 AI 编一道（不计掌握度）</button>}</p>}
+    {anotherError && <p className="muted field-hint" role="status">{anotherError}{anotherCanAi && <button type="button" className="practice-text-button" disabled={disabled || anotherBusy} onClick={() => another(true)}>让 AI 编一道</button>}</p>}
     {expanded && <><RouteReview question={q} selectedIds={item.answer?.selectedIds} revealed /><MathMarkdown>{q.solution}</MathMarkdown></>}
     {finished && <div className="chat-practice-summary" role="status"><strong>这次练习</strong><p>{summary.done}</p><p className="muted">{summary.pending}</p>
       {learning?.reviewId && (!['right', 'wrong'].includes(item.answer?.outcome) || item.answer?.disputed) && <p className="muted field-hint">这次还没有得到可用的检验结果，原复习安排仍保留，可在练习中继续。</p>}

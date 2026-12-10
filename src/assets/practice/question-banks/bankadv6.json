@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1680,7 +1715,7 @@
         },
         {
           "id": "r-radial-flux",
-          "summary": "识别梯度为径向单位向量 $\\vec e_r$，用散度的通量密度定义得 $\\frac2r$",
+          "summary": "识别梯度为径向单位向量 $\\vec e_r$，用散度的通量密度定义计算",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -1704,7 +1739,7 @@
         },
         {
           "id": "r-miss-numerator-term",
-          "summary": "只把三个 $\\frac1r$ 相加，漏掉分子求导产生的项",
+          "summary": "只把三个 $\\frac1r$ 相加",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -1807,7 +1842,7 @@
       "options": [
         {
           "id": "r-miss-numerator-term",
-          "name": "只把三个 $\\frac1r$ 相加，漏掉分子求导产生的项"
+          "name": "只把三个 $\\frac1r$ 相加"
         },
         {
           "id": "r-componentwise",
@@ -1815,7 +1850,7 @@
         },
         {
           "id": "r-radial-flux",
-          "name": "识别梯度为径向单位向量 $\\vec e_r$，用散度的通量密度定义得 $\\frac2r$"
+          "name": "识别梯度为径向单位向量 $\\vec e_r$，用散度的通量密度定义计算"
         }
       ],
       "questionKey": "1a8bee7f202cabe5f042750222ddd2fc5dc02f964119007f57f2c035f475ff07",
@@ -1891,7 +1926,7 @@
         },
         {
           "id": "r-false-path-independence",
-          "summary": "把 $\\frac{\\partial P}{\\partial y}$ 少算一项后误判路径无关，改走折线",
+          "summary": "把 $\\frac{\\partial P}{\\partial y}$ 少算一项后，改走折线",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_second_kind",
@@ -1995,7 +2030,7 @@
       "options": [
         {
           "id": "r-false-path-independence",
-          "name": "把 $\\frac{\\partial P}{\\partial y}$ 少算一项后误判路径无关，改走折线"
+          "name": "把 $\\frac{\\partial P}{\\partial y}$ 少算一项后，改走折线"
         },
         {
           "id": "r-split-exact-param",
@@ -2072,7 +2107,7 @@
         },
         {
           "id": "r-miss-potential-term",
-          "summary": "由 $u_x$ 积分后漏掉待定函数 $\\varphi(y)=y$ 的贡献",
+          "summary": "由 $u_x$ 积分后不再补待定函数 $\\varphi(y)$",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -2183,7 +2218,7 @@
         },
         {
           "id": "r-miss-potential-term",
-          "name": "由 $u_x$ 积分后漏掉待定函数 $\\varphi(y)=y$ 的贡献"
+          "name": "由 $u_x$ 积分后不再补待定函数 $\\varphi(y)$"
         }
       ],
       "questionKey": "e1a436144ee65a6fb9f77b1a5ef205bd04d60b1bd0c47e078c9594146455a157",
@@ -2259,7 +2294,7 @@
         },
         {
           "id": "r-wrong-side",
-          "summary": "把下侧误判为上侧，面积元整体反号",
+          "summary": "把下侧，面积元整体反号",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -2370,7 +2405,7 @@
       "options": [
         {
           "id": "r-wrong-side",
-          "name": "把下侧误判为上侧，面积元整体反号"
+          "name": "把下侧，面积元整体反号"
         },
         {
           "id": "r-direct-projection",
@@ -2440,7 +2475,7 @@
         },
         {
           "id": "r-forget-ds-factor",
-          "summary": "把 $\\mathrm{d}S$ 当成 $\\mathrm{d}x\\mathrm{d}y$，漏掉面积元因子",
+          "summary": "把 $\\mathrm{d}S$ 当成 $\\mathrm{d}x\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_first_kind",
@@ -2560,7 +2595,7 @@
         },
         {
           "id": "r-forget-ds-factor",
-          "name": "把 $\\mathrm{d}S$ 当成 $\\mathrm{d}x\\mathrm{d}y$，漏掉面积元因子"
+          "name": "把 $\\mathrm{d}S$ 当成 $\\mathrm{d}x\\mathrm{d}y$"
         }
       ],
       "questionKey": "a2c6637f6424fdb7cbe1c6b421010ab0d8c41fc126c326dc0c06b17b1a8243a9",
@@ -2622,7 +2657,7 @@
         },
         {
           "id": "r-forget-arc-element",
-          "summary": "把线密度直接对 $x$ 积分，忘记弧长微元 $\\mathrm{d}s$",
+          "summary": "把线密度直接对 $x$ 积分",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -2735,7 +2770,7 @@
         },
         {
           "id": "r-forget-arc-element",
-          "name": "把线密度直接对 $x$ 积分，忘记弧长微元 $\\mathrm{d}s$"
+          "name": "把线密度直接对 $x$ 积分"
         },
         {
           "id": "r-element-param-x",
@@ -2829,7 +2864,7 @@
         },
         {
           "id": "r-wrong-y-partial",
-          "summary": "对 $Q$ 关于 $y$ 求导时把 $f(x)$ 误当成 $f'(x)$",
+          "summary": "对 $Q$ 关于 $y$ 求导时把 $f(x)$ 当成 $f'(x)$",
           "steps": [
             {
               "scenarioId": "S.line_surface.gauss_theorem",
@@ -2941,7 +2976,7 @@
         },
         {
           "id": "r-wrong-y-partial",
-          "name": "对 $Q$ 关于 $y$ 求导时把 $f(x)$ 误当成 $f'(x)$"
+          "name": "对 $Q$ 关于 $y$ 求导时把 $f(x)$ 当成 $f'(x)$"
         }
       ],
       "questionKey": "96b92c13b7c6485d3520046e2dde0452f6ea4e0f8a5330a9e17c946513dd4341",
@@ -3204,7 +3239,7 @@
         },
         {
           "id": "r-drop-dz-term",
-          "summary": "误以为平面 $z=y$ 上 $z$ 是常数、$\\mathrm{d}z=0$，丢掉 $xz\\,\\mathrm{d}z$ 项",
+          "summary": "以为平面 $z=y$ 上 $z$ 是常数、$\\mathrm{d}z=0$，丢掉 $xz\\,\\mathrm{d}z$ 项",
           "steps": [
             {
               "scenarioId": "S.line_surface.stokes_theorem",
@@ -3323,7 +3358,7 @@
       "options": [
         {
           "id": "r-drop-dz-term",
-          "name": "误以为平面 $z=y$ 上 $z$ 是常数、$\\mathrm{d}z=0$，丢掉 $xz\\,\\mathrm{d}z$ 项"
+          "name": "以为平面 $z=y$ 上 $z$ 是常数、$\\mathrm{d}z=0$，丢掉 $xz\\,\\mathrm{d}z$ 项"
         },
         {
           "id": "r-stokes-plane-side",

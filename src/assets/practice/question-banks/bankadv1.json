@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1509,7 +1544,7 @@
         },
         {
           "id": "r-drop",
-          "summary": "把两个根式都换成 $x$，直接相减得 $0$",
+          "summary": "把两个根式都换成 $x$ 后相减",
           "steps": [
             {
               "scenarioId": "S.limit.inf_minus_inf",
@@ -1641,7 +1676,7 @@
       "options": [
         {
           "id": "r-drop",
-          "name": "把两个根式都换成 $x$，直接相减得 $0$"
+          "name": "把两个根式都换成 $x$ 后相减"
         },
         {
           "id": "r-rationalize",
@@ -2083,7 +2118,7 @@
         },
         {
           "id": "r-false-continuity",
-          "summary": "由 $g(x)\\to0$ 误判 $g$ 在 $0$ 处连续",
+          "summary": "由 $g(x)\\to0$",
           "steps": [
             {
               "scenarioId": "S.limit.infinitesimal_order",
@@ -2194,7 +2229,7 @@
         },
         {
           "id": "r-false-continuity",
-          "name": "由 $g(x)\\to0$ 误判 $g$ 在 $0$ 处连续"
+          "name": "由 $g(x)\\to0$"
         },
         {
           "id": "r-equiv",
@@ -2267,7 +2302,7 @@
         },
         {
           "id": "r-miss-point",
-          "summary": "斜率算对但把切点误算成原点",
+          "summary": "斜率算对但把切点写成原点",
           "steps": [
             {
               "scenarioId": "S.deriv.tangent_normal",
@@ -2378,7 +2413,7 @@
       "options": [
         {
           "id": "r-miss-point",
-          "name": "斜率算对但把切点误算成原点"
+          "name": "斜率算对但把切点写成原点"
         },
         {
           "id": "r-param",
@@ -2448,7 +2483,7 @@
         },
         {
           "id": "r-root-power",
-          "summary": "把 $n$ 次根误当成 $n$ 次幂",
+          "summary": "把 $n$ 次根当成 $n$ 次幂",
           "steps": [
             {
               "scenarioId": "S.limit.n_term_sum",
@@ -2574,7 +2609,7 @@
         },
         {
           "id": "r-root-power",
-          "name": "把 $n$ 次根误当成 $n$ 次幂"
+          "name": "把 $n$ 次根当成 $n$ 次幂"
         }
       ],
       "questionKey": "f97f02d90ba670fa2d1f5531ca405fdbb466e97b3dcd6799b7976121b838d3cd",
@@ -2817,7 +2852,7 @@
         },
         {
           "id": "r-sign-miss",
-          "summary": "套高阶导公式时漏掉 $(-1)^{n}$",
+          "summary": "套高阶导公式时不写 $(-1)^{n}$",
           "steps": [
             {
               "scenarioId": "S.deriv.higher_order",
@@ -2954,7 +2989,7 @@
         },
         {
           "id": "r-sign-miss",
-          "name": "套高阶导公式时漏掉 $(-1)^{n}$"
+          "name": "套高阶导公式时不写 $(-1)^{n}$"
         }
       ],
       "questionKey": "09b256cddf4d0bf79d5c0e3ce36b709f60928fc37256e5baff390625120d9207",
@@ -3222,7 +3257,7 @@
         },
         {
           "id": "r-low-order",
-          "summary": "只把对数展开到一阶，误以为已够用",
+          "summary": "只把对数展开到一阶，以为已够用",
           "steps": [
             {
               "scenarioId": "S.limit.inf_minus_inf",
@@ -3394,7 +3429,7 @@
         },
         {
           "id": "r-low-order",
-          "name": "只把对数展开到一阶，误以为已够用"
+          "name": "只把对数展开到一阶，以为已够用"
         },
         {
           "id": "r-taylor",
@@ -3635,7 +3670,7 @@
         },
         {
           "id": "r-equivalent",
-          "summary": "把 \\\\to\\\\infty$ 当成 \\\\to0$，用 $\\\\sin x\\\\sim x$ 得到 1",
+          "summary": "把 \\\\to\\\\infty$ 当成 \\\\to0$，用 $\\\\sin x\\\\sim x$",
           "steps": [
             {
               "scenarioId": "S.limit.bounded_times_zero",
@@ -3734,7 +3769,7 @@
         },
         {
           "id": "r-equivalent",
-          "name": "把 \\\\to\\\\infty$ 当成 \\\\to0$，用 $\\\\sin x\\\\sim x$ 得到 1"
+          "name": "把 \\\\to\\\\infty$ 当成 \\\\to0$，用 $\\\\sin x\\\\sim x$"
         },
         {
           "id": "r-squeeze",

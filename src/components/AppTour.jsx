@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { useAppStore } from '../store/appStore.js';
 import { clearPendingGuide } from '../core/onboarding/questionPool.js';
 
@@ -34,122 +35,54 @@ const state = () => useAppStore.getState();
 const messages = () => state().conversations.find((one) => one.id === state().currentConversationId)?.messages ?? [];
 const userCount = () => messages().filter((message) => message.role === 'user').length;
 
-// 收掉"上一步自己打开的东西"。只点它自己的关闭按钮，绝不替用户点这一步的目标：
-// 推进仍然只靠事件（done），这里清的是引导自己制造的展开态。
-const dismiss = (selector) => {
-  const node = document.querySelector(selector);
-  if (node instanceof HTMLElement) node.click();
-};
-
-// 每一步只做一件事：指着一个真实控件说一句话，等用户真的做。
-// kind='action' 没有"下一步"按钮——事件到了才走；kind='note' 只是旁注，
-// 用户看完点"继续"，不逼他做任何动作。
+// 引导只讲"不教就会漏掉核心价值"的四件事：发题、看路径、放进足迹、看懂足迹的链。
+// 设置页、附件、收藏、版本、色温这些要么通用、要么低频，一律不再进入首启。
+// 每一步都带 area：用户滑去别的分区时，提示自动静默，不追着他跑。
 const STEPS = [
   {
-    id: 'send', kind: 'action', target: '.composer .send-button',
-    title: '把这道题发出去',
-    body: '输入框里是一道示例题，不用改，点右边的发送。',
-    note: '思考模式已经打开了，它会多想一会儿。这期间退出，这次回答就没了。',
-    // 从设置里重看引导时没有预置题面，这一步的说法要换。
-    plain: { body: '先发一道你自己的题，我们边走边看。', note: '答题期间退出，这次回答就没了。' },
-    waiting: '还没发出去。看看输入框下面那行提示，再点一次发送。',
+    id: 'send', kind: 'action', area: 'ask', target: '.composer .send-button', place: 'above',
+    title: '把这道示例题发出去',
+    body: '输入框里已经放好一道题，点右边的发送就行。',
+    plain: { body: '先发一道你自己的题，我们边走边看。' },
+    waiting: '点右下角的发送按钮，这道示例题就发出去了。',
+    pill: '发一道示例题',
     done: (base) => userCount() > base.users || state().streamingCount > 0,
   },
   {
-    id: 'attach', kind: 'action', target: 'button[aria-label="添加附件"]',
-    title: '趁它还在想，看看图怎么进来',
-    body: '点这个 ＋：最近图片、拍照、相册、文件都在这儿。选中图片后还能点一下裁切。',
-    note: '这张图只是看看效果，不会跟着这道题发出去。',
-    // 面板是这一步打开的，看完就该收：它长在答案下面，不收会盖住第 4 步要点的
-    // 「在足迹中定位」（4.3.2 实机反馈：第二步没收，第三步就整块被挡住）。
-    // 只清演示附件，面板先留着：用户刚点开就被收掉会莫名其妙（尤其首次还要过一道
-    // 系统相册权限，弹窗回来一看面板没了）。面板在下一步收尾时再关。
-    leave: () => {
-      document.querySelectorAll('.composer-attachments [aria-label^="移除"]').forEach((node) => node.click());
-    },
-    done: () => Boolean(document.querySelector('#attachment-panel.is-open')),
-  },
-  {
-    // 气泡放上方：点开之后路径卡片是往下长的，气泡压在下方正好盖住第 4 步的按钮。
-    id: 'routes', kind: 'action', target: '.answer-learning .question-route-toggle', place: 'above',
+    // 气泡放上方：路径卡片是往下长的，气泡压在下方正好盖住下一步的按钮。
+    id: 'routes', kind: 'action', area: 'ask', target: '.answer-learning .question-route-toggle', place: 'above',
     title: '答案下面这一条，是这道题的路径',
-    body: '它把题归进一个情景，再往下串方法。点开看看。',
-    waiting: '它还在写。写完这里就会出现「查看本题路径」，到时候再点。',
-    // 面板留到这一步收尾：附件面板占着屏幕下半部分，第 4 步的「在足迹中定位」会被它压住。
-    leave: () => dismiss('#attachment-panel.is-open [aria-label="关闭附件面板"]'),
+    body: '它把这题归进一个情景，再往下串方法。点开看看。',
+    waiting: '答案写完这里会多出「查看本题路径」，到时候点开就行。',
+    pill: '答案写完，点开本题路径',
     done: () => Boolean(document.querySelector('.answer-learning .question-route-toggle[aria-expanded="true"]')),
   },
   {
-    id: 'locate', kind: 'action', target: '.question-route-locate',
+    id: 'locate', kind: 'action', area: 'ask', target: '.question-route-locate',
     title: '把它放进足迹',
     body: '点这个，这道题走过的路就记进足迹，以后还能找回来。',
+    pill: '把这道题放进足迹',
     done: (base) => state().activeArea === 'trail' && Boolean(state().trailFocus) && state().trailFocus !== base.trailFocus,
   },
   {
-    id: 'trail-forward', kind: 'note', target: '.trail-outline',
+    // 用户点「在足迹中定位」后已经站在足迹页了，这一步只补一句心智模型。
+    id: 'trail', kind: 'note', area: 'trail', target: '.trail-outline', place: 'below',
     title: '足迹是长出来的，不是搜出来的',
-    body: '一个情景往下接方法，方法再落到新的情景。复习就从这条链上找，顶部「足迹」随时能回来。',
-  },
-  {
-    id: 'trail-reverse', kind: 'note', target: '.trail-row.trail-title',
-    title: '反过来也走得通',
-    body: '按住这个情景不放，能看它的定义；点它一下展开，往下就是这道题用到的方法，方法还会出现在别的情景里。',
-  },
-  {
-    // 这一步由引导代劳切页：第 6 步刚让用户长按看过情景，再让他去点顶部标签是多一步，
-    // 而且顶部标签在遮罩洞里很难点准（4.3.2 实机反馈）。所以进来就切过去，只做旁注。
-    id: 'practice', kind: 'note', target: '#tab-practice',
-    title: '练习在这里，已经给你切过来了',
-    body: '同一道题的思路，在练习页会变成题：先挑一条走得通的链，再动手算。',
-    enter: () => state().setActiveArea('practice'),
-  },
-  {
-    id: 'practice-note', kind: 'note', block: true,
-    title: '练习考的是"选得对"',
-    body: '它先让你在几种方案里挑出一条走得通的链，再让你动手算。算错不清零，看过答案不算功。',
-  },
-  {
-    id: 'drawer', kind: 'action', target: 'button[aria-label="历史与设置"]',
-    title: '对话都在左上角',
-    body: '点这里展开所有对话。长按其中一条能改标题、删除。',
-    done: () => state().drawerOpen,
-  },
-  {
-    id: 'settings', kind: 'action', target: '.drawer-settings',
-    title: '设置也在里面',
-    body: '点「设置」进去，最后几件事都在那。',
-    waiting: '抽屉被关掉了。点左上角那三条杠，抽屉就回来了。',
-    done: () => state().route === 'settings',
-  },
-  {
-    id: 'subject', kind: 'note', target: '[aria-labelledby$="-subject"] .settings-group-title',
-    title: '教材换了就在这里换',
-    body: '换学科，知识骨架、题库和讲解口吻会一起换；两个学科的数据分开存，不会混。',
-  },
-  {
-    id: 'version', kind: 'action', target: '.settings-about-summary', place: 'above',
-    title: '检查和更新都藏在这里',
-    body: '点开「版本」，能看到当前版本，也能检查更新。',
-    done: () => Boolean(document.querySelector('.settings-about .fold.is-open')),
-  },
-  {
-    id: 'update', kind: 'note', target: '.settings-about-details button',
-    title: '有新版本会给你下载地址',
-    body: '「检查更新」拿到新版本后，这里会多出一行下载入口。',
-    waiting: '「版本」又收起来了。先点一下它，把这一栏展开。',
-  },
-  {
-    id: 'temperature', kind: 'action', target: '[data-theme-value="light"]',
-    title: '按住「浅色」，纸面可以调温',
-    body: '按住不放，会打开色温。偏冷偏暖自己定，拖动就预览，自动保存。',
-    note: '这一步之后引导就结束了——刚才那几屏都是真实操作，数据不会被留下来。',
-    done: () => Boolean(document.querySelector('.light-temperature-dialog')),
+    body: '一个情景往下接方法，方法再落到新的情景。复习就从这条链上找。',
+    note: '引导到这里就结束了——刚才那道题和它的记录会被清掉。',
+    pill: '足迹是怎么长出来的',
   },
 ];
 
 const PAD = 8;
 const CALLOUT_WIDTH = 300;
 const CALLOUT_GAP = 12;
+// 目标 8 秒没等到、用户也没动手，就把气泡缩成底部胶囊：
+// 不挡内容、不拦操作，等目标真的出现或用户点它时再展开。
+const COLLAPSE_MS = 8000;
+// 整段引导最多陪 5 分钟。再久就是用户自己干别的去了，
+// 留着提示反而变成幽灵，也会把示例会话一直挂在历史里。
+const EXPIRE_MS = 5 * 60 * 1000;
 
 function targetOf(step) {
   if (!step?.target) return null;
@@ -159,8 +92,8 @@ function targetOf(step) {
 const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
 
 // 气泡绝不许压在它正指的那个控件上：.tour-callout 是 pointer-events: auto，
-// 压上去就等于把那一步的按钮吃掉（第 3 步是最典型的：卡片往下长，气泡默认也在下方）。
-// 先按每步声明的方向放，放不下就换另一边，两边都压着目标时选压得少的。
+// 压上去就等于把那一步的按钮吃掉。先按每步声明的方向放，放不下就换另一边，
+// 两边都压着目标时选压得少的。
 function placeCallout(ring, height, viewport, prefer) {
   const maxLeft = Math.max(12, viewport.width - CALLOUT_WIDTH - 12);
   const maxTop = Math.max(12, viewport.height - height - 12);
@@ -187,22 +120,24 @@ function boxOf(element) {
 export default function AppTour({ onDone, startAt = 0 }) {
   const [index, setIndex] = useState(startAt);
   const [rect, setRect] = useState(null);
-  // 目标在不在页面里、滚动之后会不会变，都得跟着走，所以把"当前步骤"和
-  // "已滚过哪一步"放进 ref：轮询和订阅回调里读到的必须是最新值。
+  // 用户当前所在分区。引导只在"这一步所属的分区"里出现，
+  // 他滑去别处就静默，回来再接着显示——绝不把人拽回来。
+  const [area, setArea] = useState(() => state().activeArea);
+  const [collapsed, setCollapsed] = useState(false);
+  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  // 目标在不在页面里、滚动之后会不会变，都得跟着走，所以把"当前步骤"放进 ref：
+  // 轮询和订阅回调里读到的必须是最新值。
   const indexRef = useRef(startAt);
   indexRef.current = index;
   // 每一步最多滚 3 次：一次可能落在"页面还在长高"的中间态，滚完目标仍在遮挡里。
   const scrollTriesRef = useRef({ index: -1, count: 0 });
   const calloutRef = useRef(null);
   const [calloutHeight, setCalloutHeight] = useState(200);
-  // 目标迟迟不出现（模型慢、断线、这题没命中路径）时，得让人知道"可以跳过"，
-  // 否则画面停在那里，看起来像卡死了。
-  const [stalled, setStalled] = useState(false);
-  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const advanceGuard = useRef(0);
   const finishedRef = useRef(false);
 
   const step = STEPS[index];
+  const inArea = area === step.area;
 
   // 引导开始那一刻的基线：只认"这次引导之后发生的事"。
   // 否则从设置里重看引导时，历史会话里早就有用户消息，第一步会瞬间跳过。
@@ -210,12 +145,13 @@ export default function AppTour({ onDone, startAt = 0 }) {
   const guidedRef = useRef(Boolean(state().guidedComposer));
   const guidedIdRef = useRef(state().currentConversationId);
 
-  // 目标可能在折叠线以下，也可能要等回答写完才挂出来。所以测量不能只在挂载时
-  // 跑几十帧就停——"查看本题路径"这类控件是几十秒后才出现的，那时早就没有
-  // 画面循环了。测量和事件判定放在同一条 160ms 的循环里，才不会出现
-  // "该亮的地方一直不亮，用户只能自己猜着点"。
+  // 目标可能在折叠线以下，也可能要等回答写完才挂出来。测量和事件判定放在
+  // 同一条 160ms 的循环里，才不会出现"该亮的地方一直不亮，用户只能自己猜着点"。
   const measure = useCallback(() => {
-    const element = targetOf(STEPS[indexRef.current]);
+    const current = STEPS[indexRef.current];
+    // 不在这一步的分区就别测、也别滚：用户正在别处操作，动他的视口很粗暴。
+    if (state().activeArea !== current?.area) { setRect(null); return; }
+    const element = targetOf(current);
     const box = boxOf(element);
     if (!box) { setRect(null); return; }
     // 输入框是常驻在底部的：目标落在它后面等于看不见，所以可用区要把它减掉。
@@ -250,17 +186,16 @@ export default function AppTour({ onDone, startAt = 0 }) {
   }, [measure]);
 
   useEffect(() => { scrollTriesRef.current = { index: -1, count: 0 }; }, [index]);
-  // 进场钩子：把"切页面"这类事情由引导代劳，用户不必自己点到标签。
-  // 只改界面状态，不伪造点击，也不替用户完成任何需要他理解的动作。
-  useEffect(() => {
-    try { STEPS[index]?.enter?.(); } catch { /* 切页失败不该拦住引导 */ }
-  }, [index]);
   useEffect(() => { if (calloutRef.current) setCalloutHeight(calloutRef.current.offsetHeight || 200); }, [index, rect]);
+
+  // 8 秒没动作就缩成胶囊。目标从"不存在"变成"存在"时重新计时，
+  // 这样"答案写完、路径刚出现"不会立刻被收掉。
+  const hasTarget = Boolean(rect);
   useEffect(() => {
-    setStalled(false);
-    const timer = setTimeout(() => setStalled(true), 30000);
+    setCollapsed(false);
+    const timer = setTimeout(() => setCollapsed(true), COLLAPSE_MS);
     return () => clearTimeout(timer);
-  }, [index]);
+  }, [index, hasTarget]);
 
   // onDone 是父组件里的一次性回调（每次渲染都是新函数）。放进 ref 里存着，
   // finish / advance 才是稳定引用；否则每次父组件渲染都会重装一遍事件轮询。
@@ -283,16 +218,17 @@ export default function AppTour({ onDone, startAt = 0 }) {
     if (!wasGuided || !guidedId) return;
     // 引导是"真实使用"：这道题的会话、本题路径和练习卡都真写进了库，
     // 所以收尾必须真的删掉——不删就等于把一个练习用的对话塞进了历史。
-    // 但不能在设置页里删：删会话会顺手新建一个会话、把路由拉回问答区，
-    // 用户刚长按打开的色温面板会"啪"地消失。所以等到他回到问答区再删。
+    // 但不能在设置页里删：删会话会顺手新建一个会话、把路由拉回问答区。
+    // 所以最多等 14 秒（用户从设置页回来通常够用），超时就放弃删除，
+    // 绝不无限轮询、也绝不越等越久。
     let tries = 0;
     const remove = () => {
       if (useAppStore.getState().route !== 'main') {
-        if (++tries < 400) setTimeout(remove, 700);
+        if (++tries < 20) setTimeout(remove, 700);
         return;
       }
-      // deep=true：这次引导练出来的证据与掌握度也一起删掉，
-      // 否则"引导里做对一道题"会把掌握度留成真的。
+      // deep=true：这次引导产生的练习记录也一起删掉，
+      // 否则"引导里做对一道题"会留在真实学习记录里。
       Promise.resolve(useAppStore.getState().deleteConversation(guidedId, true, true)).catch(() => {})
         // 会话没了，指着它的"回到题目"焦点也要一起清掉，否则足迹顶上会留一颗
         // 点不动、也回不去的按钮。
@@ -308,15 +244,26 @@ export default function AppTour({ onDone, startAt = 0 }) {
     if (now - advanceGuard.current < 240) return;
     advanceGuard.current = now;
     if (indexRef.current >= STEPS.length - 1) { finish('done'); return; }
-    try { STEPS[indexRef.current]?.leave?.(); } catch { /* 同上：收拾失败也继续 */ }
+    try { STEPS[indexRef.current]?.leave?.(); } catch { /* 收拾失败也继续 */ }
+    setCollapsed(false);
     setIndex(indexRef.current + 1);
   }, [finish]);
 
+  // 整段引导的超时：用户自己去用了，就不再打扰他。
+  // 走 finish 而不是只清 guidedComposer：标记要落下、示例会话也要跟着删。
+  useEffect(() => {
+    const timer = setTimeout(() => finish('skipped'), EXPIRE_MS);
+    return () => clearTimeout(timer);
+  }, [index, finish]);
+
   // 事件驱动：不是"用户点了下一步"，而是"真实状态满足了才走"。
-  // 生成失败、断线、路径还没出来，都停在原地等——用户重试成功后事件照样会来。
+  // 但它只是三条推进路径之一：用户也可以点「知道了」直接过，
+  // 或者干脆不管——8 秒后提示自己缩成胶囊，不挡任何操作。
   useEffect(() => {
     const check = () => {
       measure();
+      const nextArea = state().activeArea;
+      setArea((prev) => (prev === nextArea ? prev : nextArea));
       const current = STEPS[indexRef.current];
       if (!current?.done) return;
       let done = false;
@@ -337,41 +284,43 @@ export default function AppTour({ onDone, startAt = 0 }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [finish]);
 
+  // 不在这一步的分区：整个引导静默（不是结束），等用户自己滑回来。
+  if (!inArea) return null;
+
   const ring = rect ? { left: rect.x - PAD, top: rect.y - PAD, width: rect.w + PAD * 2, height: rect.h + PAD * 2 } : null;
   const plain = guidedRef.current ? null : step.plain;
   const waiting = !rect && step.waiting;
-  const bodyText = waiting
-    ? step.waiting + (stalled ? ' 一直没出来的话，可以先跳过这一步。' : '')
-    : (plain?.body ?? step.body);
+  const bodyText = waiting ? step.waiting : (plain?.body ?? step.body);
   const noteText = plain?.note ?? step.note;
   const placement = placeCallout(ring, calloutHeight, viewport, step.place);
-
-  // 四块边条围出那个洞：洞里的控件是真的能点的，其余地方照样挡住误点。
-  // 整块遮罩会连用户该点的东西一起吞掉——这正是旧引导"只能看、不能做"的根因。
-  const bands = ring ? [
-    { key: 'top', style: { left: 0, top: 0, right: 0, height: Math.max(0, ring.top) } },
-    { key: 'bottom', style: { left: 0, top: ring.top + ring.height, right: 0, bottom: 0 } },
-    { key: 'left', style: { left: 0, top: ring.top, width: Math.max(0, ring.left), height: ring.height } },
-    { key: 'right', style: { left: ring.left + ring.width, top: ring.top, right: 0, height: ring.height } },
-  ] : [];
+  const last = index >= STEPS.length - 1;
 
   return <div className="tour-root">
-    {bands.map((band) => <div key={band.key} className="tour-mask" style={band.style} aria-hidden="true" />)}
-    {/* 没有聚光环、又标了 block 的步骤：只讲不动。练习那一步如果放任整页可点，
-        用户顺手开一轮真练习，那一轮跟会话没有关联，收尾删不掉。 */}
-    {!ring && step.block && <div className="tour-mask" style={{ inset: 0 }} aria-hidden="true" />}
+    {/* 只有一圈描边 + 四周压暗（box-shadow 铺满屏幕），整层 pointer-events: none。
+        这样视觉上仍然聚焦目标，但页面任何地方都能点、能滑——不拦路。 */}
     {ring && <div className="tour-ring" style={ring} aria-hidden="true" />}
-    <div className="tour-callout" ref={calloutRef} role="dialog" aria-labelledby="tour-title" style={placement}>
-      <p className="tour-progress">第 {index + 1} / {STEPS.length} 步</p>
-      <h2 id="tour-title">{step.title}</h2>
-      <p className="tour-body">{bodyText}</p>
-      {noteText && <p className="tour-note">{noteText}</p>}
-      <div className="tour-actions">
-        <button type="button" className="practice-text-button" onClick={() => finish('skipped')}>跳过</button>
-        {step.kind === 'note'
-          ? <button type="button" className="button button-primary" onClick={advance}>继续</button>
-          : <span className="tour-waiting muted" role="status">{rect ? '等你动手' : '等它出现…'}</span>}
+
+    {collapsed
+      ? <div className="tour-pill">
+        <button type="button" className="tour-pill-main" onClick={() => setCollapsed(false)}>
+          <span>{step.pill || step.title}</span>
+        </button>
+        <button type="button" className="tour-pill-close" aria-label="结束引导" onClick={() => finish('skipped')}><X size={14} aria-hidden="true" /></button>
       </div>
-    </div>
+      : <div className="tour-callout" ref={calloutRef} role="dialog" aria-labelledby="tour-title" style={placement}>
+        <div className="tour-head">
+          <p className="tour-progress">第 {index + 1} / {STEPS.length} 步</p>
+          <button type="button" className="tour-close" aria-label="结束引导" onClick={() => finish('skipped')}><X size={15} aria-hidden="true" /></button>
+        </div>
+        <h2 id="tour-title">{step.title}</h2>
+        <p className="tour-body">{bodyText}</p>
+        {noteText && <p className="tour-note">{noteText}</p>}
+        <div className="tour-actions">
+          <span className="tour-hint muted">
+            {rect ? '点一下高亮的控件，或者直接点右边。' : '等它出现，或者直接点右边。'}
+          </span>
+          <button type="button" className="button button-primary" onClick={advance}>{last ? '完成' : '知道了'}</button>
+        </div>
+      </div>}
   </div>;
 }

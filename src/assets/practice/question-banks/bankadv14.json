@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1472,7 +1507,7 @@
           "steps": [
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_term_split",
               "state": "系数可裂项：$\\dfrac{1}{n^2-1}=\\dfrac12\\left(\\dfrac{1}{n-1}-\\dfrac{1}{n+1}\\right)$",
               "transformedState": "$S(x)=\\dfrac12\\left[\\sum_{n\\ge2}\\dfrac{x^n}{n-1}-\\sum_{n\\ge2}\\dfrac{x^n}{n+1}\\right]$",
               "condition": "$n\\ge2$ 时裂项恒成立，两个级数都在 $|x|<1$ 内绝对收敛，可分别求和。"
@@ -1503,7 +1538,7 @@
             },
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_integral",
               "state": "利用 $S(0)=0$，从 $0$ 到 $x$ 逐项积分",
               "transformedState": "$S(x)=\\int_0^xS'(t)\\,\\mathrm{d}t=\\dfrac12\\left[\\left(\\dfrac1x-x\\right)\\ln(1-x)+1+\\dfrac x2\\right]$，与裂项结果一致",
               "condition": "$S(0)=\\sum_{n\\ge2}\\dfrac{0^n}{n^2-1}=0$，积分常数由初值定出；$|x|<1$ 内逐项积分合法。"
@@ -1516,7 +1551,7 @@
         },
         {
           "id": "r-drop-half-factor",
-          "summary": "裂项时漏掉 $\\dfrac12$ 系数，直接把 $\\dfrac{1}{n^2-1}$ 写成 $\\dfrac{1}{n-1}-\\dfrac{1}{n+1}$",
+          "summary": "裂项时，直接把 $\\dfrac{1}{n^2-1}$ 写成 $\\dfrac{1}{n-1}-\\dfrac{1}{n+1}$",
           "steps": [
             {
               "scenarioId": "S.series.summation_function",
@@ -1607,7 +1642,7 @@
       "options": [
         {
           "id": "r-drop-half-factor",
-          "name": "裂项时漏掉 $\\dfrac12$ 系数，直接把 $\\dfrac{1}{n^2-1}$ 写成 $\\dfrac{1}{n-1}-\\dfrac{1}{n+1}$"
+          "name": "裂项时，直接把 $\\dfrac{1}{n^2-1}$ 写成 $\\dfrac{1}{n-1}-\\dfrac{1}{n+1}$"
         },
         {
           "id": "r-split-ln",
@@ -1677,7 +1712,7 @@
         },
         {
           "id": "r-ratio-test-misuse",
-          "summary": "对 $u_n$ 直接套用比值判别法，得到极限为 $1$ 仍断言收敛",
+          "summary": "对 $u_n$ 直接套用比值判别法",
           "steps": [
             {
               "scenarioId": "S.series.positive_term_test",
@@ -1785,7 +1820,7 @@
       "options": [
         {
           "id": "r-ratio-test-misuse",
-          "name": "对 $u_n$ 直接套用比值判别法，得到极限为 $1$ 仍断言收敛"
+          "name": "对 $u_n$ 直接套用比值判别法"
         },
         {
           "id": "r-comparison-telescoping",
@@ -1807,7 +1842,7 @@
       "routes": [
         {
           "id": "r-abel-distance",
-          "summary": "用阿贝尔定理把已知收敛点换算成收敛半径下界，再比较目标点到中心的距离",
+          "summary": "用阿贝尔定理把已知收敛点换写成收敛半径下界，再比较目标点到中心的距离",
           "steps": [
             {
               "scenarioId": "S.series.power_series_radius",
@@ -1961,7 +1996,7 @@
         },
         {
           "id": "r-abel-distance",
-          "name": "用阿贝尔定理把已知收敛点换算成收敛半径下界，再比较目标点到中心的距离"
+          "name": "用阿贝尔定理把已知收敛点换写成收敛半径下界，再比较目标点到中心的距离"
         },
         {
           "id": "r-root-cauchy-hadamard",
@@ -2007,14 +2042,14 @@
           "steps": [
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "对 $f$ 直接求导",
               "transformedState": "$f'(x)=\\dfrac1{2(1-x^2)}+\\dfrac1{2(1+x^2)}-1=\\dfrac1{1-x^4}-1=\\dfrac{x^4}{1-x^4}$",
               "condition": "$|x|<1$ 且 $x\\ne\\pm1$，求导逐项合法；注意 $\\dfrac14\\cdot\\dfrac2{1-x^2}$ 的系数化简。"
             },
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "把 $\\dfrac{x^4}{1-x^4}$ 按几何级数展开并从 $0$ 积分",
               "transformedState": "$f'(x)=\\sum_{j\\ge0}x^{4j+4}$，$f(x)=\\sum_{j\\ge0}\\dfrac{x^{4j+5}}{4j+5}$（$f(0)=0$）",
               "condition": "$|x|<1$ 内逐项积分合法；端点 $x=\\pm1$ 处级数为 $\\pm\\sum\\dfrac{1}{4j+5}$，发散。"
@@ -2027,11 +2062,11 @@
         },
         {
           "id": "r-keep-even-powers",
-          "summary": "合并时未按 $x$ 的次数筛选，误把 $\\ln\\dfrac{1+x}{1-x}$ 展开成含偶次项的形式",
+          "summary": "合并时未按 $x$ 的次数筛选，把 $\\ln\\dfrac{1+x}{1-x}$ 展开成含偶次项的形式",
           "steps": [
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "误写 $\\ln\\dfrac{1+x}{1-x}=\\sum_{n\\ge1}\\dfrac{2x^n}{n}$（保留了偶次项）",
               "transformedState": "误得 $f(x)$ 残余 $\\dfrac{x^2}4$ 等偶次项，与 $f$ 为奇函数矛盾",
               "condition": "错在合并：正确展开只有奇次项，$\\ln\\dfrac{1+x}{1-x}=2\\sum_{m\\ \\mathrm{odd}}\\dfrac{x^m}{m}$；保留偶次项会使 $f''(0)\\ne0$。"
@@ -2128,7 +2163,7 @@
         },
         {
           "id": "r-keep-even-powers",
-          "name": "合并时未按 $x$ 的次数筛选，误把 $\\ln\\dfrac{1+x}{1-x}$ 展开成含偶次项的形式"
+          "name": "合并时未按 $x$ 的次数筛选，把 $\\ln\\dfrac{1+x}{1-x}$ 展开成含偶次项的形式"
         },
         {
           "id": "r-known-expansions",
@@ -2194,7 +2229,7 @@
         },
         {
           "id": "r-sine-extension",
-          "summary": "把“余弦级数”误作奇延拓，令 $a_n=0$ 只计算正弦系数 $b_n$",
+          "summary": "把“余弦级数”当作奇延拓，令 $a_n=0$ 只计算正弦系数 $b_n$",
           "steps": [
             {
               "scenarioId": "S.series.fourier_series",
@@ -2293,7 +2328,7 @@
         },
         {
           "id": "r-sine-extension",
-          "name": "把“余弦级数”误作奇延拓，令 $a_n=0$ 只计算正弦系数 $b_n$"
+          "name": "把“余弦级数”当作奇延拓，令 $a_n=0$ 只计算正弦系数 $b_n$"
         }
       ],
       "questionKey": "a8599369d33b4c4168d36001df49599e631464ed43895df6d4842511e9f9df43",
@@ -2311,14 +2346,14 @@
           "steps": [
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_term_split",
               "state": "递推 $a_n=\\dfrac{a_{n-2}}{n(n-1)}$ 使奇偶项完全分离",
               "transformedState": "$a_{2k}=\\dfrac3{(2k)!}$，$a_{2k+1}=\\dfrac1{(2k+1)!}$",
               "condition": "分母只含同奇偶的连续因子，迭代后恰为该奇偶阶乘；$a_0$、$a_1$ 分别给定初值。"
             },
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_known_expansion",
               "state": "把偶、奇两部分分别代入 $\\cosh x$ 与 $\\sinh x$ 的展开",
               "transformedState": "$S(x)=3\\cosh x+\\sinh x=\\dfrac{3(e^x+e^{-x})}2+\\dfrac{e^x-e^{-x}}2=2e^x+e^{-x}$，$x\\in\\mathbb{R}$",
               "condition": "$\\sum\\dfrac{x^{2k}}{(2k)!}=\\cosh x$、$\\sum\\dfrac{x^{2k+1}}{(2k+1)!}=\\sinh x$，收敛半径无穷。"
@@ -2335,14 +2370,14 @@
           "steps": [
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_differential_eq",
               "state": "逐项求导两次并代入递推 $a_{n-2}=n(n-1)a_n$",
               "transformedState": "$S''(x)=\\sum_{n\\ge2}n(n-1)a_nx^{n-2}=\\sum_{n\\ge2}a_{n-2}x^{n-2}=S(x)$",
               "condition": "$\\sum a_nx^n$ 的收敛半径为无穷，可逐项求导两次。"
             },
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_differential_eq",
               "state": "解 $S''=S$，初值 $S(0)=a_0=3$、$S'(0)=a_1=1$",
               "transformedState": "通解 $S=C_1e^x+C_2e^{-x}$，由 $C_1+C_2=3$、$C_1-C_2=1$ 得 $C_1=2,C_2=1$，即 $S=3\\cosh x+\\sinh x$",
               "condition": "特征方程 $r^2=1$ 有两实根，初值条件唯一确定常数。"
@@ -2355,11 +2390,11 @@
         },
         {
           "id": "r-drop-negative-exponential",
-          "summary": "解 $S''=S$ 时只取 $e^x$ 一支，漏掉 $e^{-x}$",
+          "summary": "解 $S''=S$ 时只取 $e^x$ 一支",
           "steps": [
             {
               "scenarioId": "S.series.summation_function",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_differential_eq",
               "state": "把 $S''=S$ 的通解误写成 $S=Ce^x$",
               "transformedState": "由 $S(0)=3$ 强行取 $C=3$，得 $S=3e^x$，但此时 $S'(0)=3\\ne1$",
               "condition": "错在二阶线性方程漏根：$r^2=1$ 有两个根 $\\pm1$，通解必须含 $e^{-x}$。"
@@ -2447,7 +2482,7 @@
       "options": [
         {
           "id": "r-drop-negative-exponential",
-          "name": "解 $S''=S$ 时只取 $e^x$ 一支，漏掉 $e^{-x}$"
+          "name": "解 $S''=S$ 时只取 $e^x$ 一支"
         },
         {
           "id": "r-recurrence-parity",
@@ -2517,7 +2552,7 @@
         },
         {
           "id": "r-wrong-equivalent-order",
-          "summary": "把 $x-\\sin x$ 误作 $\\sim x$，得到 $f\\left(\\dfrac1{\\sqrt n}\\right)\\sim\\dfrac1{\\sqrt n}$ 从而误判 (C)",
+          "summary": "把 $x-\\sin x$ 当作 $\\sim x$",
           "steps": [
             {
               "scenarioId": "S.series.positive_term_test",
@@ -2625,7 +2660,7 @@
       "options": [
         {
           "id": "r-wrong-equivalent-order",
-          "name": "把 $x-\\sin x$ 误作 $\\sim x$，得到 $f\\left(\\dfrac1{\\sqrt n}\\right)\\sim\\dfrac1{\\sqrt n}$ 从而误判 (C)"
+          "name": "把 $x-\\sin x$ 当作 $\\sim x$"
         },
         {
           "id": "r-scaling-prove-c",
@@ -2695,7 +2730,7 @@
         },
         {
           "id": "r-assume-symmetric-convergence",
-          "summary": "误认为收敛域关于中心对称，已知一端点收敛便断定另一端也收敛",
+          "summary": "认为收敛域关于中心对称，已知一端点收敛",
           "steps": [
             {
               "scenarioId": "S.series.power_series_radius",
@@ -2801,7 +2836,7 @@
         },
         {
           "id": "r-assume-symmetric-convergence",
-          "name": "误认为收敛域关于中心对称，已知一端点收敛便断定另一端也收敛"
+          "name": "认为收敛域关于中心对称，已知一端点收敛"
         },
         {
           "id": "r-abel-boundary",
@@ -2843,18 +2878,18 @@
         },
         {
           "id": "r-differentiate-integrate",
-          "summary": "先求导得到 $1+\\ln(1+x)$，再逐项积分还原 $f$，不直接做乘法合并",
+          "summary": "先求导后逐项积分还原 $f$，不直接做乘法合并",
           "steps": [
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "求导并利用 $f(0)=0$",
               "transformedState": "$f'(x)=\\ln(1+x)+1$，$f(x)=\\int_0^x[\\ln(1+t)+1]\\,\\mathrm{d}t=x+\\int_0^x\\ln(1+t)\\,\\mathrm{d}t$",
               "condition": "$f$ 在 $(-1,+\\infty)$ 可导，积分以 $f(0)=0$ 定常数。"
             },
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "把 $\\ln(1+t)$ 的展开逐项积分",
               "transformedState": "$f(x)=x+\\sum_{n\\ge1}\\dfrac{(-1)^{n-1}x^{n+1}}{n(n+1)}=x+\\sum_{m\\ge2}\\dfrac{(-1)^mx^m}{m(m-1)}$，取 $x=1$ 得 $2\\ln2-1$",
               "condition": "$|x|<1$ 内逐项积分合法，$m=n+1$ 后符号为 $(-1)^{m}$。"
@@ -2867,11 +2902,11 @@
         },
         {
           "id": "r-shift-sign-error",
-          "summary": "乘 $x$ 时指标平移未翻转符号，得到系数符号相反的和",
+          "summary": "乘 $x$ 时指标平移未翻转符号",
           "steps": [
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "把 $x\\ln(1+x)$ 误写成 $\\sum_{n\\ge2}\\dfrac{(-1)^{n-1}x^n}{n-1}$",
               "transformedState": "合并得 $f(x)=x+\\sum_{n\\ge2}\\dfrac{(-1)^{n-1}(2n-1)}{n(n-1)}x^n$，取 $x=1$ 时误得 $f(1)=0$，从而误得所求级数的和为 $-1$",
               "condition": "错在指标平移：$(-1)^{n-1}x^{n+1}/n$ 变为 $x^m$ 时应写成 $(-1)^mx^m/(m-1)$，符号必须翻转。"
@@ -2967,11 +3002,11 @@
         },
         {
           "id": "r-differentiate-integrate",
-          "name": "先求导得到 $1+\\ln(1+x)$，再逐项积分还原 $f$，不直接做乘法合并"
+          "name": "先求导后逐项积分还原 $f$，不直接做乘法合并"
         },
         {
           "id": "r-shift-sign-error",
-          "name": "乘 $x$ 时指标平移未翻转符号，得到系数符号相反的和"
+          "name": "乘 $x$ 时指标平移未翻转符号"
         }
       ],
       "questionKey": "2d0fa80f27a822d547dcbea4f6f18146ffdd56646d8e6fb223861a15209f3a60",

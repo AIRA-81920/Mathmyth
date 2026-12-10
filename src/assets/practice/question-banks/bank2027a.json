@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1701,7 +1736,7 @@
         },
         {
           "id": "r-sqrtx",
-          "summary": "把 $\\sqrt{1+k/n}$ 近似看成 $\\sqrt{k/n}$，得 $\\int _0^1 \\sqrt{x} dx$",
+          "summary": "把 $\\sqrt{1+k/n}$ 近似看成 $\\sqrt{k/n}$，化为 $\\int _0^1 \\sqrt{x} dx$",
           "steps": [
             {
               "scenarioId": "S.defint.riemann_sum_limit",
@@ -1719,7 +1754,7 @@
         },
         {
           "id": "r-lower",
-          "summary": "用 $\\sqrt{1+k/n} ≥ 1$ 得原式 $≥ 1$，据此断定极限为 1",
+          "summary": "用 $\\sqrt{1+k/n} ≥ 1$",
           "steps": [
             {
               "scenarioId": "S.defint.riemann_sum_limit",
@@ -1877,7 +1912,7 @@
       "options": [
         {
           "id": "r-lower",
-          "name": "用 $\\sqrt{1+k/n} ≥ 1$ 得原式 $≥ 1$，据此断定极限为 1"
+          "name": "用 $\\sqrt{1+k/n} ≥ 1$"
         },
         {
           "id": "r-riemann",
@@ -1885,7 +1920,7 @@
         },
         {
           "id": "r-sqrtx",
-          "name": "把 $\\sqrt{1+k/n}$ 近似看成 $\\sqrt{k/n}$，得 $\\int _0^1 \\sqrt{x} dx$"
+          "name": "把 $\\sqrt{1+k/n}$ 近似看成 $\\sqrt{k/n}$，化为 $\\int _0^1 \\sqrt{x} dx$"
         }
       ],
       "questionKey": "9859b6c71371c8887454c744d08792e585bc8321c9f2a93475fdd8b175543b62",
@@ -1916,7 +1951,7 @@
         },
         {
           "id": "r-zero",
-          "summary": "每项都趋于 0，断言整个和式极限为 0",
+          "summary": "每项都趋于 0",
           "steps": [
             {
               "scenarioId": "S.defint.riemann_sum_limit",
@@ -1934,7 +1969,7 @@
         },
         {
           "id": "r-ln",
-          "summary": "把分母 $n^{2}+k^{2}$ 看成 $n^{2}(1+k)$，得 $\\int _0^1 dx/(1+x)=\\ln 2$",
+          "summary": "把分母 $n^{2}+k^{2}$ 看成 $n^{2}(1+k)$，化为 $\\int _0^1 dx/(1+x)$",
           "steps": [
             {
               "scenarioId": "S.defint.riemann_sum_limit",
@@ -2087,7 +2122,7 @@
       "options": [
         {
           "id": "r-ln",
-          "name": "把分母 $n^{2}+k^{2}$ 看成 $n^{2}(1+k)$，得 $\\int _0^1 dx/(1+x)=\\ln 2$"
+          "name": "把分母 $n^{2}+k^{2}$ 看成 $n^{2}(1+k)$，化为 $\\int _0^1 dx/(1+x)$"
         },
         {
           "id": "r-riemann",
@@ -2095,7 +2130,7 @@
         },
         {
           "id": "r-zero",
-          "name": "每项都趋于 0，断言整个和式极限为 0"
+          "name": "每项都趋于 0"
         }
       ],
       "questionKey": "e0521692a4dc56c5c05ad8cd03c266e9f619639800aec53b66669c82a7e29cc4",
@@ -2144,7 +2179,7 @@
         },
         {
           "id": "r-harmonic",
-          "summary": "放大成调和级数 $Σ1/n$，调和级数发散，故原级数发散",
+          "summary": "放大成调和级数 $Σ1/n$ 后比较",
           "steps": [
             {
               "scenarioId": "S.series.positive_term_test",
@@ -2293,7 +2328,7 @@
         },
         {
           "id": "r-harmonic",
-          "name": "放大成调和级数 $Σ1/n$，调和级数发散，故原级数发散"
+          "name": "放大成调和级数 $Σ1/n$ 后比较"
         },
         {
           "id": "r-compare",
@@ -2345,7 +2380,7 @@
         },
         {
           "id": "r-misratio",
-          "summary": "把通项之比算成 $(n+1)/n$，极限为 1，据此断言收敛",
+          "summary": "把通项之比写成 $(n+1)/n$，极限为 1",
           "steps": [
             {
               "scenarioId": "S.series.positive_term_test",
@@ -2496,7 +2531,7 @@
         },
         {
           "id": "r-misratio",
-          "name": "把通项之比算成 $(n+1)/n$，极限为 1，据此断言收敛"
+          "name": "把通项之比写成 $(n+1)/n$，极限为 1"
         }
       ],
       "questionKey": "7e8c43c29805c65f9c1efe0fa20d8020dd15b37df35dc51e01f42da332422cb0",
@@ -2544,7 +2579,7 @@
         },
         {
           "id": "r-root",
-          "summary": "用根值判别法，把 $(n!)^{1/n}$ 当成 1，得 $1/3<1$ 收敛",
+          "summary": "用根值判别法，把 $(n!)^{1/n}$ 当成 1，按 $1/3<1$ 判断",
           "steps": [
             {
               "scenarioId": "S.series.positive_term_test",
@@ -2690,7 +2725,7 @@
         },
         {
           "id": "r-root",
-          "name": "用根值判别法，把 $(n!)^{1/n}$ 当成 1，得 $1/3<1$ 收敛"
+          "name": "用根值判别法，把 $(n!)^{1/n}$ 当成 1，按 $1/3<1$ 判断"
         },
         {
           "id": "r-ratio",
@@ -2725,7 +2760,7 @@
         },
         {
           "id": "r-sign",
-          "summary": "把 $∂P/∂y$ 取成 +1，偏导之差算成 0",
+          "summary": "把 $∂P/∂y$ 取成 +1，偏导之差写成 0",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -2884,7 +2919,7 @@
       "options": [
         {
           "id": "r-sign",
-          "name": "把 $∂P/∂y$ 取成 +1，偏导之差算成 0"
+          "name": "把 $∂P/∂y$ 取成 +1，偏导之差写成 0"
         },
         {
           "id": "r-clockwise",
@@ -2923,7 +2958,7 @@
         },
         {
           "id": "r-sign",
-          "summary": "把 $Q=-x+y$ 误写成 $x-y$，得到积分 0",
+          "summary": "把 $Q=-x+y$ 写成 $x-y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -3081,7 +3116,7 @@
       "options": [
         {
           "id": "r-sign",
-          "name": "把 $Q=-x+y$ 误写成 $x-y$，得到积分 0"
+          "name": "把 $Q=-x+y$ 写成 $x-y$"
         },
         {
           "id": "r-const",
@@ -3120,7 +3155,7 @@
         },
         {
           "id": "r-ignore",
-          "summary": "直接用格林公式，得 $∬_D 0 dA = 0$",
+          "summary": "直接用格林公式",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -3138,7 +3173,7 @@
         },
         {
           "id": "r-param",
-          "summary": "直接在圆周上参数化，代入后得到 0",
+          "summary": "直接在圆周上参数化并代入",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -3331,11 +3366,11 @@
         },
         {
           "id": "r-ignore",
-          "name": "直接用格林公式，得 $∬_D 0 dA = 0$"
+          "name": "直接用格林公式"
         },
         {
           "id": "r-param",
-          "name": "直接在圆周上参数化，代入后得到 0"
+          "name": "直接在圆周上参数化并代入"
         }
       ],
       "questionKey": "15746785d4a332039c371bb07091bc950bbef38f61bb2f853cdb0df53ed196a6",
@@ -3384,7 +3419,7 @@
         },
         {
           "id": "r-div",
-          "summary": "把曲面误当闭曲面，且散度只取 x 的一个分量",
+          "summary": "把曲面当作闭曲面，且散度只取 x 的一个分量",
           "steps": [
             {
               "scenarioId": "S.line_surface.gauss_theorem",
@@ -3516,7 +3551,7 @@
         },
         {
           "id": "r-div",
-          "name": "把曲面误当闭曲面，且散度只取 x 的一个分量"
+          "name": "把曲面当作闭曲面，且散度只取 x 的一个分量"
         }
       ],
       "questionKey": "7bbae1f6ed2e5434a0f064deb337603dda3506eb71bc367dbb77cd379e47e8f6",
@@ -3908,7 +3943,7 @@
         },
         {
           "id": "r-miss",
-          "summary": "只对 x、z 两个分量求偏导，漏掉中间分量",
+          "summary": "只对 x、z 两个分量求偏导",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -4052,7 +4087,7 @@
         },
         {
           "id": "r-miss",
-          "name": "只对 x、z 两个分量求偏导，漏掉中间分量"
+          "name": "只对 x、z 两个分量求偏导"
         }
       ],
       "questionKey": "bcb65f3d2e1507a8b83e475fc0d72df9c189afa0bb211a12e6c370a02e43b8ea",
@@ -4083,7 +4118,7 @@
         },
         {
           "id": "r-order",
-          "summary": "把每个分量的差写反，得到 $(1,1,1)$",
+          "summary": "把每个分量的差的分量次序对调",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -4101,7 +4136,7 @@
         },
         {
           "id": "r-as-div",
-          "summary": "按散度公式求和，得到标量 0",
+          "summary": "按散度公式求和",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -4219,7 +4254,7 @@
       "options": [
         {
           "id": "r-as-div",
-          "name": "按散度公式求和，得到标量 0"
+          "name": "按散度公式求和"
         },
         {
           "id": "r-curl",
@@ -4227,7 +4262,7 @@
         },
         {
           "id": "r-order",
-          "name": "把每个分量的差写反，得到 $(1,1,1)$"
+          "name": "把每个分量的差的分量次序对调"
         }
       ],
       "questionKey": "b0fadc258ebb2f72605ae952252114fc61c164488e7ba09527e007802dec4d78",
@@ -4275,7 +4310,7 @@
         },
         {
           "id": "r-wrong",
-          "summary": "漏掉 $\\partial Q/\\partial z=1$，把旋度第一分量算成 1",
+          "summary": "把旋度第一分量写成 1",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -4403,7 +4438,7 @@
         },
         {
           "id": "r-wrong",
-          "name": "漏掉 $\\partial Q/\\partial z=1$，把旋度第一分量算成 1"
+          "name": "把旋度第一分量写成 1"
         },
         {
           "id": "r-curl",
@@ -4947,7 +4982,7 @@
         },
         {
           "id": "r-both",
-          "summary": "求出驻点后直接认定两个驻点都是极小值点",
+          "summary": "求出两个驻点后都按极小值点处理",
           "steps": [
             {
               "scenarioId": "S.multivar.unconditional_extremum",
@@ -5079,7 +5114,7 @@
       "options": [
         {
           "id": "r-both",
-          "name": "求出驻点后直接认定两个驻点都是极小值点"
+          "name": "求出两个驻点后都按极小值点处理"
         },
         {
           "id": "r-abs",
@@ -5272,7 +5307,7 @@
       "routes": [
         {
           "id": "r-saddle",
-          "summary": "求驻点并算判别式，得到鞍点结论",
+          "summary": "求驻点并算判别式",
           "steps": [
             {
               "scenarioId": "S.multivar.unconditional_extremum",
@@ -5425,7 +5460,7 @@
         },
         {
           "id": "r-saddle",
-          "name": "求驻点并算判别式，得到鞍点结论"
+          "name": "求驻点并算判别式"
         },
         {
           "id": "r-stationary",
@@ -5677,7 +5712,7 @@
         },
         {
           "id": "r-forget",
-          "summary": "分离出整式 $x+2$ 后误把斜渐近线写成 $y=x$",
+          "summary": "分离出整式 $x+2$ 后把斜渐近线写成 $y=x$",
           "steps": [
             {
               "scenarioId": "S.mvt.asymptote",
@@ -5827,7 +5862,7 @@
         },
         {
           "id": "r-forget",
-          "name": "分离出整式 $x+2$ 后误把斜渐近线写成 $y=x$"
+          "name": "分离出整式 $x+2$ 后把斜渐近线写成 $y=x$"
         },
         {
           "id": "r-find",
@@ -5886,7 +5921,7 @@
         },
         {
           "id": "r-one-side",
-          "summary": "只考察 $x\\to+\\infty$，得到一条斜渐近线就结束",
+          "summary": "只考察 $x\\to+\\infty$",
           "steps": [
             {
               "scenarioId": "S.mvt.asymptote",
@@ -6013,7 +6048,7 @@
       "options": [
         {
           "id": "r-one-side",
-          "name": "只考察 $x\\to+\\infty$，得到一条斜渐近线就结束"
+          "name": "只考察 $x\\to+\\infty$"
         },
         {
           "id": "r-find",
@@ -6239,7 +6274,7 @@
         },
         {
           "id": "r-second",
-          "summary": "再求一次导得 $y''=0$ 并据此作答",
+          "summary": "再求一次导，令 $y''=0$ 后作答",
           "steps": [
             {
               "scenarioId": "S.ode.reverse_from_solution",
@@ -6366,7 +6401,7 @@
         },
         {
           "id": "r-second",
-          "name": "再求一次导得 $y''=0$ 并据此作答"
+          "name": "再求一次导，令 $y''=0$ 后作答"
         }
       ],
       "questionKey": "e4813a7071be99e1e2ace20eb440b65b2e037e78c2a917896cf560ba21598bdd",
@@ -6571,7 +6606,7 @@
         },
         {
           "id": "r-increase",
-          "summary": "只看分子：n 增大时分子增大，断言 $u_n$ 递增，莱布尼茨失效故发散",
+          "summary": "只看分子：n 增大时分子增大，用莱布尼茨判别法",
           "steps": [
             {
               "scenarioId": "S.series.alternating_series",
@@ -6589,7 +6624,7 @@
         },
         {
           "id": "r-harmonic",
-          "summary": "$u_n$ 与 $1/n$ 同阶，与发散的调和级数比较，断言级数发散",
+          "summary": "$u_n$ 与 $1/n$ 同阶，与发散的调和级数比较",
           "steps": [
             {
               "scenarioId": "S.series.alternating_series",
@@ -6718,7 +6753,7 @@
       "options": [
         {
           "id": "r-harmonic",
-          "name": "$u_n$ 与 $1/n$ 同阶，与发散的调和级数比较，断言级数发散"
+          "name": "$u_n$ 与 $1/n$ 同阶，与发散的调和级数比较"
         },
         {
           "id": "r-leibniz",
@@ -6726,7 +6761,7 @@
         },
         {
           "id": "r-increase",
-          "name": "只看分子：n 增大时分子增大，断言 $u_n$ 递增，莱布尼茨失效故发散"
+          "name": "只看分子：n 增大时分子增大，用莱布尼茨判别法"
         }
       ],
       "questionKey": "bf3b6770826915a86796103aec6ffc4a1b0cc51c947aa1af41d83ffa3a3c1764",
@@ -6764,7 +6799,7 @@
         },
         {
           "id": "r-onlyzero",
-          "summary": "只验证 $u_n$ 趋于 0，就断言级数收敛",
+          "summary": "只验证 $u_n$ 趋于 0",
           "steps": [
             {
               "scenarioId": "S.series.alternating_series",
@@ -6782,7 +6817,7 @@
         },
         {
           "id": "r-partsum",
-          "summary": "断言部分和 $S_n$ 单调递增趋于 S",
+          "summary": "考察部分和 $S_n$ 的单调递增性",
           "steps": [
             {
               "scenarioId": "S.series.alternating_series",
@@ -6895,7 +6930,7 @@
       "options": [
         {
           "id": "r-partsum",
-          "name": "断言部分和 $S_n$ 单调递增趋于 S"
+          "name": "考察部分和 $S_n$ 的单调递增性"
         },
         {
           "id": "r-leibniz",
@@ -6903,7 +6938,7 @@
         },
         {
           "id": "r-onlyzero",
-          "name": "只验证 $u_n$ 趋于 0，就断言级数收敛"
+          "name": "只验证 $u_n$ 趋于 0"
         }
       ],
       "questionKey": "5624b06425abb2258f2ca883805e979ef18ef3879587a17cb54493cecdb3c1d4",
@@ -6934,7 +6969,7 @@
         },
         {
           "id": "r-equivdiv",
-          "summary": "$\\ln (1+1/n)$ 与 $1/n$ 等价，同阶于发散的调和级数，断言发散",
+          "summary": "$\\ln (1+1/n)$ 与 $1/n$ 等价，同阶于发散的调和级数",
           "steps": [
             {
               "scenarioId": "S.series.alternating_series",
@@ -6952,7 +6987,7 @@
         },
         {
           "id": "r-monoinc",
-          "summary": "$\\ln $ 单调递增，所以 $u_n$ 单调递增，莱布尼茨失效故发散",
+          "summary": "$\\ln $ 单调递增，所以 $u_n$ 单调递增，用莱布尼茨判别法",
           "steps": [
             {
               "scenarioId": "S.series.alternating_series",
@@ -7082,11 +7117,11 @@
         },
         {
           "id": "r-equivdiv",
-          "name": "$\\ln (1+1/n)$ 与 $1/n$ 等价，同阶于发散的调和级数，断言发散"
+          "name": "$\\ln (1+1/n)$ 与 $1/n$ 等价，同阶于发散的调和级数"
         },
         {
           "id": "r-monoinc",
-          "name": "$\\ln $ 单调递增，所以 $u_n$ 单调递增，莱布尼茨失效故发散"
+          "name": "$\\ln $ 单调递增，所以 $u_n$ 单调递增，用莱布尼茨判别法"
         }
       ],
       "questionKey": "96a840257f49e72da32686854c301af38dc1c4821073a249d46f15955ffce5a1",
@@ -7117,7 +7152,7 @@
         },
         {
           "id": "r-nolimit",
-          "summary": "$\\sin  n$ 的极限不存在，断言通项不趋于 0，级数发散",
+          "summary": "$\\sin n$ 的极限不存在，级数发散",
           "steps": [
             {
               "scenarioId": "S.series.absolute_conditional",
@@ -7285,7 +7320,7 @@
         },
         {
           "id": "r-nolimit",
-          "name": "$\\sin  n$ 的极限不存在，断言通项不趋于 0，级数发散"
+          "name": "$\\sin n$ 的极限不存在，级数发散"
         }
       ],
       "questionKey": "6205499bd4ec846e0292a8858093d60df20a1ac8999b6bd5ab4fedb4ab8ca289",
@@ -7323,7 +7358,7 @@
         },
         {
           "id": "r-leibonly",
-          "summary": "只用莱布尼茨判出原级数收敛，直接断言绝对收敛",
+          "summary": "只用莱布尼茨判出原级数收敛",
           "steps": [
             {
               "scenarioId": "S.series.absolute_conditional",
@@ -7341,7 +7376,7 @@
         },
         {
           "id": "r-preverse",
-          "summary": "p 级数判据记反：$p=1/2<1$ 时说 p 级数收敛，断言绝对收敛",
+          "summary": "把 p 级数判据写成 $p=1/2<1$ 时收敛",
           "steps": [
             {
               "scenarioId": "S.series.absolute_conditional",
@@ -7476,11 +7511,11 @@
       "options": [
         {
           "id": "r-leibonly",
-          "name": "只用莱布尼茨判出原级数收敛，直接断言绝对收敛"
+          "name": "只用莱布尼茨判出原级数收敛"
         },
         {
           "id": "r-preverse",
-          "name": "p 级数判据记反：$p=1/2<1$ 时说 p 级数收敛，断言绝对收敛"
+          "name": "把 p 级数判据写成 $p=1/2<1$ 时收敛"
         },
         {
           "id": "r-cond",
@@ -7515,7 +7550,7 @@
         },
         {
           "id": "r-leibonly",
-          "summary": "用莱布尼茨判出原级数收敛，直接断言条件收敛",
+          "summary": "用莱布尼茨判出原级数收敛",
           "steps": [
             {
               "scenarioId": "S.series.absolute_conditional",
@@ -7533,7 +7568,7 @@
         },
         {
           "id": "r-invratio",
-          "summary": "把比值写倒成 $3(n+1)/n$，极限为 3>1，断言发散",
+          "summary": "把比值写倒成 $3(n+1)/n$，极限为 3>1",
           "steps": [
             {
               "scenarioId": "S.series.absolute_conditional",
@@ -7685,7 +7720,7 @@
       "options": [
         {
           "id": "r-invratio",
-          "name": "把比值写倒成 $3(n+1)/n$，极限为 3>1，断言发散"
+          "name": "把比值写倒成 $3(n+1)/n$，极限为 3>1"
         },
         {
           "id": "r-ratio",
@@ -7693,7 +7728,7 @@
         },
         {
           "id": "r-leibonly",
-          "name": "用莱布尼茨判出原级数收敛，直接断言条件收敛"
+          "name": "用莱布尼茨判出原级数收敛"
         }
       ],
       "questionKey": "a4e1a2c9fbdf0c28cd14b3228996211092ed167441a20e3b6004f20799661df3",
@@ -7707,18 +7742,18 @@
       "routes": [
         {
           "id": "r-termwise",
-          "summary": "逐项求导得 $Σn x^{n-1}$，乘 x 后代 $x=1/2$",
+          "summary": "逐项求导，乘 $x$ 后代 $x=1/2$",
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.termwise_operation",
+              "methodId": "M.series_summation",
               "state": "$\\sum_{n=0}^{\\infty}x^n=\\frac{1}{1-x}$（$|x|<1$）",
               "transformedState": "逐项求导：$\\sum_{n=1}^{\\infty}nx^{n-1}=\\frac{1}{(1-x)^2}$",
               "condition": "收敛域内逐项求导，收敛半径不变。"
             },
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.series_summation",
+              "methodId": "M.termwise_operation",
               "state": "$\\sum_{n=1}^{\\infty}nx^n=x\\cdot\\frac{1}{(1-x)^2}$",
               "transformedState": "代 $x=\\frac12$：$S=\\frac{1/2}{(1/2)^2}=2$",
               "condition": "$x=\\frac12$ 在收敛域内。"
@@ -7731,7 +7766,7 @@
         },
         {
           "id": "r-nox",
-          "summary": "逐项求导后忘乘 x，把 $Σn x^{n}$ 当成 $1/(1-x)^{2}$，代 $1/2$ 得 4",
+          "summary": "逐项求导后不乘 $x$，把 $Σn x^{n}$ 当成 $1/(1-x)^{2}$ 后代入 $1/2$ 计算",
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
@@ -7753,7 +7788,7 @@
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.termwise_operation",
+              "methodId": "M.series_sum_integral",
               "state": "对 $\\sum x^n$ 逐项积分",
               "transformedState": "$\\sum\\frac{x^{n+1}}{n+1}=-\\ln(1-x)$，代 $x=\\frac12$ 得 $\\ln2$",
               "condition": "逐项积分产生的是 $1/(n+1)$，不能消去本题的系数 n。"
@@ -7879,11 +7914,11 @@
       "options": [
         {
           "id": "r-termwise",
-          "name": "逐项求导得 $Σn x^{n-1}$，乘 x 后代 $x=1/2$"
+          "name": "逐项求导，乘 $x$ 后代 $x=1/2$"
         },
         {
           "id": "r-nox",
-          "name": "逐项求导后忘乘 x，把 $Σn x^{n}$ 当成 $1/(1-x)^{2}$，代 $1/2$ 得 4"
+          "name": "逐项求导后不乘 $x$，把 $Σn x^{n}$ 当成 $1/(1-x)^{2}$ 后代入 $1/2$ 计算"
         },
         {
           "id": "r-integral",
@@ -7901,18 +7936,18 @@
       "routes": [
         {
           "id": "r-integrate",
-          "summary": "从 0 到 x 逐项积分得 $\\ln (1+x)$ 展开，再代 $x=1$",
+          "summary": "从 0 到 $x$ 逐项积分，再代 $x=1$",
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.termwise_operation",
+              "methodId": "M.series_sum_known_expansion",
               "state": "$\\frac{1}{1+t}=\\sum(-1)^nt^n$",
               "transformedState": "$\\ln(1+x)=\\sum_{n=0}^{\\infty}\\frac{(-1)^n}{n+1}x^{n+1}$（$|x|<1$）",
               "condition": "从 0 到 x 积分，$x=0$ 处两边为 0 定出常数。"
             },
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.series_summation",
+              "methodId": "M.series_sum_known_expansion",
               "state": "端点 $x=1$ 处 $\\sum\\frac{(-1)^n}{n+1}$ 交错收敛",
               "transformedState": "$\\sum_{n=1}^{\\infty}\\frac{(-1)^{n-1}}{n}=\\ln2$",
               "condition": "端点级数由莱布尼茨判别收敛，再由 Abel 定理与内点和函数的端点极限相接。"
@@ -7925,7 +7960,7 @@
         },
         {
           "id": "r-missint",
-          "summary": "逐项积分时漏除幂次，得 $\\ln (1+x)=Σ(-1)^{n}x^{n+1}$，代 $x=1$ 取 $1/2$",
+          "summary": "逐项积分时不除以幂次，再代 $x=1$",
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
@@ -7947,7 +7982,7 @@
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.termwise_operation",
+              "methodId": "M.series_sum_integral",
               "state": "积分得 $\\sum\\frac{(-1)^n}{n+1}x^{n+1}+C$",
               "transformedState": "随意取 $C=1$，代 $x=1$ 得 $\\ln2+1$",
               "condition": "定积分从 0 出发，常数应由 $x=0$ 处两边相等定出。"
@@ -8069,11 +8104,11 @@
         },
         {
           "id": "r-integrate",
-          "name": "从 0 到 x 逐项积分得 $\\ln (1+x)$ 展开，再代 $x=1$"
+          "name": "从 0 到 $x$ 逐项积分，再代 $x=1$"
         },
         {
           "id": "r-missint",
-          "name": "逐项积分时漏除幂次，得 $\\ln (1+x)=Σ(-1)^{n}x^{n+1}$，代 $x=1$ 取 $1/2$"
+          "name": "逐项积分时不除以幂次，再代 $x=1$"
         }
       ],
       "questionKey": "3bceb01fa5c1f35b315863d2ba1a37687405015ebd99b74027bdaaee6c97027d",
@@ -8087,18 +8122,18 @@
       "routes": [
         {
           "id": "r-integrate",
-          "summary": "从 0 到 x 逐项积分得 $\\arctan $ 展开，指出范围后代 $x=1$",
+          "summary": "从 0 到 $x$ 逐项积分，指出范围后代 $x=1$",
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.termwise_operation",
+              "methodId": "M.series_sum_known_expansion",
               "state": "$\\frac{1}{1+t^2}=\\sum(-1)^nt^{2n}$",
               "transformedState": "$\\arctan x=\\sum_{n=0}^{\\infty}\\frac{(-1)^n}{2n+1}x^{2n+1}$（$|x|<1$）",
               "condition": "从 0 到 x 积分，常数由 $x=0$ 定出。"
             },
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.series_summation",
+              "methodId": "M.termwise_operation",
               "state": "端点 $x=\\pm1$ 处 $\\sum\\frac{(-1)^n}{2n+1}$ 交错收敛",
               "transformedState": "展开式在 $[-1,1]$ 成立；代 $x=1$：$\\sum_{n=0}^{\\infty}\\frac{(-1)^n}{2n+1}=\\arctan1=\\frac{\\pi}{4}$",
               "condition": "端点收敛且和函数连续（Abel 定理）。"
@@ -8111,11 +8146,11 @@
         },
         {
           "id": "r-missdenom",
-          "summary": "积分漏除 (2n+1)，得 $\\arctan  x=Σ(-1)^{n}x^{2n+1}$，代 $x=1$ 取 $1/2$",
+          "summary": "积分时不除以 $(2n+1)$，再代 $x=1$",
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.termwise_operation",
+              "methodId": "M.series_sum_known_expansion",
               "state": "$\\int_0^xt^{2n}\\,dt$ 误写成 $x^{2n+1}$",
               "transformedState": "$\\arctan x=\\sum(-1)^nx^{2n+1}$，代 $x=1$ 得 $\\frac12$",
               "condition": "积分要除以新幂次 2n+1。"
@@ -8133,7 +8168,7 @@
           "steps": [
             {
               "scenarioId": "S.series.termwise_operation",
-              "methodId": "M.series_summation",
+              "methodId": "M.termwise_operation",
               "state": "收敛半径为 1，$x=1$ 是端点",
               "transformedState": "展开式仅在 $|x|<1$ 有效，$x=1$ 处不能代值",
               "condition": "端点敛散需要单独判别，不能一概拒绝。"
@@ -8243,11 +8278,11 @@
       "options": [
         {
           "id": "r-integrate",
-          "name": "从 0 到 x 逐项积分得 $\\arctan $ 展开，指出范围后代 $x=1$"
+          "name": "从 0 到 $x$ 逐项积分，指出范围后代 $x=1$"
         },
         {
           "id": "r-missdenom",
-          "name": "积分漏除 (2n+1)，得 $\\arctan  x=Σ(-1)^{n}x^{2n+1}$，代 $x=1$ 取 $1/2$"
+          "name": "积分时不除以 $(2n+1)$，再代 $x=1$"
         },
         {
           "id": "r-openinterval",
@@ -8548,7 +8583,7 @@
         },
         {
           "id": "r-conjugate",
-          "summary": "把指数看成 x，化成 $x^x$，取对数得 $x \\ln  x\\to \\infty $，答 $\\infty $",
+          "summary": "把指数看成 $x$，化成 $x^x$ 后取对数",
           "steps": [
             {
               "scenarioId": "S.limit.power_indeterminate",
@@ -8702,7 +8737,7 @@
       "options": [
         {
           "id": "r-conjugate",
-          "name": "把指数看成 x，化成 $x^x$，取对数得 $x \\ln  x\\to \\infty $，答 $\\infty $"
+          "name": "把指数看成 $x$，化成 $x^x$ 后取对数"
         },
         {
           "id": "r-log",
@@ -8967,7 +9002,7 @@
         },
         {
           "id": "r-nojacobian",
-          "summary": "体积元忘乘雅可比 r，算得 $π/2$",
+          "summary": "体积元不乘雅可比 $r$",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -8985,7 +9020,7 @@
         },
         {
           "id": "r-halfcircle",
-          "summary": "θ 只取 [0,π]，算得 $π/6$",
+          "summary": "θ 只取 [0,π]",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -9131,11 +9166,11 @@
       "options": [
         {
           "id": "r-nojacobian",
-          "name": "体积元忘乘雅可比 r，算得 $π/2$"
+          "name": "体积元不乘雅可比 $r$"
         },
         {
           "id": "r-halfcircle",
-          "name": "θ 只取 [0,π]，算得 $π/6$"
+          "name": "θ 只取 [0,π]"
         },
         {
           "id": "r-cyl",
@@ -9177,7 +9212,7 @@
         },
         {
           "id": "r-nojacobian",
-          "summary": "忘乘雅可比 r，算得 $4π/15$",
+          "summary": "不乘雅可比 $r$",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -9195,7 +9230,7 @@
         },
         {
           "id": "r-zrange",
-          "summary": "z 范围写成 $0≤z≤r^{2}（$抛物面下方），算得 $π/3$",
+          "summary": "z 范围写成 $0≤z≤r^{2}（$抛物面下方）",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -9332,11 +9367,11 @@
         },
         {
           "id": "r-nojacobian",
-          "name": "忘乘雅可比 r，算得 $4π/15$"
+          "name": "不乘雅可比 $r$"
         },
         {
           "id": "r-zrange",
-          "name": "z 范围写成 $0≤z≤r^{2}（$抛物面下方），算得 $π/3$"
+          "name": "z 范围写成 $0≤z≤r^{2}（$抛物面下方）"
         }
       ],
       "questionKey": "57c1bdc011a803fd3be513ce040e90ef8cffc50ecb5852affd045db1799c5702",
@@ -9374,7 +9409,7 @@
         },
         {
           "id": "r-zinsideout",
-          "summary": "z 范围写成 $0≤z≤r（$锥外当成锥内），算得 $64π/5$",
+          "summary": "z 范围写成 $0≤z≤r（$锥外当成锥内）",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -9392,7 +9427,7 @@
         },
         {
           "id": "r-nojacobian",
-          "summary": "忘乘雅可比 r，算得 $8π/3$",
+          "summary": "不乘雅可比 $r$",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -9529,11 +9564,11 @@
         },
         {
           "id": "r-zinsideout",
-          "name": "z 范围写成 $0≤z≤r（$锥外当成锥内），算得 $64π/5$"
+          "name": "z 范围写成 $0≤z≤r（$锥外当成锥内）"
         },
         {
           "id": "r-nojacobian",
-          "name": "忘乘雅可比 r，算得 $8π/3$"
+          "name": "不乘雅可比 $r$"
         }
       ],
       "questionKey": "4510753df01ceb62379f989c26d5d29c3440ce8bd52315786013addef36ea1c2",
@@ -9571,7 +9606,7 @@
         },
         {
           "id": "r-keepfunc",
-          "summary": "参数化后误用 $\\cos^2t+\\sin^2t=\\cos2t$，得到积分 0",
+          "summary": "参数化后使用 $\\cos^2t+\\sin^2t=\\cos2t$",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -9589,7 +9624,7 @@
         },
         {
           "id": "r-nodsmul",
-          "summary": "ds 只写 dt，漏掉弧长因子 a，算得 $2πa^{2}$",
+          "summary": "ds 只写 dt",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -9736,11 +9771,11 @@
         },
         {
           "id": "r-keepfunc",
-          "name": "参数化后误用 $\\cos^2t+\\sin^2t=\\cos2t$，得到积分 0"
+          "name": "参数化后使用 $\\cos^2t+\\sin^2t=\\cos2t$"
         },
         {
           "id": "r-nodsmul",
-          "name": "ds 只写 dt，漏掉弧长因子 a，算得 $2πa^{2}$"
+          "name": "ds 只写 dt"
         }
       ],
       "questionKey": "9cf5c787398a252535a7a1e505ee7b6ffec4899cafc73ba4e06b7524f7d5c2a1",
@@ -9778,7 +9813,7 @@
         },
         {
           "id": "r-nosqrt",
-          "summary": "把 ds 当成 dt，算得 $1/2$",
+          "summary": "把 ds 当成 dt",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -9923,7 +9958,7 @@
         },
         {
           "id": "r-nosqrt",
-          "name": "把 ds 当成 dt，算得 $1/2$"
+          "name": "把 ds 当成 dt"
         }
       ],
       "questionKey": "f5776a512d7b34cd6e93354b62c14e28d49251b0fc50484b02ef3018f71f3f52",
@@ -9962,7 +9997,7 @@
         },
         {
           "id": "r-oddfallacy",
-          "summary": "把 $x^{2}$ 当奇函数，断言对称闭曲线上积分为 0",
+          "summary": "把 $x^{2}$ 当奇函数",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -9980,7 +10015,7 @@
         },
         {
           "id": "r-paramcos",
-          "summary": "直接参数化但把 $\\cos ^{2}t$ 的积分算成 2π，得 $2πa^{3}$",
+          "summary": "直接参数化并把 $\\cos ^{2}t$ 的积分写成 $2π$",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -10108,7 +10143,7 @@
       "options": [
         {
           "id": "r-paramcos",
-          "name": "直接参数化但把 $\\cos ^{2}t$ 的积分算成 2π，得 $2πa^{3}$"
+          "name": "直接参数化并把 $\\cos ^{2}t$ 的积分写成 $2π$"
         },
         {
           "id": "r-symmetry",
@@ -10116,7 +10151,7 @@
         },
         {
           "id": "r-oddfallacy",
-          "name": "把 $x^{2}$ 当奇函数，断言对称闭曲线上积分为 0"
+          "name": "把 $x^{2}$ 当奇函数"
         }
       ],
       "questionKey": "929dbb3d1045d3ea24752d74c095f137a81f0f7b85ed87ae032b698f49d9d49f",
@@ -10147,7 +10182,7 @@
         },
         {
           "id": "r-swappediff",
-          "summary": "把 dy 写成 dx，算得 $1/2$",
+          "summary": "把 dy 写成 dx",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_second_kind",
@@ -10284,7 +10319,7 @@
         },
         {
           "id": "r-swappediff",
-          "name": "把 dy 写成 dx，算得 $1/2$"
+          "name": "把 dy 写成 dx"
         },
         {
           "id": "r-reverse",
@@ -10326,7 +10361,7 @@
         },
         {
           "id": "r-parabolic",
-          "summary": "沿抛物线 $y=x^{2}$ 硬参数化，但因算式出错得 $4/3$",
+          "summary": "沿抛物线 $y=x^{2}$ 硬参数化",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_second_kind",
@@ -10484,7 +10519,7 @@
         },
         {
           "id": "r-parabolic",
-          "name": "沿抛物线 $y=x^{2}$ 硬参数化，但因算式出错得 $4/3$"
+          "name": "沿抛物线 $y=x^{2}$ 硬参数化"
         }
       ],
       "questionKey": "ada5a2fd8c76d1dcd53eaab1270acb456eaf837a3a7d44a4c126953e3d4a0cd4",
@@ -10540,7 +10575,7 @@
         },
         {
           "id": "r-paramerror",
-          "summary": "参数化时把 dx 的符号写错，算得 $πa^{2}$",
+          "summary": "参数化时把 $dx$ 的符号取反",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_second_kind",
@@ -10661,7 +10696,7 @@
         },
         {
           "id": "r-paramerror",
-          "name": "参数化时把 dx 的符号写错，算得 $πa^{2}$"
+          "name": "参数化时把 $dx$ 的符号取反"
         },
         {
           "id": "r-potential",
@@ -10703,7 +10738,7 @@
         },
         {
           "id": "r-signflip",
-          "summary": "把上侧当成下侧，符号取负，得 $-2πa^{3}/3$",
+          "summary": "把上侧当成下侧，符号取负",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -10721,7 +10756,7 @@
         },
         {
           "id": "r-nojacobian",
-          "summary": "极坐标下面积元漏乘 $r$，错算为 $\\pi^2a^2/2$",
+          "summary": "极坐标下面积元不乘 $r$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -10838,11 +10873,11 @@
         },
         {
           "id": "r-signflip",
-          "name": "把上侧当成下侧，符号取负，得 $-2πa^{3}/3$"
+          "name": "把上侧当成下侧，符号取负"
         },
         {
           "id": "r-nojacobian",
-          "name": "极坐标下面积元漏乘 $r$，错算为 $\\pi^2a^2/2$"
+          "name": "极坐标下面积元不乘 $r$"
         }
       ],
       "questionKey": "51aeb44b52ac4bf3a91d40e0d12a7aabcdc456e5fff82ed72442b1428ab33fb5",
@@ -10880,7 +10915,7 @@
         },
         {
           "id": "r-nonunit",
-          "summary": "法向量没单位化，得 $\\sqrt{3}/2$",
+          "summary": "法向量不作单位化",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -11029,7 +11064,7 @@
         },
         {
           "id": "r-nonunit",
-          "name": "法向量没单位化，得 $\\sqrt{3}/2$"
+          "name": "法向量不作单位化"
         },
         {
           "id": "r-gaussmisuse",
@@ -11089,7 +11124,7 @@
         },
         {
           "id": "r-halvesonly",
-          "summary": "只算上半球就收工，得 $2πa^{3}/3$",
+          "summary": "只计算上半球面上的积分",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -11206,7 +11241,7 @@
         },
         {
           "id": "r-halvesonly",
-          "name": "只算上半球就收工，得 $2πa^{3}/3$"
+          "name": "只计算上半球面上的积分"
         },
         {
           "id": "r-twopiece",
@@ -11248,7 +11283,7 @@
         },
         {
           "id": "r-nosin",
-          "summary": "体积元漏 $\\sin\\varphi$，错算为 $2\\pi^2R^5/5$",
+          "summary": "体积元不写 $\\sin\\varphi$",
           "steps": [
             {
               "scenarioId": "S.multiint.spherical",
@@ -11266,7 +11301,7 @@
         },
         {
           "id": "r-phirange",
-          "summary": "把极角 $\\varphi$ 错取 $[0,2\\pi]$，仍带有符号的 $\\sin\\varphi$ 积分得 0",
+          "summary": "把极角 $\\varphi$ 取 $[0,2\\pi]$，仍带有符号的 $\\sin\\varphi$ 积分得 0",
           "steps": [
             {
               "scenarioId": "S.multiint.spherical",
@@ -11418,11 +11453,11 @@
         },
         {
           "id": "r-nosin",
-          "name": "体积元漏 $\\sin\\varphi$，错算为 $2\\pi^2R^5/5$"
+          "name": "体积元不写 $\\sin\\varphi$"
         },
         {
           "id": "r-phirange",
-          "name": "把极角 $\\varphi$ 错取 $[0,2\\pi]$，仍带有符号的 $\\sin\\varphi$ 积分得 0"
+          "name": "把极角 $\\varphi$ 取 $[0,2\\pi]$，仍带有符号的 $\\sin\\varphi$ 积分得 0"
         }
       ],
       "questionKey": "e17517eb753c0348bd9da60628ae86319bef749b3d43f66836f451a1a5526cf0",
@@ -11460,7 +11495,7 @@
         },
         {
           "id": "r-fullsphere",
-          "summary": "φ 取 [0,π]（当成整球），算得 0",
+          "summary": "φ 取 [0,π]（当成整球）",
           "steps": [
             {
               "scenarioId": "S.multiint.spherical",
@@ -11478,7 +11513,7 @@
         },
         {
           "id": "r-angleint",
-          "summary": "$\\sin φ\\cos φ$ 的原函数写错，算得 $πR^{4}/8$",
+          "summary": "把 $\\sin φ\\cos φ$ 的原函数写成其他形式",
           "steps": [
             {
               "scenarioId": "S.multiint.spherical",
@@ -11586,7 +11621,7 @@
       "options": [
         {
           "id": "r-angleint",
-          "name": "$\\sin φ\\cos φ$ 的原函数写错，算得 $πR^{4}/8$"
+          "name": "把 $\\sin φ\\cos φ$ 的原函数写成其他形式"
         },
         {
           "id": "r-sph",
@@ -11594,7 +11629,7 @@
         },
         {
           "id": "r-fullsphere",
-          "name": "φ 取 [0,π]（当成整球），算得 0"
+          "name": "φ 取 [0,π]（当成整球）"
         }
       ],
       "questionKey": "95eb612bd79e638754912420a0b5a3a98344d5dd403f81e8dce31611b4b67442",
@@ -11632,7 +11667,7 @@
         },
         {
           "id": "r-outcone",
-          "summary": "φ 范围取 $[π/4, π/2]（$锥外球内），算得 $2π/3\\cdot (\\sqrt{2}/2)$",
+          "summary": "φ 范围取 $[π/4, π/2]（$锥外球内）",
           "steps": [
             {
               "scenarioId": "S.multiint.spherical",
@@ -11650,7 +11685,7 @@
         },
         {
           "id": "r-limitswap",
-          "summary": "只保留球面和 $z\\ge0$ 的限制，漏掉圆锥限制，按整个上半球求体积",
+          "summary": "只保留球面和 $z\\ge0$ 的限制，按整个上半球求体积",
           "steps": [
             {
               "scenarioId": "S.multiint.spherical",
@@ -11758,11 +11793,11 @@
       "options": [
         {
           "id": "r-outcone",
-          "name": "φ 范围取 $[π/4, π/2]（$锥外球内），算得 $2π/3\\cdot (\\sqrt{2}/2)$"
+          "name": "φ 范围取 $[π/4, π/2]（$锥外球内）"
         },
         {
           "id": "r-limitswap",
-          "name": "只保留球面和 $z\\ge0$ 的限制，漏掉圆锥限制，按整个上半球求体积"
+          "name": "只保留球面和 $z\\ge0$ 的限制，按整个上半球求体积"
         },
         {
           "id": "r-sph",
@@ -11822,7 +11857,7 @@
         },
         {
           "id": "r-fulldisk",
-          "summary": "忘了 $x≥0、y≥0$ 限制，按整圆盘算得 0",
+          "summary": "按整个圆盘计算",
           "steps": [
             {
               "scenarioId": "S.multiint.physical_application",
@@ -11950,7 +11985,7 @@
         },
         {
           "id": "r-fulldisk",
-          "name": "忘了 $x≥0、y≥0$ 限制，按整圆盘算得 0"
+          "name": "按整个圆盘计算"
         },
         {
           "id": "r-element",
@@ -11992,7 +12027,7 @@
         },
         {
           "id": "r-swapnum",
-          "summary": "把 ȳ 公式写反$（A/∬y dA）$，得 $5/3$",
+          "summary": "把 ȳ 公式写成 $A/\\iint y\\,dA$",
           "steps": [
             {
               "scenarioId": "S.multiint.physical_application",
@@ -12010,7 +12045,7 @@
         },
         {
           "id": "r-innerlimit",
-          "summary": "把一阶矩的 $y$ 下限误改成 0，却仍除以原区域面积 $4/3$",
+          "summary": "把一阶矩的 $y$ 下限改成成 0，却仍除以原区域面积 $4/3$",
           "steps": [
             {
               "scenarioId": "S.multiint.physical_application",
@@ -12130,11 +12165,11 @@
         },
         {
           "id": "r-swapnum",
-          "name": "把 ȳ 公式写反$（A/∬y dA）$，得 $5/3$"
+          "name": "把 ȳ 公式写成 $A/\\iint y\\,dA$"
         },
         {
           "id": "r-innerlimit",
-          "name": "把一阶矩的 $y$ 下限误改成 0，却仍除以原区域面积 $4/3$"
+          "name": "把一阶矩的 $y$ 下限改成成 0，却仍除以原区域面积 $4/3$"
         }
       ],
       "questionKey": "8a213865b57f3e89166a97705d4ce3dca7631d941107974728d4df125549d759",
@@ -12172,7 +12207,7 @@
         },
         {
           "id": "r-halfshift",
-          "summary": "把质心错放在 $R/2（\"$半球在中腰\"），得 $(0,0,R/2)$",
+          "summary": "把质心放在 $R/2$ 处",
           "steps": [
             {
               "scenarioId": "S.multiint.physical_application",
@@ -12190,7 +12225,7 @@
         },
         {
           "id": "r-wrongvol",
-          "summary": "体积误用整球 $4πR^{3}/3$，得 $z̄ = 3R/16$",
+          "summary": "体积使用整球 $4πR^{3}/3$",
           "steps": [
             {
               "scenarioId": "S.multiint.physical_application",
@@ -12316,11 +12351,11 @@
         },
         {
           "id": "r-halfshift",
-          "name": "把质心错放在 $R/2（\"$半球在中腰\"），得 $(0,0,R/2)$"
+          "name": "把质心放在 $R/2$ 处"
         },
         {
           "id": "r-wrongvol",
-          "name": "体积误用整球 $4πR^{3}/3$，得 $z̄ = 3R/16$"
+          "name": "体积使用整球 $4πR^{3}/3$"
         }
       ],
       "questionKey": "9cb1efb05691bca04db2a9fb958ab9804fadb62356a36f07e67a18eba3a1abae",
@@ -12577,7 +12612,7 @@
         },
         {
           "id": "r-linesonly",
-          "summary": "沿所有直线 $y=kx$ 极限都是 0，就断言二重极限存在",
+          "summary": "沿所有直线 $y=kx$ 极限都是 0",
           "steps": [
             {
               "scenarioId": "S.multivar.continuity",
@@ -12762,7 +12797,7 @@
         },
         {
           "id": "r-linesonly",
-          "name": "沿所有直线 $y=kx$ 极限都是 0，就断言二重极限存在"
+          "name": "沿所有直线 $y=kx$ 极限都是 0"
         },
         {
           "id": "r-zerowith58",
@@ -12804,7 +12839,7 @@
         },
         {
           "id": "r-wrongconj",
-          "summary": "共轭因式写错（仍乘 $\\sqrt{u}-1）$，分母不消，误判无解",
+          "summary": "共轭因式仍取 $\\sqrt{u}-1$，分母不消",
           "steps": [
             {
               "scenarioId": "S.multivar.continuity",
@@ -12822,7 +12857,7 @@
         },
         {
           "id": "r-directsub",
-          "summary": "直接代入 (0,0) 得 $0/0$，就取 $a=0$",
+          "summary": "直接代入 $(0,0)$ 后取 $a=0$",
           "steps": [
             {
               "scenarioId": "S.multivar.continuity",
@@ -13006,7 +13041,7 @@
       "options": [
         {
           "id": "r-directsub",
-          "name": "直接代入 (0,0) 得 $0/0$，就取 $a=0$"
+          "name": "直接代入 $(0,0)$ 后取 $a=0$"
         },
         {
           "id": "r-rationalize",
@@ -13014,7 +13049,7 @@
         },
         {
           "id": "r-wrongconj",
-          "name": "共轭因式写错（仍乘 $\\sqrt{u}-1）$，分母不消，误判无解"
+          "name": "共轭因式仍取 $\\sqrt{u}-1$，分母不消"
         }
       ],
       "questionKey": "201c996a3a2bde5bd183b9e1265f024c28d7f460560c4e3e45615673d968bd8a",
@@ -13052,7 +13087,7 @@
         },
         {
           "id": "r-signloss",
-          "summary": "求导漏负号，切向量取 (1,0,1)，切线镜像错误",
+          "summary": "求导时负号取正，切向量取 $(1,0,1)$",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -13208,7 +13243,7 @@
         },
         {
           "id": "r-signloss",
-          "name": "求导漏负号，切向量取 (1,0,1)，切线镜像错误"
+          "name": "求导时负号取正，切向量取 $(1,0,1)$"
         }
       ],
       "questionKey": "771e1fb416d2fddd1bd7549a910a58d63bfbe97e9eb1dc9532c791cb39041ffd",
@@ -13264,7 +13299,7 @@
         },
         {
           "id": "r-crosserror",
-          "summary": "叉积 y 分量算错得 (0,−6,6)",
+          "summary": "叉积 y 分量",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -13432,7 +13467,7 @@
         },
         {
           "id": "r-crosserror",
-          "name": "叉积 y 分量算错得 (0,−6,6)"
+          "name": "叉积 y 分量"
         },
         {
           "id": "r-crossprod",
@@ -13692,7 +13727,7 @@
         },
         {
           "id": "r-noinverse",
-          "summary": "求出 K 后忘了曲率半径是倒数，把 K 当 R 交付",
+          "summary": "把 K 当 R 交付",
           "steps": [
             {
               "scenarioId": "S.mvt.curvature",
@@ -13816,7 +13851,7 @@
         },
         {
           "id": "r-noinverse",
-          "name": "求出 K 后忘了曲率半径是倒数，把 K 当 R 交付"
+          "name": "把 K 当 R 交付"
         },
         {
           "id": "r-formula",
@@ -13876,7 +13911,7 @@
         },
         {
           "id": "r-solveerror",
-          "summary": "解 $2x^{2}=1$ 得 $x=2$，驻点代错",
+          "summary": "解 $2x^{2}=1$ 后取 $x=2$ 作驻点",
           "steps": [
             {
               "scenarioId": "S.mvt.curvature",
@@ -13996,7 +14031,7 @@
       "options": [
         {
           "id": "r-solveerror",
-          "name": "解 $2x^{2}=1$ 得 $x=2$，驻点代错"
+          "name": "解 $2x^{2}=1$ 后取 $x=2$ 作驻点"
         },
         {
           "id": "r-maxk",
@@ -14042,7 +14077,7 @@
         },
         {
           "id": "r-swapnum",
-          "summary": "分子组合次序记反又忘绝对值，报出 $-a/b^{2}$",
+          "summary": "分子组合次序对调且不取绝对值",
           "steps": [
             {
               "scenarioId": "S.mvt.curvature",
@@ -14060,7 +14095,7 @@
         },
         {
           "id": "r-zeropanic",
-          "summary": "见 $x'(0)=0$ 认为公式失效，转直角坐标硬算出错",
+          "summary": "见 $x'(0)=0$ 认为公式，转直角坐标硬",
           "steps": [
             {
               "scenarioId": "S.mvt.curvature",
@@ -14180,7 +14215,7 @@
       "options": [
         {
           "id": "r-zeropanic",
-          "name": "见 $x'(0)=0$ 认为公式失效，转直角坐标硬算出错"
+          "name": "见 $x'(0)=0$ 认为公式，转直角坐标硬"
         },
         {
           "id": "r-paramformula",
@@ -14188,7 +14223,7 @@
         },
         {
           "id": "r-swapnum",
-          "name": "分子组合次序记反又忘绝对值，报出 $-a/b^{2}$"
+          "name": "分子组合次序对调且不取绝对值"
         }
       ],
       "questionKey": "98d26f07ececfe89c07b1da0c09717b1ca11b3c6ccc655d26d1544c20a1d9a0b",
@@ -14251,7 +14286,7 @@
         },
         {
           "id": "r-lostinflection",
-          "summary": "解 $y''=0$ 漏 $x=0$，拐点缺原点",
+          "summary": "解 $y''=0$ 时不取 $x=0$",
           "steps": [
             {
               "scenarioId": "S.mvt.function_graphing",
@@ -14412,7 +14447,7 @@
         },
         {
           "id": "r-lostinflection",
-          "name": "解 $y''=0$ 漏 $x=0$，拐点缺原点"
+          "name": "解 $y''=0$ 时不取 $x=0$"
         }
       ],
       "questionKey": "1bdff86a5339c8ee5f6bb356aa5bb4ffca5a8182923f7b8db004286393844113",
@@ -14457,7 +14492,7 @@
         },
         {
           "id": "r-onlyvertical",
-          "summary": "只找垂直渐近线，漏掉斜渐近线 $y=x$",
+          "summary": "只找垂直渐近线",
           "steps": [
             {
               "scenarioId": "S.mvt.function_graphing",
@@ -14624,7 +14659,7 @@
         },
         {
           "id": "r-onlyvertical",
-          "name": "只找垂直渐近线，漏掉斜渐近线 $y=x$"
+          "name": "只找垂直渐近线"
         },
         {
           "id": "r-inflatzero",
@@ -14673,7 +14708,7 @@
         },
         {
           "id": "r-expderiv",
-          "summary": "乘积求导漏因子，$y'$ 写成 $e^{-x}$，误判单调递增",
+          "summary": "乘积求导时不写因子，$y'$ 写成 $e^{-x}$",
           "steps": [
             {
               "scenarioId": "S.mvt.function_graphing",
@@ -14845,7 +14880,7 @@
         },
         {
           "id": "r-expderiv",
-          "name": "乘积求导漏因子，$y'$ 写成 $e^{-x}$，误判单调递增"
+          "name": "乘积求导时不写因子，$y'$ 写成 $e^{-x}$"
         },
         {
           "id": "r-bothsideasy",
@@ -14898,7 +14933,7 @@
         },
         {
           "id": "r-pointin",
-          "summary": "只验证一点不在平面内，就断言直线与平面平行",
+          "summary": "只验证一点不在平面内",
           "steps": [
             {
               "scenarioId": "S.vecalg.position_relation",
@@ -15048,7 +15083,7 @@
       "options": [
         {
           "id": "r-pointin",
-          "name": "只验证一点不在平面内，就断言直线与平面平行"
+          "name": "只验证一点不在平面内"
         },
         {
           "id": "r-normalcheck",
@@ -15094,7 +15129,7 @@
         },
         {
           "id": "r-coincident",
-          "summary": "法向量成比例直接断言重合",
+          "summary": "法向量成比例",
           "steps": [
             {
               "scenarioId": "S.vecalg.position_relation",
@@ -15112,7 +15147,7 @@
         },
         {
           "id": "r-intersect",
-          "summary": "见两方程不同就断言相交",
+          "summary": "见两方程不同",
           "steps": [
             {
               "scenarioId": "S.vecalg.position_relation",
@@ -15274,11 +15309,11 @@
         },
         {
           "id": "r-coincident",
-          "name": "法向量成比例直接断言重合"
+          "name": "法向量成比例"
         },
         {
           "id": "r-intersect",
-          "name": "见两方程不同就断言相交"
+          "name": "见两方程不同"
         }
       ],
       "questionKey": "6642e96af4c66ce969b2d8eec8057382a7995b7414bf585d5658648cf96a5715",
@@ -15316,7 +15351,7 @@
         },
         {
           "id": "r-intersectclaim",
-          "summary": "方向不成比例就断言相交",
+          "summary": "方向不成比例",
           "steps": [
             {
               "scenarioId": "S.vecalg.position_relation",
@@ -15334,7 +15369,7 @@
         },
         {
           "id": "r-mixederror",
-          "summary": "把叉积误算为 $(3,1,-2)$，再误算混合积为 0，从而判成相交",
+          "summary": "把叉积取作 $(3,1,-2)$，再按混合积计算",
           "steps": [
             {
               "scenarioId": "S.vecalg.position_relation",
@@ -15486,7 +15521,7 @@
       "options": [
         {
           "id": "r-mixederror",
-          "name": "把叉积误算为 $(3,1,-2)$，再误算混合积为 0，从而判成相交"
+          "name": "把叉积取作 $(3,1,-2)$，再按混合积计算"
         },
         {
           "id": "r-mixed",
@@ -15494,7 +15529,7 @@
         },
         {
           "id": "r-intersectclaim",
-          "name": "方向不成比例就断言相交"
+          "name": "方向不成比例"
         }
       ],
       "questionKey": "95e2205fb17df8879d4891228507d8c0f4beedd598501a35499a89333505f813",
@@ -15736,7 +15771,7 @@
         },
         {
           "id": "r-expanderror",
-          "summary": "$(1-x)^{2}$ 展开出错，误判投影退化",
+          "summary": "$(1-x)^2$ 按展开式计算",
           "steps": [
             {
               "scenarioId": "S.vecalg.curve_projection",
@@ -15917,7 +15952,7 @@
         },
         {
           "id": "r-expanderror",
-          "name": "$(1-x)^{2}$ 展开出错，误判投影退化"
+          "name": "$(1-x)^2$ 按展开式计算"
         },
         {
           "id": "r-forgetz0",
@@ -15935,7 +15970,7 @@
       "routes": [
         {
           "id": "r-subtract",
-          "summary": "相减得 $y=1/2$，代回定 |x| 范围，投影为线段",
+          "summary": "两式相减后代回定 $|x|$ 范围，投影为线段",
           "steps": [
             {
               "scenarioId": "S.vecalg.curve_projection",
@@ -15977,7 +16012,7 @@
         },
         {
           "id": "r-norange",
-          "summary": "得 $y=1/2$ 后不代回求范围，把整条直线当投影",
+          "summary": "两式相减后不代回求范围，把整条直线当投影",
           "steps": [
             {
               "scenarioId": "S.vecalg.curve_projection",
@@ -16168,11 +16203,11 @@
       "options": [
         {
           "id": "r-norange",
-          "name": "得 $y=1/2$ 后不代回求范围，把整条直线当投影"
+          "name": "两式相减后不代回求范围，把整条直线当投影"
         },
         {
           "id": "r-subtract",
-          "name": "相减得 $y=1/2$，代回定 |x| 范围，投影为线段"
+          "name": "两式相减后代回定 $|x|$ 范围，投影为线段"
         },
         {
           "id": "r-circleclaim",
@@ -16207,7 +16242,7 @@
         },
         {
           "id": "r-constforce",
-          "summary": "把力当常数 $F=ka$，得 $W=ka^{2}$",
+          "summary": "把力当常数 $F=ka$ 计算功",
           "steps": [
             {
               "scenarioId": "S.defint.physics_application",
@@ -16357,7 +16392,7 @@
         },
         {
           "id": "r-constforce",
-          "name": "把力当常数 $F=ka$，得 $W=ka^{2}$"
+          "name": "把力当常数 $F=ka$ 计算功"
         },
         {
           "id": "r-flippedlimit",

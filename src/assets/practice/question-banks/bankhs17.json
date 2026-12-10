@@ -1241,7 +1241,7 @@
         },
         {
           "id": "r-approximate-endpoint",
-          "summary": "把 $7/2$ 近似成 3，误把 3 算入交集",
+          "summary": "把 $7/2$ 近似成 3，把 3 算入交集",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1350,7 +1350,7 @@
         },
         {
           "id": "r-approximate-endpoint",
-          "name": "把 $7/2$ 近似成 3，误把 3 算入交集"
+          "name": "把 $7/2$ 近似成 3，把 3 算入交集"
         },
         {
           "id": "r-interval",
@@ -1416,7 +1416,7 @@
         },
         {
           "id": "r-wrong-direction",
-          "summary": "把 $3^{-t}$ 当成增函数，误判 f(t) 递减",
+          "summary": "把 $3^{-t}$ 当成增函数",
           "steps": [
             {
               "scenarioId": "S.hs_func.exp_log_compare",
@@ -1533,7 +1533,7 @@
         },
         {
           "id": "r-wrong-direction",
-          "name": "把 $3^{-t}$ 当成增函数，误判 f(t) 递减"
+          "name": "把 $3^{-t}$ 当成增函数"
         }
       ],
       "questionKey": "728ea9aa937bc43c10d7a8bfb976de74c3b1d0c1f4f0e31b17b0cebc5518dcc3",
@@ -1588,7 +1588,7 @@
         },
         {
           "id": "r-option-d",
-          "summary": "只化简 f(x+1)+1 就误判为奇函数",
+          "summary": "只化简 $f(x+1)+1$",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -1697,7 +1697,7 @@
         },
         {
           "id": "r-option-d",
-          "name": "只化简 f(x+1)+1 就误判为奇函数"
+          "name": "只化简 $f(x+1)+1$"
         },
         {
           "id": "r-shift-verify",
@@ -1756,7 +1756,7 @@
         },
         {
           "id": "r-miss-junction",
-          "summary": "只看左段对称轴，漏掉分界点衔接",
+          "summary": "只看左段对称轴",
           "steps": [
             {
               "scenarioId": "S.hs_func.piecewise",
@@ -1870,7 +1870,7 @@
         },
         {
           "id": "r-miss-junction",
-          "name": "只看左段对称轴，漏掉分界点衔接"
+          "name": "只看左段对称轴"
         }
       ],
       "questionKey": "f3139a12fbb04e464ede8d1a6b53e7ab16fe768a837607c3afa309cec605f38c",
@@ -1925,7 +1925,7 @@
         },
         {
           "id": "r-evaluate-wrong",
-          "summary": "只代入 $x=0$ 并误判 1>1 成立，同时误判 q 无解",
+          "summary": "只代入 $x=0$ 比较两边",
           "steps": [
             {
               "scenarioId": "S.hs_func.quantifier_negation",
@@ -2033,7 +2033,7 @@
         },
         {
           "id": "r-evaluate-wrong",
-          "name": "只代入 $x=0$ 并误判 1>1 成立，同时误判 q 无解"
+          "name": "只代入 $x=0$ 比较两边"
         },
         {
           "id": "r-counterexample",
@@ -2099,7 +2099,7 @@
         },
         {
           "id": "r-axis-as-max",
-          "summary": "误认为对称轴处一定取最大值",
+          "summary": "认为对称轴处一定取最大值",
           "steps": [
             {
               "scenarioId": "S.hs_func.symmetry",
@@ -2215,7 +2215,7 @@
         },
         {
           "id": "r-axis-as-max",
-          "name": "误认为对称轴处一定取最大值"
+          "name": "认为对称轴处一定取最大值"
         }
       ],
       "questionKey": "bd4149d03fd0feae93d38c541a125b12b7123652c1128510cce79be138a86c1b",
@@ -2263,7 +2263,7 @@
         },
         {
           "id": "r-include-endpoint",
-          "summary": "把严格不等式 x<6 当作 $x≤6$，误收 6",
+          "summary": "把严格不等式 x<6 当作 $x≤6$，计入 6",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -2368,7 +2368,7 @@
       "options": [
         {
           "id": "r-include-endpoint",
-          "name": "把严格不等式 x<6 当作 $x≤6$，误收 6"
+          "name": "把严格不等式 x<6 当作 $x≤6$，计入 6"
         },
         {
           "id": "r-interval",
@@ -2602,7 +2602,7 @@
         },
         {
           "id": "r-drop-zero",
-          "summary": "把 $0≤x$ 误读为 0<x，漏掉元素 0",
+          "summary": "把 $0≤x$ 读作为 0<x",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -2715,7 +2715,7 @@
         },
         {
           "id": "r-drop-zero",
-          "name": "把 $0≤x$ 误读为 0<x，漏掉元素 0"
+          "name": "把 $0≤x$ 读作为 0<x"
         }
       ],
       "questionKey": "27d2b56907687f99596d9ac08ce71304fbde19d730d9ca4ae623b8cb0ba47eae",

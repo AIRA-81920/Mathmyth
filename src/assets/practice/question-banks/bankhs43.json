@@ -1248,7 +1248,7 @@
         },
         {
           "id": "r-no-replace",
-          "summary": "把放回抽取误作不放回，用排列数作基本事件总数",
+          "summary": "把放回抽取当作不放回，用排列数作基本事件总数",
           "steps": [
             {
               "scenarioId": "S.hs_prob.classical",
@@ -1359,7 +1359,7 @@
         },
         {
           "id": "r-no-replace",
-          "name": "把放回抽取误作不放回，用排列数作基本事件总数"
+          "name": "把放回抽取当作不放回，用排列数作基本事件总数"
         },
         {
           "id": "r-count",
@@ -1418,7 +1418,7 @@
         },
         {
           "id": "r-index-error",
-          "summary": "把 $\\sqrt{x}$ 贡献的次数误当成 $r$，令 $5-r=3$",
+          "summary": "把 $\\sqrt{x}$ 贡献的次数当成 $r$，令 $5-r=3$",
           "steps": [
             {
               "scenarioId": "S.hs_prob.binomial",
@@ -1518,7 +1518,7 @@
       "options": [
         {
           "id": "r-index-error",
-          "name": "把 $\\sqrt{x}$ 贡献的次数误当成 $r$，令 $5-r=3$"
+          "name": "把 $\\sqrt{x}$ 贡献的次数当成 $r$，令 $5-r=3$"
         },
         {
           "id": "r-general-term",
@@ -1581,7 +1581,7 @@
         },
         {
           "id": "r-mixed-count",
-          "summary": "分母用组合数 45，分子却按有序对算成 6",
+          "summary": "分母用组合数 45，分子却按有序对写成 6",
           "steps": [
             {
               "scenarioId": "S.hs_prob.classical",
@@ -1689,7 +1689,7 @@
       "options": [
         {
           "id": "r-mixed-count",
-          "name": "分母用组合数 45，分子却按有序对算成 6"
+          "name": "分母用组合数 45，分子却按有序对写成 6"
         },
         {
           "id": "r-combination",
@@ -1752,7 +1752,7 @@
         },
         {
           "id": "r-miss-negative",
-          "summary": "只算 $x\\cdot(x+y)^{8}$ 的贡献，漏掉 $-y$ 项的负贡献",
+          "summary": "只算 $x\\cdot(x+y)^{8}$ 的贡献",
           "steps": [
             {
               "scenarioId": "S.hs_prob.binomial",
@@ -1852,7 +1852,7 @@
       "options": [
         {
           "id": "r-miss-negative",
-          "name": "只算 $x\\cdot(x+y)^{8}$ 的贡献，漏掉 $-y$ 项的负贡献"
+          "name": "只算 $x\\cdot(x+y)^{8}$ 的贡献"
         },
         {
           "id": "r-split",
@@ -1915,7 +1915,7 @@
         },
         {
           "id": "r-two-two",
-          "summary": "误认为周六、周日各恰有 2 人，只算 $C_{4}^{2}$ 一种分配",
+          "summary": "认为周六、周日各恰有 2 人，只算 $C_{4}^{2}$ 一种分配",
           "steps": [
             {
               "scenarioId": "S.hs_prob.classical",
@@ -2021,7 +2021,7 @@
       "options": [
         {
           "id": "r-two-two",
-          "name": "误认为周六、周日各恰有 2 人，只算 $C_{4}^{2}$ 一种分配"
+          "name": "认为周六、周日各恰有 2 人，只算 $C_{4}^{2}$ 一种分配"
         },
         {
           "id": "r-complement",
@@ -2084,7 +2084,7 @@
         },
         {
           "id": "r-index-error",
-          "summary": "把 $\\left(\\frac{2}{x}\\right)^{r}$ 的次数误写成 $x^{-2r}$",
+          "summary": "把 $\\left(\\frac{2}{x}\\right)^{r}$ 的次数写成 $x^{-2r}$",
           "steps": [
             {
               "scenarioId": "S.hs_prob.binomial",
@@ -2193,7 +2193,7 @@
         },
         {
           "id": "r-index-error",
-          "name": "把 $\\left(\\frac{2}{x}\\right)^{r}$ 的次数误写成 $x^{-2r}$"
+          "name": "把 $\\left(\\frac{2}{x}\\right)^{r}$ 的次数写成 $x^{-2r}$"
         }
       ],
       "questionKey": "d802ff5baaff0f43e6de1d974c9efcc69bb0f76315447ebcea875f721bb09a02",

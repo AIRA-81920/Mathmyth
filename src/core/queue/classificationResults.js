@@ -11,7 +11,8 @@ export function archiveClassification(db, job) {
   const userId = source.userMessageId ?? rows(db, `SELECT u.id FROM message u JOIN message a ON a.conversation_id=u.conversation_id
     WHERE a.id=? AND u.role='user' AND u.seq<a.seq AND u.superseded=0 ORDER BY u.seq DESC LIMIT 1`, [job.source_message_id])[0]?.id;
   const compact = { source: { userMessageId: userId }, ...(payload?.classificationOnly ? { classificationOnly: true } : {}),
-    ...(Array.isArray(payload?.questionRoutes) ? { questionRoutes: payload.questionRoutes } : {}) };
+    ...(Array.isArray(payload?.questionRoutes) ? { questionRoutes: payload.questionRoutes } : {}),
+    ...(Array.isArray(payload?.droppedPaths) ? { droppedPaths: payload.droppedPaths } : {}) };
   db.run(`INSERT INTO classification_result(job_id,conversation_id,source_message_id,status,payload,created_at) VALUES(?,?,?,?,?,?)
     ON CONFLICT(job_id) DO UPDATE SET status=excluded.status,payload=excluded.payload`,
   [job.id, job.conversation_id, job.source_message_id, job.status, JSON.stringify(compact), job.created_at]);

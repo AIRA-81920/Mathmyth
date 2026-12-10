@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1468,7 +1503,7 @@
       "routes": [
         {
           "id": "r-full-differential",
-          "summary": "由环路积分为零断定被积式为全微分，比较 $x$ 的系数解出 $\\varphi,\\psi$，再用势函数求值",
+          "summary": "由环路积分为零，比较 $x$ 的系数解出 $\\varphi,\\psi$，再用势函数求值",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -1499,7 +1534,7 @@
         },
         {
           "id": "r-eliminate-psi",
-          "summary": "把偏导恒等式在 $x=0$ 与 $x=1$ 处取值得到两式，消去 $\\psi$ 化为二阶方程再降阶积分",
+          "summary": "把偏导恒等式在 $x=0$ 与 $x=1$ 处取值，消去 $\\psi$ 化为二阶方程再降阶积分",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -1530,7 +1565,7 @@
         },
         {
           "id": "r-only-x0",
-          "summary": "只在 $x=0$ 处比较偏导，漏掉 $x$ 的系数方程，把 $\\varphi$ 当成任意函数",
+          "summary": "只在 $x=0$ 处比较偏导，把 $\\varphi$ 当成任意函数",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -1632,15 +1667,15 @@
       "options": [
         {
           "id": "r-eliminate-psi",
-          "name": "把偏导恒等式在 $x=0$ 与 $x=1$ 处取值得到两式，消去 $\\psi$ 化为二阶方程再降阶积分"
+          "name": "把偏导恒等式在 $x=0$ 与 $x=1$ 处取值，消去 $\\psi$ 化为二阶方程再降阶积分"
         },
         {
           "id": "r-only-x0",
-          "name": "只在 $x=0$ 处比较偏导，漏掉 $x$ 的系数方程，把 $\\varphi$ 当成任意函数"
+          "name": "只在 $x=0$ 处比较偏导，把 $\\varphi$ 当成任意函数"
         },
         {
           "id": "r-full-differential",
-          "name": "由环路积分为零断定被积式为全微分，比较 $x$ 的系数解出 $\\varphi,\\psi$，再用势函数求值"
+          "name": "由环路积分为零，比较 $x$ 的系数解出 $\\varphi,\\psi$，再用势函数求值"
         }
       ],
       "questionKey": "0a9f8f1b79af536ffa5be50f71c26ee3489288e536a7aa214e034f7ffa95c8e2",
@@ -1678,7 +1713,7 @@
         },
         {
           "id": "r-close-gauss",
-          "summary": "补底面圆盘构成上半球的闭曲面，用高斯公式把四个积分一次算成三重积分",
+          "summary": "补底面圆盘构成上半球的闭曲面，用高斯公式把四个积分一次写成三重积分",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -1835,7 +1870,7 @@
       "options": [
         {
           "id": "r-close-gauss",
-          "name": "补底面圆盘构成上半球的闭曲面，用高斯公式把四个积分一次算成三重积分"
+          "name": "补底面圆盘构成上半球的闭曲面，用高斯公式把四个积分一次写成三重积分"
         },
         {
           "id": "r-mix-dxdy",
@@ -1905,7 +1940,7 @@
         },
         {
           "id": "r-drop-area-factor",
-          "summary": "把 $\\mathrm{d}S$ 直接当作 $\\mathrm{d}x\\,\\mathrm{d}y$，漏掉面积元放大系数 $\\sqrt2$",
+          "summary": "把 $\\mathrm{d}S$ 直接当作 $\\mathrm{d}x\\,\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_first_kind",
@@ -2015,7 +2050,7 @@
         },
         {
           "id": "r-drop-area-factor",
-          "name": "把 $\\mathrm{d}S$ 直接当作 $\\mathrm{d}x\\,\\mathrm{d}y$，漏掉面积元放大系数 $\\sqrt2$"
+          "name": "把 $\\mathrm{d}S$ 直接当作 $\\mathrm{d}x\\,\\mathrm{d}y$"
         }
       ],
       "questionKey": "7b5da195c9454c3a169fa9280c2c5f52aa4641618b5fa5f7352dd3d70d7e561a",
@@ -2614,7 +2649,7 @@
         },
         {
           "id": "r-drop-dy-term",
-          "summary": "直接沿 $y=\\sqrt[3]{x}$ 硬算时只代 $\\mathrm{d}x$ 项，漏掉 $Q\\,\\mathrm{d}y$",
+          "summary": "直接沿 $y=\\sqrt[3]{x}$ 硬算时只代 $\\mathrm{d}x$ 项",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -2718,7 +2753,7 @@
         },
         {
           "id": "r-drop-dy-term",
-          "name": "直接沿 $y=\\sqrt[3]{x}$ 硬算时只代 $\\mathrm{d}x$ 项，漏掉 $Q\\,\\mathrm{d}y$"
+          "name": "直接沿 $y=\\sqrt[3]{x}$ 硬算时只代 $\\mathrm{d}x$ 项"
         }
       ],
       "questionKey": "122d0439aea373ee4e33e909b40efa771df941765c37a535b80f48c1eefc7947",
@@ -2957,7 +2992,7 @@
         },
         {
           "id": "r-forget-scale",
-          "summary": "把 $\\mathrm{d}S$ 当作 $\\mathrm{d}x\\,\\mathrm{d}y$，漏掉锥面面积元放大系数 $\\sqrt2$",
+          "summary": "把 $\\mathrm{d}S$ 当作 $\\mathrm{d}x\\,\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_first_kind",
@@ -3068,7 +3103,7 @@
         },
         {
           "id": "r-forget-scale",
-          "name": "把 $\\mathrm{d}S$ 当作 $\\mathrm{d}x\\,\\mathrm{d}y$，漏掉锥面面积元放大系数 $\\sqrt2$"
+          "name": "把 $\\mathrm{d}S$ 当作 $\\mathrm{d}x\\,\\mathrm{d}y$"
         }
       ],
       "questionKey": "24fff9a91b5984d00877d8bd49b01c7a5dfb4302e79a94feb44c7646cd03a027",
@@ -3313,7 +3348,7 @@
         },
         {
           "id": "r-forget-base",
-          "summary": "补底面用高斯公式后，忘记回减底面通量",
+          "summary": "补底面后用高斯公式，不再回减底面通量",
           "steps": [
             {
               "scenarioId": "S.line_surface.gauss_theorem",
@@ -3429,7 +3464,7 @@
         },
         {
           "id": "r-forget-base",
-          "name": "补底面用高斯公式后，忘记回减底面通量"
+          "name": "补底面后用高斯公式，不再回减底面通量"
         },
         {
           "id": "r-close-gauss",

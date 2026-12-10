@@ -1255,7 +1255,7 @@
         },
         {
           "id": "r-average-wrong",
-          "summary": "把两个平均项的下标差当成 2 个公差，得到干扰项 B",
+          "summary": "把两个平均项的下标差当成 2 个公差",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1372,7 +1372,7 @@
         },
         {
           "id": "r-average-wrong",
-          "name": "把两个平均项的下标差当成 2 个公差，得到干扰项 B"
+          "name": "把两个平均项的下标差当成 2 个公差"
         }
       ],
       "questionKey": "3644d5e1758475a587677563ca2157015993f566a8a85c93bd14c8eff7988161",
@@ -1448,7 +1448,7 @@
         },
         {
           "id": "r-miss-one",
-          "summary": "漏掉每组和中的 $-1$，把 $S_{440}$ 算成 $2^{30}+30$ 并排除 A",
+          "summary": "把 $S_{440}$ 写成 $2^{30}+30$ 并排除 A",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1562,7 +1562,7 @@
         },
         {
           "id": "r-miss-one",
-          "name": "漏掉每组和中的 $-1$，把 $S_{440}$ 算成 $2^{30}+30$ 并排除 A"
+          "name": "把 $S_{440}$ 写成 $2^{30}+30$ 并排除 A"
         },
         {
           "id": "r-group",
@@ -1580,7 +1580,7 @@
       "routes": [
         {
           "id": "r-basic",
-          "summary": "用下标和性质得 $a_{4}$，再由 $a_{8}$ 求公差并算前 5 项和",
+          "summary": "用下标和性质求 $a_{4}$，再由 $a_{8}$ 求公差并算前 5 项和",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1604,7 +1604,7 @@
         },
         {
           "id": "r-sum",
-          "summary": "先得 $a_{4}$ 与公差，再用奇数项和等于中间项乘项数",
+          "summary": "先求 $a_{4}$ 与公差，再用奇数项和等于中间项乘项数",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1628,7 +1628,7 @@
         },
         {
           "id": "r-wrong-middle",
-          "summary": "把 $a_{4}$ 当成前 5 项的中间项，得到干扰项 A",
+          "summary": "把 $a_{4}$ 当成前 5 项的中间项",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1737,15 +1737,15 @@
       "options": [
         {
           "id": "r-sum",
-          "name": "先得 $a_{4}$ 与公差，再用奇数项和等于中间项乘项数"
+          "name": "先求 $a_{4}$ 与公差，再用奇数项和等于中间项乘项数"
         },
         {
           "id": "r-wrong-middle",
-          "name": "把 $a_{4}$ 当成前 5 项的中间项，得到干扰项 A"
+          "name": "把 $a_{4}$ 当成前 5 项的中间项"
         },
         {
           "id": "r-basic",
-          "name": "用下标和性质得 $a_{4}$，再由 $a_{8}$ 求公差并算前 5 项和"
+          "name": "用下标和性质求 $a_{4}$，再由 $a_{8}$ 求公差并算前 5 项和"
         }
       ],
       "questionKey": "49942e4dd180e85d97e0695a8af1b84859ad2a5bf4f6eda4d8e519d98fba4ffc",

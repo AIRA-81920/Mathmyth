@@ -1255,7 +1255,7 @@
         },
         {
           "id": "r-only-cash",
-          "summary": "把只用现金与不用现金误当对立事件",
+          "summary": "把只用现金与不用现金当作对立事件",
           "steps": [
             {
               "scenarioId": "S.hs_prob.classical",
@@ -1360,7 +1360,7 @@
       "options": [
         {
           "id": "r-only-cash",
-          "name": "把只用现金与不用现金误当对立事件"
+          "name": "把只用现金与不用现金当作对立事件"
         },
         {
           "id": "r-event",
@@ -1430,7 +1430,7 @@
         },
         {
           "id": "r-miss-one",
-          "summary": "只算 x 乘第二因式产生的常数项，漏掉另一项",
+          "summary": "只算 x 乘第二因式产生的常数项",
           "steps": [
             {
               "scenarioId": "S.hs_prob.binomial",
@@ -1544,7 +1544,7 @@
         },
         {
           "id": "r-miss-one",
-          "name": "只算 x 乘第二因式产生的常数项，漏掉另一项"
+          "name": "只算 x 乘第二因式产生的常数项"
         },
         {
           "id": "r-assign",
@@ -2134,7 +2134,7 @@
         },
         {
           "id": "r-exactly-two",
-          "summary": "只算恰好命中 2 次，漏掉 3 次命中",
+          "summary": "只算恰好命中 2 次",
           "steps": [
             {
               "scenarioId": "S.hs_prob.binomial_dist",
@@ -2247,7 +2247,7 @@
         },
         {
           "id": "r-exactly-two",
-          "name": "只算恰好命中 2 次，漏掉 3 次命中"
+          "name": "只算恰好命中 2 次"
         }
       ],
       "questionKey": "bdd90557f9bd924056baaf8a4bedb9795e0b8090e46d2dec6b4dc62c5a644067",
@@ -2461,7 +2461,7 @@
       "routes": [
         {
           "id": "r-standardize",
-          "summary": "把 2 换算成各分布均值的标准差倍数，再用对称性",
+          "summary": "把 2 换写成各分布均值的标准差倍数，再用对称性",
           "steps": [
             {
               "scenarioId": "S.hs_prob.normal",
@@ -2509,7 +2509,7 @@
         },
         {
           "id": "r-sign",
-          "summary": "把 2 误当成均值加一个标准差",
+          "summary": "把 2 当成均值加一个标准差",
           "steps": [
             {
               "scenarioId": "S.hs_prob.normal",
@@ -2605,11 +2605,11 @@
       "options": [
         {
           "id": "r-sign",
-          "name": "把 2 误当成均值加一个标准差"
+          "name": "把 2 当成均值加一个标准差"
         },
         {
           "id": "r-standardize",
-          "name": "把 2 换算成各分布均值的标准差倍数，再用对称性"
+          "name": "把 2 换写成各分布均值的标准差倍数，再用对称性"
         },
         {
           "id": "r-graph",
@@ -2682,7 +2682,7 @@
         },
         {
           "id": "r-miss-unmeasured",
-          "summary": "只从测过的 3 只中取 2 只，忘记还需取 1 只未测的",
+          "summary": "只从测过的 3 只中取 2 只",
           "steps": [
             {
               "scenarioId": "S.hs_prob.classical",
@@ -2797,7 +2797,7 @@
         },
         {
           "id": "r-miss-unmeasured",
-          "name": "只从测过的 3 只中取 2 只，忘记还需取 1 只未测的"
+          "name": "只从测过的 3 只中取 2 只"
         }
       ],
       "questionKey": "6c17cc234d771ef23b2f8a68692465576f3686238fa28dd6ec33127024cb5f88",

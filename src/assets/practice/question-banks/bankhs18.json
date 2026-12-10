@@ -1545,7 +1545,7 @@
       "routes": [
         {
           "id": "r-expand",
-          "summary": "展开差角得 $\\sin\\alpha\\cos\\beta$，再展开和角并求二倍角",
+          "summary": "展开差角与和角，再求二倍角",
           "steps": [
             {
               "scenarioId": "S.hs_trig.angle_relation",
@@ -1600,7 +1600,7 @@
         },
         {
           "id": "r-sign",
-          "summary": "把差角公式的符号写反",
+          "summary": "把差角公式的符号取反",
           "steps": [
             {
               "scenarioId": "S.hs_trig.angle_relation",
@@ -1713,11 +1713,11 @@
         },
         {
           "id": "r-sign",
-          "name": "把差角公式的符号写反"
+          "name": "把差角公式的符号取反"
         },
         {
           "id": "r-expand",
-          "name": "展开差角得 $\\sin\\alpha\\cos\\beta$，再展开和角并求二倍角"
+          "name": "展开差角与和角，再求二倍角"
         }
       ],
       "questionKey": "cabf743e78480c8da766dfae52935ccccee415d44b4ded944be1c7099d7ec2f9",
@@ -1933,7 +1933,7 @@
         },
         {
           "id": "r-sine",
-          "summary": "先用正弦定理求 $\\sin C$，证得 $B=\\frac{\\pi}{2}$ 后再求 $b$",
+          "summary": "先用正弦定理求 $\\sin C$，再证 $B=\\frac{\\pi}{2}$ 后求 $b$",
           "steps": [
             {
               "scenarioId": "S.hs_trig.sine_cosine_rule",
@@ -2079,7 +2079,7 @@
       "options": [
         {
           "id": "r-sine",
-          "name": "先用正弦定理求 $\\sin C$，证得 $B=\\frac{\\pi}{2}$ 后再求 $b$"
+          "name": "先用正弦定理求 $\\sin C$，再证 $B=\\frac{\\pi}{2}$ 后求 $b$"
         },
         {
           "id": "r-wrong-root",
@@ -2101,7 +2101,7 @@
       "routes": [
         {
           "id": "r-transform",
-          "summary": "先由平移得 $f(x)=-\\sin 2x$，再分段比较函数值与直线值",
+          "summary": "先由平移写出 $f(x)=-\\sin 2x$，再分段比较函数值与直线值",
           "steps": [
             {
               "scenarioId": "S.hs_trig.graph_transform",
@@ -2257,7 +2257,7 @@
       "options": [
         {
           "id": "r-transform",
-          "name": "先由平移得 $f(x)=-\\sin 2x$，再分段比较函数值与直线值"
+          "name": "先由平移写出 $f(x)=-\\sin 2x$，再分段比较函数值与直线值"
         },
         {
           "id": "r-graph",
@@ -2524,7 +2524,7 @@
         },
         {
           "id": "r-phi-zero",
-          "summary": "误把偶函数当成初相为 $0$",
+          "summary": "把偶函数当成初相为 $0$",
           "steps": [
             {
               "scenarioId": "S.hs_trig.omega_param",
@@ -2652,7 +2652,7 @@
         },
         {
           "id": "r-phi-zero",
-          "name": "误把偶函数当成初相为 $0$"
+          "name": "把偶函数当成初相为 $0$"
         }
       ],
       "questionKey": "e1bf0da6f626bcfb32dee1cec3f3ec16f2d4c8e17a8edbcde55f84cbb0e2e722",
@@ -2721,7 +2721,7 @@
         },
         {
           "id": "r-miss-peak",
-          "summary": "漏掉 $x=\\frac{3\\pi}{2}$ 处的取值",
+          "summary": "只取其余特殊点，不取 $x=\\frac{3\\pi}{2}$",
           "steps": [
             {
               "scenarioId": "S.hs_trig.auxiliary_angle",
@@ -2834,7 +2834,7 @@
       "options": [
         {
           "id": "r-miss-peak",
-          "name": "漏掉 $x=\\frac{3\\pi}{2}$ 处的取值"
+          "name": "只取其余特殊点，不取 $x=\\frac{3\\pi}{2}$"
         },
         {
           "id": "r-monotone",
@@ -3096,7 +3096,7 @@
         },
         {
           "id": "r-drop-term",
-          "summary": "展开和角余弦时漏掉 $\\sin\\alpha\\sin\\beta$ 项",
+          "summary": "展开和角余弦时不写 $\\sin\\alpha\\sin\\beta$ 项",
           "steps": [
             {
               "scenarioId": "S.hs_trig.angle_relation",
@@ -3210,7 +3210,7 @@
         },
         {
           "id": "r-drop-term",
-          "name": "展开和角余弦时漏掉 $\\sin\\alpha\\sin\\beta$ 项"
+          "name": "展开和角余弦时不写 $\\sin\\alpha\\sin\\beta$ 项"
         },
         {
           "id": "r-expand",
@@ -3283,7 +3283,7 @@
         },
         {
           "id": "r-both-negative",
-          "summary": "误判第四象限余弦也为负",
+          "summary": "把第四象限的余弦也取负",
           "steps": [
             {
               "scenarioId": "S.hs_trig.identity_eval",
@@ -3391,7 +3391,7 @@
       "options": [
         {
           "id": "r-both-negative",
-          "name": "误判第四象限余弦也为负"
+          "name": "把第四象限的余弦也取负"
         },
         {
           "id": "r-quadrant",

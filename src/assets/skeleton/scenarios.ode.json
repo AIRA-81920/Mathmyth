@@ -180,7 +180,12 @@
         {
           "method_id": "M.reduction_of_order",
           "priority": 1,
-          "when_to_prefer": "只要判定为缺 y 或缺 x（或右端只含 x），就按对应代换降阶求解，是唯一直接路径"
+          "when_to_prefer": "缺 y 型（F(x,y′,y″)=0）或缺 x 型（F(y,y′,y″)=0）时，按对应代换把二阶降为一阶"
+        },
+        {
+          "method_id": "M.newton_leibniz",
+          "priority": 2,
+          "when_to_prefer": "右端只含自变量 x（y″=f(x)）时，直接连续积分两次，无需代换"
         }
       ]
     },

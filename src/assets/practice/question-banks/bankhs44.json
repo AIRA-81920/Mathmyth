@@ -1255,7 +1255,7 @@
         },
         {
           "id": "r-conjugate-sign",
-          "summary": "取共轭时忘记变号，得到符号错误的解",
+          "summary": "取共轭时不变号",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -1354,7 +1354,7 @@
       "options": [
         {
           "id": "r-conjugate-sign",
-          "name": "取共轭时忘记变号，得到符号错误的解"
+          "name": "取共轭时不变号"
         },
         {
           "id": "r-conjugate",
@@ -1739,7 +1739,7 @@
         },
         {
           "id": "r-parallel",
-          "summary": "把垂直条件误当共线（坐标成比例）",
+          "summary": "把垂直条件当作共线（坐标成比例）",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -1845,7 +1845,7 @@
         },
         {
           "id": "r-parallel",
-          "name": "把垂直条件误当共线（坐标成比例）"
+          "name": "把垂直条件当作共线（坐标成比例）"
         },
         {
           "id": "r-add-dot",
@@ -2088,7 +2088,7 @@
         },
         {
           "id": "r-wrong-e",
-          "summary": "把 $E$ 的纵坐标取成 $k(a+c)$（误代 $x=a$）",
+          "summary": "把 $E$ 的纵坐标取成 $k(a+c)$（代入 $x=a$）",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.ellipse",
@@ -2192,7 +2192,7 @@
         },
         {
           "id": "r-wrong-e",
-          "name": "把 $E$ 的纵坐标取成 $k(a+c)$（误代 $x=a$）"
+          "name": "把 $E$ 的纵坐标取成 $k(a+c)$（代入 $x=a$）"
         },
         {
           "id": "r-collinear",
@@ -2752,7 +2752,7 @@
         },
         {
           "id": "r-forget-square",
-          "summary": "分母取模时漏掉平方",
+          "summary": "分母取模时不写平方",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2855,7 +2855,7 @@
         },
         {
           "id": "r-forget-square",
-          "name": "分母取模时漏掉平方"
+          "name": "分母取模时不写平方"
         },
         {
           "id": "r-modulus",
@@ -3072,7 +3072,7 @@
         },
         {
           "id": "r-missing-cross",
-          "summary": "展开时漏掉 $2\\vec a\\cdot\\vec b$",
+          "summary": "展开时不写 $2\\vec a\\cdot\\vec b$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -3181,7 +3181,7 @@
         },
         {
           "id": "r-missing-cross",
-          "name": "展开时漏掉 $2\\vec a\\cdot\\vec b$"
+          "name": "展开时不写 $2\\vec a\\cdot\\vec b$"
         }
       ],
       "questionKey": "f38858144e52f12f96c06261de43940e652d81b9e5acab65f242a2c292aeb90b",
@@ -3236,7 +3236,7 @@
         },
         {
           "id": "r-parallel",
-          "summary": "把垂直误当共线",
+          "summary": "把垂直当作共线",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -3338,7 +3338,7 @@
       "options": [
         {
           "id": "r-parallel",
-          "name": "把垂直误当共线"
+          "name": "把垂直当作共线"
         },
         {
           "id": "r-expand-dot",
@@ -3877,7 +3877,7 @@
       "routes": [
         {
           "id": "r-midpoint",
-          "summary": "设 $N(0,n)$ 由中点得 $M(1,\\frac n2)$，代入抛物线",
+          "summary": "设 $N(0,n)$，由中点写出 $M(1,\\frac n2)$，代入抛物线",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.intersection",
@@ -3925,7 +3925,7 @@
         },
         {
           "id": "r-half",
-          "summary": "把中点关系误取成 $|FN|=|FM|$",
+          "summary": "把中点关系取成 $|FN|=|FM|$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.intersection",
@@ -4026,7 +4026,7 @@
       "options": [
         {
           "id": "r-midpoint",
-          "name": "设 $N(0,n)$ 由中点得 $M(1,\\frac n2)$，代入抛物线"
+          "name": "设 $N(0,n)$，由中点写出 $M(1,\\frac n2)$，代入抛物线"
         },
         {
           "id": "r-slope-vieta",
@@ -4034,7 +4034,7 @@
         },
         {
           "id": "r-half",
-          "name": "把中点关系误取成 $|FN|=|FM|$"
+          "name": "把中点关系取成 $|FN|=|FM|$"
         }
       ],
       "questionKey": "2a0da6535c60196ac0e6a18dcc842e9c33cfb006f07085e86c0ede94e29c1075",
@@ -4271,7 +4271,7 @@
         },
         {
           "id": "r-wrong-square",
-          "summary": "把 $(1-i)^2$ 算成 $2i$",
+          "summary": "把 $(1-i)^2$ 写成 $2i$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -4370,7 +4370,7 @@
       "options": [
         {
           "id": "r-wrong-square",
-          "name": "把 $(1-i)^2$ 算成 $2i$"
+          "name": "把 $(1-i)^2$ 写成 $2i$"
         },
         {
           "id": "r-simplify",
@@ -4433,7 +4433,7 @@
         },
         {
           "id": "r-swap",
-          "summary": "把 $b^2$ 与 $a^2$ 的位置写反",
+          "summary": "把 $b^2$ 与 $a^2$ 的位置对调",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -4535,7 +4535,7 @@
         },
         {
           "id": "r-swap",
-          "name": "把 $b^2$ 与 $a^2$ 的位置写反"
+          "name": "把 $b^2$ 与 $a^2$ 的位置对调"
         }
       ],
       "questionKey": "7b9dbf0429ddcc1ebb921390470794db24678e0d897a0414ba1e814c79167d52",

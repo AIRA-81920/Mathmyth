@@ -21,7 +21,7 @@ import '../styles/scenario-content.css';
 
 // 这一页只回答三个问题，其余都点开才给：
 //   ① 它是什么 / 什么时候用得上（判断该不该用它）
-//   ② 我练到哪了（要不要现在练一次）
+//   ② 碰过哪些题、要不要现在练一次
 //   ③ 它在哪些情景里用得上、细节怎么推（想深入时再看）
 // 之前这里是十几段同权重的 h2 平铺，等于把数据表整个导出来。
 export default function Method({ onScenario }) {
@@ -57,7 +57,6 @@ export default function Method({ onScenario }) {
         const [skeleton, data] = await Promise.all([loadSkeleton(), loadTrail()]);
         const method = skeleton.methodById.get(methodId);
         if (!method) throw new Error();
-        const mastery = new Map(data.mastery.map((row) => [`${row.targetType}:${row.targetId}`, row]));
         const touched = new Set(data.encounters.map((entry) => entry.scenarioId));
         const applies = skeleton.scenariosForMethod.get(methodId).map((id) => skeleton.scenarioById.get(id));
         const seen = new Set();
@@ -68,7 +67,7 @@ export default function Method({ onScenario }) {
           seen.add(key); return true;
         });
         const connections = methodConnections(skeleton, methodId);
-        if (live && request === owner) { setContent({ method, mastery, touched, applies, questions, connections, skeleton, patterns: patternsForMethod(skeleton, methodId) }); setError(''); }
+        if (live && request === owner) { setContent({ method, touched, applies, questions, connections, skeleton, patterns: patternsForMethod(skeleton, methodId) }); setError(''); }
       } catch { if (live && request === owner) setError('方法页暂时没能读出来，请重新打开这里。'); }
     }
     refresh();
@@ -77,7 +76,6 @@ export default function Method({ onScenario }) {
     });
     return () => { live = false; unsubscribe(); };
   }, [methodId, viewEpoch]);
-  const execution = content?.mastery.get(`method:${methodId}`)?.state;
   const learning = content && methodLearningContent(content.method);
   const explore = onScenario ?? ((node) => useAppStore.getState().openScenario(node));
   const walked = content ? content.applies.filter((scenario) => exposure.scenarios.has(scenario.id)).length : 0;
@@ -108,9 +106,8 @@ export default function Method({ onScenario }) {
           </button>}
         </section>}
 
-        {/* 复习型用户的唯一诉求：我现在什么水平，要不要练一次。 */}
-        <section className="method-section"><div className="method-execution"><h2>我练到哪了</h2>
-          <span className={`trail-${execution === 'mastered' ? 'mastered' : 'exposed'}`}>{execution === 'mastered' ? (content.patterns.length ? '已有独立成功记录' : '独立做对过') : execution ? '做过' : '还没练过'}</span></div>
+        {/* 复习型用户的唯一诉求：要不要现在练一次。 */}
+        <section className="method-section">
           {exposure.methods.has(methodId) && <PracticeShortcut key={methodId} methodId={methodId} scenarioIds={content.applies.map((scenario) => scenario.id)}>练一下</PracticeShortcut>}
           {content.questions.length > 0 && <>
             <button type="button" className={`method-disclosure${folded('questions') ? ' is-open' : ''}`} aria-expanded={folded('questions')} aria-controls="method-questions" onClick={() => toggleFold('questions')}>

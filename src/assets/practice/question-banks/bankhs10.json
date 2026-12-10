@@ -1248,7 +1248,7 @@
         },
         {
           "id": "r-endpoint",
-          "summary": "把二次不等式的解集误写成两根之外",
+          "summary": "把二次不等式的解集写成两根之外",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1364,7 +1364,7 @@
         },
         {
           "id": "r-endpoint",
-          "name": "把二次不等式的解集误写成两根之外"
+          "name": "把二次不等式的解集写成两根之外"
         }
       ],
       "questionKey": "396909c706c120f0cd89c7329b2c5d62e876a69b68810d7fa0677004dac1e122",
@@ -1782,7 +1782,7 @@
         },
         {
           "id": "r-miss-shift",
-          "summary": "求第二段函数值时漏掉指数中的 -1",
+          "summary": "求第二段函数值时指数部分不计 $-1$",
           "steps": [
             {
               "scenarioId": "S.hs_func.piecewise",
@@ -1895,7 +1895,7 @@
       "options": [
         {
           "id": "r-miss-shift",
-          "name": "求第二段函数值时漏掉指数中的 -1"
+          "name": "求第二段函数值时指数部分不计 $-1$"
         },
         {
           "id": "r-piecewise",
@@ -1948,7 +1948,7 @@
         },
         {
           "id": "r-counterexample",
-          "summary": "用特值验证 p，用 q 的否定不成立说明 q 真",
+          "summary": "用特值验证 p，再由 q 的否定验证 q",
           "steps": [
             {
               "scenarioId": "S.hs_func.quantifier_negation",
@@ -1979,7 +1979,7 @@
         },
         {
           "id": "r-exist-as-all",
-          "summary": "把存在量词命题误当成全称量词命题",
+          "summary": "把存在量词命题当成全称量词命题",
           "steps": [
             {
               "scenarioId": "S.hs_func.quantifier_negation",
@@ -2095,11 +2095,11 @@
         },
         {
           "id": "r-counterexample",
-          "name": "用特值验证 p，用 q 的否定不成立说明 q 真"
+          "name": "用特值验证 p，再由 q 的否定验证 q"
         },
         {
           "id": "r-exist-as-all",
-          "name": "把存在量词命题误当成全称量词命题"
+          "name": "把存在量词命题当成全称量词命题"
         }
       ],
       "questionKey": "a2991cc0bfafe07ed9600f5f115843ee5c8757db5a285eb06672d4c277a860e5",
@@ -2161,7 +2161,7 @@
         },
         {
           "id": "r-center",
-          "summary": "把对称轴误当对称中心，多出负号",
+          "summary": "把对称轴当作对称中心，多出负号",
           "steps": [
             {
               "scenarioId": "S.hs_func.symmetry",
@@ -2283,7 +2283,7 @@
         },
         {
           "id": "r-center",
-          "name": "把对称轴误当对称中心，多出负号"
+          "name": "把对称轴当作对称中心，多出负号"
         }
       ],
       "questionKey": "2aa322440286024e3beff0dc81e1a989fa6fa7f9cb78d838fb03aeff07735c2c",
@@ -2352,7 +2352,7 @@
         },
         {
           "id": "r-equality",
-          "summary": "把严格不等式当成等式递推，误判 f(10) 的值",
+          "summary": "把严格不等式当成等式递推",
           "steps": [
             {
               "scenarioId": "S.hs_func.abstract_function",
@@ -2465,7 +2465,7 @@
       "options": [
         {
           "id": "r-equality",
-          "name": "把严格不等式当成等式递推，误判 f(10) 的值"
+          "name": "把严格不等式当成等式递推"
         },
         {
           "id": "r-iterate",
@@ -2535,7 +2535,7 @@
         },
         {
           "id": "r-no-log",
-          "summary": "忘记取对数，把 e 的指数直接当成常数 19",
+          "summary": "把 e 的指数直接当成常数 19",
           "steps": [
             {
               "scenarioId": "S.hs_func.function_model",
@@ -2656,7 +2656,7 @@
         },
         {
           "id": "r-no-log",
-          "name": "忘记取对数，把 e 的指数直接当成常数 19"
+          "name": "把 e 的指数直接当成常数 19"
         }
       ],
       "questionKey": "3032546d583bc2671eca07c04f4647a98b16b612c2c77b5991f16b0efd28e399",
@@ -3089,7 +3089,7 @@
         },
         {
           "id": "r-pair",
-          "summary": "误以为偶函数零点只能成对，排除唯一零点",
+          "summary": "以为偶函数零点只能成对，排除唯一零点",
           "steps": [
             {
               "scenarioId": "S.hs_func.zero_point",
@@ -3205,7 +3205,7 @@
         },
         {
           "id": "r-pair",
-          "name": "误以为偶函数零点只能成对，排除唯一零点"
+          "name": "以为偶函数零点只能成对，排除唯一零点"
         },
         {
           "id": "r-even-zero",

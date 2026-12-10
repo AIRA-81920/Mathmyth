@@ -1428,7 +1428,7 @@
         },
         {
           "id": "r-subtract",
-          "summary": "两式相减先得 $a_2+a_3=2$，再与 $a_1+a_2=-1$ 相除求公比",
+          "summary": "两式相减先求 $a_2+a_3$，再与 $a_1+a_2=-1$ 相除求公比",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1452,7 +1452,7 @@
         },
         {
           "id": "r-wrong-factor",
-          "summary": "把 $\\frac{1-q^2}{1+q}$ 误化简为 $1+q$，得到错误的公比",
+          "summary": "把 $\\frac{1-q^2}{1+q}$ 化简为 $1+q$",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1556,11 +1556,11 @@
         },
         {
           "id": "r-subtract",
-          "name": "两式相减先得 $a_2+a_3=2$，再与 $a_1+a_2=-1$ 相除求公比"
+          "name": "两式相减先求 $a_2+a_3$，再与 $a_1+a_2=-1$ 相除求公比"
         },
         {
           "id": "r-wrong-factor",
-          "name": "把 $\\frac{1-q^2}{1+q}$ 误化简为 $1+q$，得到错误的公比"
+          "name": "把 $\\frac{1-q^2}{1+q}$ 化简为 $1+q$"
         }
       ],
       "questionKey": "d2e3125cc0105931ed7847040e1b38118ede031e9e94ad9689b9b1d93bc054d9",
@@ -1622,7 +1622,7 @@
         },
         {
           "id": "r-q2",
-          "summary": "误认为后 4 项和是前 4 项和的 $q^2$ 倍，得到 $q=\\pm 4$",
+          "summary": "认为后 4 项和是前 4 项和的 $q^2$ 倍",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1732,7 +1732,7 @@
       "options": [
         {
           "id": "r-q2",
-          "name": "误认为后 4 项和是前 4 项和的 $q^2$ 倍，得到 $q=\\pm 4$"
+          "name": "认为后 4 项和是前 4 项和的 $q^2$ 倍"
         },
         {
           "id": "r-group",

@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1492,7 +1527,7 @@
         },
         {
           "id": "r-swap-first",
-          "summary": "先把 $f_{xy}$ 看成 $f_{yx}$、交换次序成先 $x$ 后 $y$，同样得到四项角点组合",
+          "summary": "先把 $f_{xy}$ 看成 $f_{yx}$、交换次序成先 $x$ 后 $y$，同样",
           "steps": [
             {
               "scenarioId": "S.multiint.double_cartesian",
@@ -1516,7 +1551,7 @@
         },
         {
           "id": "r-sign-flip",
-          "summary": "对 $y$ 积完后，把对 $x$ 的上下限方向写反，得到干扰项 A",
+          "summary": "对 $y$ 积完后，把对 $x$ 的上下限方向取反",
           "steps": [
             {
               "scenarioId": "S.multiint.double_cartesian",
@@ -1619,11 +1654,11 @@
       "options": [
         {
           "id": "r-swap-first",
-          "name": "先把 $f_{xy}$ 看成 $f_{yx}$、交换次序成先 $x$ 后 $y$，同样得到四项角点组合"
+          "name": "先把 $f_{xy}$ 看成 $f_{yx}$、交换次序成先 $x$ 后 $y$，同样"
         },
         {
           "id": "r-sign-flip",
-          "name": "对 $y$ 积完后，把对 $x$ 的上下限方向写反，得到干扰项 A"
+          "name": "对 $y$ 积完后，把对 $x$ 的上下限方向取反"
         },
         {
           "id": "r-y-first",
@@ -1689,7 +1724,7 @@
         },
         {
           "id": "r-endpoint-reverse",
-          "summary": "把 $y\\le x^2$ 解成 $x\\le\\sqrt y$，把 $x$ 的端点写反成 $1\\le x\\le\\sqrt y$",
+          "summary": "把 $y\\le x^2$ 解成 $x\\le\\sqrt y$，把 $x$ 的端点对调成 $1\\le x\\le\\sqrt y$",
           "steps": [
             {
               "scenarioId": "S.multiint.change_order",
@@ -1794,7 +1829,7 @@
         },
         {
           "id": "r-endpoint-reverse",
-          "name": "把 $y\\le x^2$ 解成 $x\\le\\sqrt y$，把 $x$ 的端点写反成 $1\\le x\\le\\sqrt y$"
+          "name": "把 $y\\le x^2$ 解成 $x\\le\\sqrt y$，把 $x$ 的端点对调成 $1\\le x\\le\\sqrt y$"
         }
       ],
       "questionKey": "c3ae357ea9093a2e86f51dcbb2c12221aa3ba69180570be3839406d7981bd516",
@@ -2065,7 +2100,7 @@
         },
         {
           "id": "r-endpoint-reverse",
-          "summary": "换序后把 $x$ 的左右界写反成 $y\\le x\\le y^2$，内层长度变号，得到 $\\cos1-1$",
+          "summary": "换序后把 $x$ 的左右界对调成 $y\\le x\\le y^2$",
           "steps": [
             {
               "scenarioId": "S.multiint.change_order",
@@ -2177,7 +2212,7 @@
       "options": [
         {
           "id": "r-endpoint-reverse",
-          "name": "换序后把 $x$ 的左右界写反成 $y\\le x\\le y^2$，内层长度变号，得到 $\\cos1-1$"
+          "name": "换序后把 $x$ 的左右界对调成 $y\\le x\\le y^2$"
         },
         {
           "id": "r-region-then-fold",

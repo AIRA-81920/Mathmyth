@@ -186,8 +186,8 @@
       "id": "S.series.summation_function",
       "block_id": "B.series",
       "kind": "state",
-      "name": "幂级数求和函数",
-      "definition": "在收敛域内求幂级数 Σa_n x^n 的和函数 S(x)，通常借逐项求导或逐项积分把级数化为可求和的几何级数或已知展开式。",
+      "name": "幂级数的和函数",
+      "definition": "给定幂级数 Σa_n x^n 与收敛域，求其在收敛域内的和函数 S(x)。核心是看系数里 n 与 1/n 谁占上风：含 n 的因子用逐项求导消去，含 1/n 的分母用逐项积分消去，系数吻合基本展开式时直接拆项读出，出现递推关系时构造微分方程。",
       "signals": [
         "题目要求“求幂级数的和函数 S(x)”",
         "幂级数系数含 n、n+1、1/n、1/(n+1) 等与 n 有关的简单因子",
@@ -212,8 +212,23 @@
       "methods": [
         {
           "method_id": "M.series_summation",
-          "priority": 1,
-          "when_to_prefer": "幂级数求和函数的通用套路（定收敛域 → 逐项求导/积分化为几何级数 → 求和 → 逆运算还原），本情景首选"
+          "priority": 1
+        },
+        {
+          "method_id": "M.series_sum_integral",
+          "priority": 2
+        },
+        {
+          "method_id": "M.series_sum_known_expansion",
+          "priority": 3
+        },
+        {
+          "method_id": "M.series_sum_term_split",
+          "priority": 4
+        },
+        {
+          "method_id": "M.series_sum_differential_eq",
+          "priority": 5
         }
       ]
     },
@@ -221,8 +236,8 @@
       "id": "S.series.power_series_expansion",
       "block_id": "B.series",
       "kind": "goal",
-      "name": "函数展开成幂级数",
-      "definition": "把给定函数 f(x) 在指定点展开为幂级数（泰勒/麦克劳林级数），给出展开式与收敛域；以间接法（借基本展开式作代换、四则、逐项运算）为主，直接法（逐阶求导）为辅。",
+      "name": "函数的幂级数展开",
+      "definition": "把给定函数 f(x) 在指定点展开为幂级数并写出收敛域。以间接法为主：能直接代换套基本展开式的用代换，是有理分式的先部分分式再几何展开，是已知展开式的导数或积分的用逐项运算；以上都不适用时才用泰勒公式逐阶求导。",
       "signals": [
         "题目要求把 f(x) 展开成 x（或 x − x_0）的幂级数",
         "f 是常见初等函数（e^x、sin x、ln(1+x)、(1+x)^α、1/(1 − x)）或其复合与运算（如 e^{−x²}、1/(2+x)）",
@@ -247,13 +262,19 @@
       "methods": [
         {
           "method_id": "M.power_series_expansion",
-          "priority": 1,
-          "when_to_prefer": "函数展开成幂级数的主方法（间接法为主，借基本展开式做代换、四则、逐项求导/积分），绝大多数题首选"
+          "priority": 1
+        },
+        {
+          "method_id": "M.series_expand_rational",
+          "priority": 2
+        },
+        {
+          "method_id": "M.series_expand_termwise",
+          "priority": 3
         },
         {
           "method_id": "M.taylor_expansion",
-          "priority": 2,
-          "when_to_prefer": "需用直接法逐阶求导得到系数，或只需展开到有限阶、求某点高阶导数时，用泰勒公式"
+          "priority": 4
         }
       ]
     },
@@ -261,8 +282,8 @@
       "id": "S.series.termwise_operation",
       "block_id": "B.series",
       "kind": "state",
-      "name": "逐项求导/逐项积分的应用",
-      "definition": "在幂级数的收敛区间内对级数逐项求导或逐项积分（收敛半径不变），用以化简系数、由已知展开式推出新函数的展开式，或把数项级数求和问题转化为幂级数求和。",
+      "name": "数项级数的和",
+      "definition": "给定一个具体的数项级数（通项含 n、2^n、阶乘等幂级数特征），求它的和。做法是把通项写成 a_n·x₀^n，构造母幂级数，求和函数后代入 x₀，并核对 x₀ 落在收敛域内。",
       "signals": [
         "需要消去系数中的 n 或 1/n 以便把级数化为几何级数",
         "已知某函数的展开式，要求相关函数（如 ln(1+x)、arctan x）的展开式",
@@ -287,13 +308,19 @@
       "methods": [
         {
           "method_id": "M.termwise_operation",
-          "priority": 1,
-          "when_to_prefer": "逐项求导/积分是处理幂级数的核心运算，凡是需要消去系数中的 n 或由已知展开式推导新展开式时首选"
+          "priority": 1
         },
         {
           "method_id": "M.series_summation",
-          "priority": 2,
-          "when_to_prefer": "当需先构造幂级数、求其和函数再代入具体数值来求数项级数之和时，用求和函数套路"
+          "priority": 2
+        },
+        {
+          "method_id": "M.series_sum_integral",
+          "priority": 3
+        },
+        {
+          "method_id": "M.series_sum_known_expansion",
+          "priority": 4
         }
       ]
     },

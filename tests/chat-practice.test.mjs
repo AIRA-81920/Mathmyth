@@ -85,32 +85,40 @@ test('chat cards survive restart/backup, use normal grading, and never replace t
   assert.equal(restored.loadActivePractice().id, regular.id); assert.equal(restored.listPracticeHistory().items.length, 4);
   db.close(); restored.close();
 });
-test('AI help on an unanswered chat card blocks independent mastery credit', async () => {
+test('AI help on an unanswered chat card blocks independent practice evidence', async () => {
   const db = await setup(), card = await createCard(db), item = card.items[0];
   await db.revealPracticeItem(card.id, item.id, { assisted: true });
+  const touched = db.loadTrail().encounters.length;
   const graded = await db.gradePracticeItem(card.id, item.id, right);
   assert.match(graded.items[0].answer.feedback, /答疑帮助/);
-  assert.ok(db.loadTrail().mastery.every(m => m.successCount === 0)); db.close();
+  // 掌握度系统已废除：借助答疑后的作答不算独立证据，足迹条数不变、mastery 为空。
+  assert.equal(db.loadTrail().encounters.length, touched);
+  assert.deepEqual(db.loadTrail().mastery, []); db.close();
 });
-test('deleting only chat retains practice; deleting both removes its independent credits and records', async () => {
+test('deleting only chat retains practice; deleting both removes its evidence and records', async () => {
   for (const includeLearning of [false, true]) {
     const db = await setup(), card = await createCard(db);
     await db.gradePracticeItem(card.id, card.items[0].id, right);
-    assert.ok(db.loadTrail().mastery.some(m => m.successCount === 1));
+    assert.equal(db.loadTrail().encounters.length, 1);
     await db.deleteConversation('chat', includeLearning);
     assert.equal(db.listPracticeHistory().items.length, includeLearning ? 0 : 1);
     assert.equal(db.loadActivePractice(), null);
-    if (includeLearning) assert.ok(db.loadTrail().mastery.every(m => m.successCount === 0));
+    // 删掉学习记录时练习项被级联删除，挂在它上面的接触足迹一起消失。
+    if (includeLearning) assert.equal(db.loadTrail().encounters.length, 0);
     await db.prepareImport(await db.exportBackup()); db.close();
   }
 });
-test('shared question credit survives deletion of a chat card when another practice earned it', async () => {
+test('shared question evidence survives deletion of a chat card when another practice earned it', async () => {
   const db = await setup();
   const regular = await db.createPracticeRun({ scenarioId: target.scenarioId, methodId: target.methodId, items: questions, localPrepared: true, preparedTarget: target });
   await db.gradePracticeItem(regular.id, regular.items[0].id, right);
   const card = await createCard(db); await db.gradePracticeItem(card.id, card.items[0].id, right);
   await db.deleteConversation('chat', true);
-  assert.equal(db.listPracticeHistory().items.length, 3); assert.ok(db.loadTrail().mastery.some(m => m.successCount === 1)); db.close();
+  assert.equal(db.listPracticeHistory().items.length, 3);
+  // 另一轮练习自己留下的足迹不挂在被删对话上，因此仍在；掌握度接口保持为空。
+  assert.equal(db.loadTrail().encounters.length, 1);
+  assert.equal(db.loadTrail().encounters[0].practiceItemId, regular.items[0].id);
+  assert.deepEqual(db.loadTrail().mastery, []); db.close();
 });
 test('version 8 migrates without changing messages and rejects linking a card to a user message', async () => {
   const db = await setup(); db.db.run('DROP TABLE chat_practice; PRAGMA user_version=8');

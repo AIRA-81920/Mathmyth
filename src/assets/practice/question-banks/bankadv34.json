@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1530,7 +1565,7 @@
         },
         {
           "id": "r-arctan-zero",
-          "summary": "用 $\\arctan(y/x)$ 作势函数，两端都算成 0，误答 $I=0$",
+          "summary": "用 $\\arctan(y/x)$ 作势函数，两端都写成 0",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -1634,7 +1669,7 @@
       "options": [
         {
           "id": "r-arctan-zero",
-          "name": "用 $\\arctan(y/x)$ 作势函数，两端都算成 0，误答 $I=0$"
+          "name": "用 $\\arctan(y/x)$ 作势函数，两端都写成 0"
         },
         {
           "id": "r-polar-potential",
@@ -1895,7 +1930,7 @@
         },
         {
           "id": "r-forget-jacobian",
-          "summary": "直接把 $\\mathrm{d}S$ 写成 $\\mathrm{d}x\\mathrm{d}y$，漏掉 $\\sqrt3$ 因子",
+          "summary": "直接把 $\\mathrm{d}S$ 写成 $\\mathrm{d}x\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_first_kind",
@@ -2005,7 +2040,7 @@
       "options": [
         {
           "id": "r-forget-jacobian",
-          "name": "直接把 $\\mathrm{d}S$ 写成 $\\mathrm{d}x\\mathrm{d}y$，漏掉 $\\sqrt3$ 因子"
+          "name": "直接把 $\\mathrm{d}S$ 写成 $\\mathrm{d}x\\mathrm{d}y$"
         },
         {
           "id": "r-projection",
@@ -2089,7 +2124,7 @@
         },
         {
           "id": "r-2d-arc-element",
-          "summary": "参数化时沿用平面曲线的 $\\mathrm{d}s=\\sqrt{x'^{2}+y'^{2}}\\,\\mathrm{d}t$，漏掉 $z'$ 项",
+          "summary": "参数化时沿用平面曲线的 $\\mathrm{d}s=\\sqrt{x'^{2}+y'^{2}}\\,\\mathrm{d}t$",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -2200,7 +2235,7 @@
       "options": [
         {
           "id": "r-2d-arc-element",
-          "name": "参数化时沿用平面曲线的 $\\mathrm{d}s=\\sqrt{x'^{2}+y'^{2}}\\,\\mathrm{d}t$，漏掉 $z'$ 项"
+          "name": "参数化时沿用平面曲线的 $\\mathrm{d}s=\\sqrt{x'^{2}+y'^{2}}\\,\\mathrm{d}t$"
         },
         {
           "id": "r-symmetry-constant",
@@ -2291,7 +2326,7 @@
         },
         {
           "id": "r-cover-same-side",
-          "summary": "补 $z=0$ 圆盘时误取上侧，与 $\\Sigma$ 同向，补面符号弄错",
+          "summary": "补 $z=0$ 圆盘时取上侧，与 $\\Sigma$ 同向",
           "steps": [
             {
               "scenarioId": "S.line_surface.gauss_theorem",
@@ -2401,7 +2436,7 @@
         },
         {
           "id": "r-cover-same-side",
-          "name": "补 $z=0$ 圆盘时误取上侧，与 $\\Sigma$ 同向，补面符号弄错"
+          "name": "补 $z=0$ 圆盘时取上侧，与 $\\Sigma$ 同向"
         },
         {
           "id": "r-close-and-subtract",
@@ -2481,7 +2516,7 @@
         },
         {
           "id": "r-ignore-pole",
-          "summary": "见 $\\partial Q/\\partial x=\\partial P/\\partial y$ 就直接用格林公式，误答 0",
+          "summary": "见 $\\partial Q/\\partial x=\\partial P/\\partial y$ 就直接用格林公式",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -2594,7 +2629,7 @@
         },
         {
           "id": "r-ignore-pole",
-          "name": "见 $\\partial Q/\\partial x=\\partial P/\\partial y$ 就直接用格林公式，误答 0"
+          "name": "见 $\\partial Q/\\partial x=\\partial P/\\partial y$ 就直接用格林公式"
         },
         {
           "id": "r-green-hole",
@@ -2667,7 +2702,7 @@
         },
         {
           "id": "r-forget-ds-factor",
-          "summary": "把 $\\mathrm{d}S$ 直接写成 $\\mathrm{d}x\\mathrm{d}y$，漏掉 $\\sqrt2$",
+          "summary": "把 $\\mathrm{d}S$ 直接写成 $\\mathrm{d}x\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_first_kind",
@@ -2781,7 +2816,7 @@
         },
         {
           "id": "r-forget-ds-factor",
-          "name": "把 $\\mathrm{d}S$ 直接写成 $\\mathrm{d}x\\mathrm{d}y$，漏掉 $\\sqrt2$"
+          "name": "把 $\\mathrm{d}S$ 直接写成 $\\mathrm{d}x\\mathrm{d}y$"
         },
         {
           "id": "r-projection-polar",
@@ -2861,7 +2896,7 @@
         },
         {
           "id": "r-treat-as-great-circle",
-          "summary": "误把交线当成半径 $R$ 的大圆，称关于 $y=0$ 对称故积分为 0",
+          "summary": "把交线当成半径 $R$ 的大圆，并按关于 $y=0$ 对称计算",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -2980,7 +3015,7 @@
         },
         {
           "id": "r-treat-as-great-circle",
-          "name": "误把交线当成半径 $R$ 的大圆，称关于 $y=0$ 对称故积分为 0"
+          "name": "把交线当成半径 $R$ 的大圆，并按关于 $y=0$ 对称计算"
         }
       ],
       "questionKey": "092fb78e4482f591fcb0a92bf7a0cac98728c5ba45ebc973526339450d7d7fa7",
@@ -3063,7 +3098,7 @@
         },
         {
           "id": "r-treat-upper-as-outward",
-          "summary": "把“上侧”当成下半球的外法向，忘记变号，误答 $-\\frac{2\\pi}{3}$",
+          "summary": "把“上侧”当成下半球的外法向",
           "steps": [
             {
               "scenarioId": "S.line_surface.gauss_theorem",
@@ -3173,7 +3208,7 @@
         },
         {
           "id": "r-treat-upper-as-outward",
-          "name": "把“上侧”当成下半球的外法向，忘记变号，误答 $-\\frac{2\\pi}{3}$"
+          "name": "把“上侧”当成下半球的外法向"
         },
         {
           "id": "r-close-disk-outward",
@@ -3267,7 +3302,7 @@
         },
         {
           "id": "r-green-on-open-arc",
-          "summary": "不补线，直接对不封闭的 $L$ 套格林公式，误答 $\\frac{e^{\\pi}-1}{5}$",
+          "summary": "不补线，直接对不封闭的 $L$ 套格林公式",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -3385,7 +3420,7 @@
         },
         {
           "id": "r-green-on-open-arc",
-          "name": "不补线，直接对不封闭的 $L$ 套格林公式，误答 $\\frac{e^{\\pi}-1}{5}$"
+          "name": "不补线，直接对不封闭的 $L$ 套格林公式"
         }
       ],
       "questionKey": "2d9aeb1c6a957aa36e4c3425a33b57f6991e08c9a759a103ac800eeb6782b5a6",

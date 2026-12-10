@@ -1392,7 +1392,7 @@
       "routes": [
         {
           "id": "r-basic",
-          "summary": "先由乘性递推认定等比数列，再对连续 10 项用等比求和公式",
+          "summary": "先由乘性递推，再对连续 10 项用等比求和公式",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1461,7 +1461,7 @@
         },
         {
           "id": "r-wrong-first-term",
-          "summary": "把 $a_{k}$ 误当这 10 项的首项，导致指数少 1",
+          "summary": "把 $a_{k}$ 当作这 10 项的首项",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1564,11 +1564,11 @@
       "options": [
         {
           "id": "r-wrong-first-term",
-          "name": "把 $a_{k}$ 误当这 10 项的首项，导致指数少 1"
+          "name": "把 $a_{k}$ 当作这 10 项的首项"
         },
         {
           "id": "r-basic",
-          "name": "先由乘性递推认定等比数列，再对连续 10 项用等比求和公式"
+          "name": "先由乘性递推，再对连续 10 项用等比求和公式"
         },
         {
           "id": "r-partial-sum",

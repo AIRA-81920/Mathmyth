@@ -1262,7 +1262,7 @@
         },
         {
           "id": "r-drop-sinx",
-          "summary": "对分子只给 $\\mathrm{e}^{x}$ 求导，漏掉 $2\\sin x$ 的导数",
+          "summary": "对分子只给 $\\mathrm{e}^{x}$ 求导",
           "steps": [
             {
               "scenarioId": "S.hs_deriv.tangent",
@@ -1377,7 +1377,7 @@
       "options": [
         {
           "id": "r-drop-sinx",
-          "name": "对分子只给 $\\mathrm{e}^{x}$ 求导，漏掉 $2\\sin x$ 的导数"
+          "name": "对分子只给 $\\mathrm{e}^{x}$ 求导"
         },
         {
           "id": "r-quotient",
@@ -1454,7 +1454,7 @@
         },
         {
           "id": "r-e0-is-zero",
-          "summary": "求切点横坐标正确，但把 $e^{0}$ 误算成 $0$，导致参数算错",
+          "summary": "把 $e^{0}$ 写成 $0$",
           "steps": [
             {
               "scenarioId": "S.hs_deriv.tangent",
@@ -1570,7 +1570,7 @@
       "options": [
         {
           "id": "r-e0-is-zero",
-          "name": "求切点横坐标正确，但把 $e^{0}$ 误算成 $0$，导致参数算错"
+          "name": "把 $e^{0}$ 写成 $0$"
         },
         {
           "id": "r-tangency-point",
@@ -1654,7 +1654,7 @@
         },
         {
           "id": "r-drop-linear",
-          "summary": "求导时漏掉一次项 $x$ 的导数 1，得到错误斜率",
+          "summary": "求导时不计算一次项 $x$ 的导数",
           "steps": [
             {
               "scenarioId": "S.hs_deriv.tangent",
@@ -1770,7 +1770,7 @@
       "options": [
         {
           "id": "r-drop-linear",
-          "name": "求导时漏掉一次项 $x$ 的导数 1，得到错误斜率"
+          "name": "求导时不计算一次项 $x$ 的导数"
         },
         {
           "id": "r-point-slope",

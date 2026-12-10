@@ -21,6 +21,6 @@ const desktopIndex=extractFile('artifacts/desktop/win-unpacked/resources/app.asa
 if(!webIndex.equals(Buffer.from(apk['assets/public/index.html']))||!webIndex.equals(desktopIndex))throw new Error('APK and desktop web assets do not match the final frontend build.');
 const manifest={version:pkg.version,androidVersionCode:Number((await readFile('android/app/build.gradle','utf8')).match(/versionCode\s+(\d+)/)[1]),schemaVersion:SCHEMA_VERSION,
   builtAt:new Date().toISOString(),artifacts,validation:{coreTests,corePassed,browserChecks:browser.length+crop.length,androidChecks:native.length,windowsChecks:desktop.length,android36Emulator:true,windowsPackagedApp:true,matchingWebAssets:true,productionCredentialsBundled:false},
-  limitations:['Android debug signature; Windows unsigned','Real provider mathematical quality and physical devices not verified','27 self-authored worked examples; broad textbook mother-question curation still requires user selection','AI variant drafts do not contribute mastery before review']};
+  limitations:['Android debug signature; Windows unsigned','Real provider mathematical quality and physical devices not verified','27 self-authored worked examples; broad textbook mother-question curation still requires user selection','AI variant drafts are not treated as reviewed questions before review']};
 await writeFile('artifacts/交付清单.json',JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify(manifest,null,2));

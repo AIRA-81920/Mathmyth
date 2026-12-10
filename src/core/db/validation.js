@@ -112,8 +112,6 @@ const INVALID_ROW_QUERIES = [
   "SELECT 1 FROM message GROUP BY conversation_id, seq HAVING count(*) > 1 LIMIT 1",
   "SELECT 1 FROM image WHERE id IS NULL OR trim(id) = '' OR typeof(blob) <> 'blob' OR length(blob) = 0 OR typeof(name) <> 'text' OR trim(name) = '' OR mime NOT IN ('image/jpeg','image/png','image/gif','image/webp') LIMIT 1",
   "SELECT 1 FROM encounter WHERE id IS NULL OR trim(id) = '' OR learner_id IS NULL OR scenario_id IS NULL OR trim(scenario_id) = '' OR source IS NULL OR source NOT IN ('ask','practice') OR typeof(is_main) <> 'integer' OR is_main NOT IN (0,1) LIMIT 1",
-  "SELECT 1 FROM mastery WHERE id IS NULL OR trim(id) = '' OR learner_id IS NULL OR target_id IS NULL OR trim(target_id) = '' OR target_type IS NULL OR target_type NOT IN ('scenario','method') OR state IS NULL OR state NOT IN ('exposed','consolidating','mastered') OR typeof(success_count) <> 'integer' OR success_count < 0 LIMIT 1",
-  "SELECT 1 FROM mastery GROUP BY learner_id, target_type, target_id HAVING count(*) > 1 LIMIT 1",
   "SELECT 1 FROM practice_run WHERE id IS NULL OR trim(id) = '' OR learner_id IS NULL OR scenario_id IS NULL OR trim(scenario_id) = '' LIMIT 1",
   "SELECT 1 FROM practice_item WHERE id IS NULL OR trim(id) = '' OR run_id IS NULL OR typeof(seq) <> 'integer' OR seq NOT BETWEEN 1 AND 3 OR typeof(step) <> 'integer' OR step NOT BETWEEN 1 AND 3 OR (result IS NOT NULL AND result NOT IN ('right','wrong')) LIMIT 1",
   "SELECT 1 FROM practice_item GROUP BY run_id, seq HAVING count(*) > 1 LIMIT 1",
@@ -124,7 +122,6 @@ const INVALID_ROW_QUERIES = [
   'SELECT 1 FROM message m LEFT JOIN image i ON m.image_ref = i.id WHERE m.image_ref IS NOT NULL AND i.id IS NULL LIMIT 1',
   "SELECT 1 FROM message m LEFT JOIN message a ON m.recheck_of = a.id WHERE m.recheck_of IS NOT NULL AND (a.id IS NULL OR a.conversation_id <> m.conversation_id OR a.role <> 'assistant') LIMIT 1",
   'SELECT 1 FROM encounter e LEFT JOIN learner l ON e.learner_id = l.id WHERE l.id IS NULL LIMIT 1',
-  'SELECT 1 FROM mastery m LEFT JOIN learner l ON m.learner_id = l.id WHERE l.id IS NULL LIMIT 1',
   'SELECT 1 FROM practice_run r LEFT JOIN learner l ON r.learner_id = l.id WHERE l.id IS NULL LIMIT 1',
   'SELECT 1 FROM practice_item i LEFT JOIN practice_run r ON i.run_id = r.id WHERE r.id IS NULL LIMIT 1',
   'SELECT 1 FROM queue_job q LEFT JOIN conversation c ON q.conversation_id = c.id WHERE q.conversation_id IS NOT NULL AND c.id IS NULL LIMIT 1',
@@ -132,7 +129,6 @@ const INVALID_ROW_QUERIES = [
   'SELECT 1 FROM encounter e LEFT JOIN conversation c ON e.conversation_id=c.id WHERE e.conversation_id IS NOT NULL AND c.id IS NULL LIMIT 1',
   'SELECT 1 FROM encounter e LEFT JOIN message m ON e.message_id=m.id WHERE e.message_id IS NOT NULL AND (m.id IS NULL OR m.conversation_id <> e.conversation_id) LIMIT 1',
   'SELECT 1 FROM encounter e LEFT JOIN practice_item i ON e.practice_item_id=i.id WHERE e.practice_item_id IS NOT NULL AND i.id IS NULL LIMIT 1',
-  "SELECT 1 FROM practice_credit WHERE target_type NOT IN ('scenario','method') OR typeof(question_key)<>'text' OR trim(question_key)='' LIMIT 1",
   "SELECT 1 FROM conversation WHERE typeof(subject)<>'text' OR subject NOT IN ('advanced','high_school') LIMIT 1",
   "SELECT 1 FROM practice_run WHERE typeof(subject)<>'text' OR subject NOT IN ('advanced','high_school') LIMIT 1",
 ];
@@ -146,8 +142,8 @@ export function validateContents(db) {
   for (const query of INVALID_ROW_QUERIES) if (rows(db, query).length) throw invalid();
   const dates = {
     learner: ['created_at'], conversation: ['created_at','updated_at'], message: ['created_at'], image: ['created_at'], document: ['created_at'],
-    encounter: ['occurred_at'], mastery: ['updated_at'], practice_run: ['started_at','finished_at'], classification_result: ['created_at'],
-    practice_item: ['created_at'], queue_job: ['created_at'], practice_credit: ['created_at'], personal_note: ['created_at', 'updated_at'], starred_question: ['created_at'],
+    encounter: ['occurred_at'], practice_run: ['started_at','finished_at'], classification_result: ['created_at'],
+    practice_item: ['created_at'], queue_job: ['created_at'], personal_note: ['created_at', 'updated_at'], starred_question: ['created_at'],
     practice_review: ['created_at', 'updated_at', 'due_at'],
   };
   for (const [table, columns] of Object.entries(dates)) {
@@ -161,7 +157,6 @@ export function validateContents(db) {
   for (const { value } of rows(db, "SELECT value FROM setting WHERE key IN ('supports_image','onboarded')")) {
     if (!['true','false'].includes(value)) throw invalid();
   }
-  for (const row of rows(db, 'SELECT faces FROM mastery')) if (!isJson(row.faces, true)) throw invalid();
   for (const row of rows(db, 'SELECT method_ids FROM practice_run')) if (row.method_ids !== null && !isJson(row.method_ids, true)) throw invalid();
   for (const row of rows(db, 'SELECT question, answer FROM practice_item')) {
     if (!isJson(row.question) || (row.answer !== null && !isJson(row.answer))) throw invalid();

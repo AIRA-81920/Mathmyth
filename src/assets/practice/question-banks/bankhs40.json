@@ -1262,7 +1262,7 @@
         },
         {
           "id": "r-misuse-sum",
-          "summary": "把等差数列“下标和相等则和相等”错套到等比数列",
+          "summary": "把等差数列“下标和相等则和相等”套用到等比数列",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1366,7 +1366,7 @@
         },
         {
           "id": "r-misuse-sum",
-          "name": "把等差数列“下标和相等则和相等”错套到等比数列"
+          "name": "把等差数列“下标和相等则和相等”套用到等比数列"
         },
         {
           "id": "r-property",
@@ -1384,7 +1384,7 @@
       "routes": [
         {
           "id": "r-alternate",
-          "summary": "逐层比较相邻项，得到奇偶两条单调链后再交叉比较",
+          "summary": "逐层比较相邻项",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1432,7 +1432,7 @@
         },
         {
           "id": "r-mono-false",
-          "summary": "误认为嵌套层数越多 $b_{n}$ 越大，直接判 $b_{1}<b_{5}$",
+          "summary": "认为嵌套层数越多 $b_{n}$ 越大，直接判 $b_{1}<b_{5}$",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1532,11 +1532,11 @@
       "options": [
         {
           "id": "r-mono-false",
-          "name": "误认为嵌套层数越多 $b_{n}$ 越大，直接判 $b_{1}<b_{5}$"
+          "name": "认为嵌套层数越多 $b_{n}$ 越大，直接判 $b_{1}<b_{5}$"
         },
         {
           "id": "r-alternate",
-          "name": "逐层比较相邻项，得到奇偶两条单调链后再交叉比较"
+          "name": "逐层比较相邻项"
         },
         {
           "id": "r-nested",
@@ -1602,7 +1602,7 @@
         },
         {
           "id": "r-off-by-one",
-          "summary": "把通项写成 $a_{m}=a_{1}+md$，下标错位导致 $m$ 少算 1",
+          "summary": "把通项写成 $a_{m}=a_{1}+md$，下标移位",
           "steps": [
             {
               "scenarioId": "S.hs_seq.arithmetic_geometric",
@@ -1710,7 +1710,7 @@
       "options": [
         {
           "id": "r-off-by-one",
-          "name": "把通项写成 $a_{m}=a_{1}+md$，下标错位导致 $m$ 少算 1"
+          "name": "把通项写成 $a_{m}=a_{1}+md$，下标移位"
         },
         {
           "id": "r-sum-diff",

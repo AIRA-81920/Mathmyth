@@ -1,6 +1,5 @@
 import { rows } from '../db/validation.js';
 import { DatabaseError } from '../db/errors.js';
-import { applyPractice } from './state.js';
 import { assessSelection } from './selection.js';
 import { isRouteQuestion, entranceMethodIds } from '../practice/routes.js';
 import { validPatternEvidence } from '../knowledge/patterns.js';
@@ -268,32 +267,13 @@ export function loadPracticeUsage(engine, subject = 'advanced') {
   return [...usage.values()];
 }
 
+// 只记「走过这条情景-方法边」的接触足迹。掌握度系统已废除，不再写 mastery 行。
 function expose(db, run, item, methodIds, scenarioId = item.question.entranceScenarioId ?? run.scenarioId) {
   const learnerId = learner(db);
   for (const methodId of new Set(methodIds)) {
     db.run(`INSERT OR IGNORE INTO encounter(id,learner_id,scenario_id,method_id,is_main,source,occurred_at,practice_item_id)
       VALUES(?,?,?,?,?,'practice',?,?)`, [`practice:${item.id}:${scenarioId}:${methodId}`, learnerId, scenarioId, methodId, methodId === run.methodId ? 1 : 0, now(), item.id]);
-    for (const [type, targetId] of [['scenario', scenarioId], ['method', methodId]]) {
-      db.run(`INSERT OR IGNORE INTO mastery(id,learner_id,target_type,target_id,state,success_count,faces,updated_at)
-        VALUES(?,?,?,?,'exposed',0,'[]',?)`, [`${learnerId}:${type}:${targetId}`, learnerId, type, targetId, now()]);
-    }
   }
-}
-
-function updateMastery(db, type, targetId, item, right) {
-  const learnerId = learner(db);
-  const question = item.question;
-  if (right) {
-    db.run('INSERT OR IGNORE INTO practice_credit(learner_id,target_type,target_id,question_key,created_at) VALUES(?,?,?,?,?)',
-      [learnerId, type, targetId, question.questionKey, now()]);
-    if (!db.getRowsModified()) return;
-  }
-  const row = rows(db, 'SELECT * FROM mastery WHERE learner_id=? AND target_type=? AND target_id=?', [learnerId, type, targetId])[0];
-  const previous = row ? { state: row.state, successCount: row.success_count, faces: JSON.parse(row.faces) } : undefined;
-  const result = applyPractice(previous, { targetType: type, right, face: type === 'scenario' ? question.faceKey : question.questionKey });
-  db.run(`INSERT INTO mastery(id,learner_id,target_type,target_id,state,success_count,faces,updated_at) VALUES(?,?,?,?,?,?,?,?)
-    ON CONFLICT(learner_id,target_type,target_id) DO UPDATE SET state=excluded.state,success_count=excluded.success_count,faces=excluded.faces,updated_at=excluded.updated_at`,
-  [`${learnerId}:${type}:${targetId}`, learnerId, type, targetId, result.state, result.successCount, JSON.stringify(result.faces), result.updatedAt]);
 }
 
 export function gradePracticeItem(engine, runId, itemId, attempt) {
@@ -335,29 +315,27 @@ export function gradePracticeItem(engine, runId, itemId, attempt) {
     // not evidence that the student performed an incorrect operation.
     attemptCounts[attempt.mode] = previousAttempts + (assessment.outcome === 'uncertain' ? 0 : 1);
     if (assessment.outcome !== 'uncertain' && !draft && independent) {
+      // 掌握度系统已废除：这里只记录「这道题碰过哪些情景-方法边」。
       if (attempt.mode === 'selection') {
-        updateMastery(db, 'scenario', item.question.entranceScenarioId ?? run.scenarioId, item, assessment.outcome === 'right');
         // A route card is recognition evidence at its entrance only. Reading
         // downstream methods is not evidence of executing or recognizing them.
         const selectedMethods = routeQuestion ? entranceMethodIds(item.question, attempt.selectedIds) : [run.methodId];
         expose(db, run, item, selectedMethods.length ? selectedMethods
           : entranceMethodIds(item.question, item.question.routes.filter((route) => route.preferred).map((route) => route.id)));
-      } else {
-        for (const id of assessment.methodIds) updateMastery(db, 'method', id, item, assessment.outcome === 'right');
-        if (routeQuestion && assessment.executedEdges?.length) {
-          for (const edge of assessment.executedEdges) expose(db, run, item, [edge.methodId], edge.scenarioId);
-        } else if (!routeQuestion) expose(db, run, item, assessment.methodIds);
-      }
+      } else if (routeQuestion && assessment.executedEdges?.length) {
+        for (const edge of assessment.executedEdges) expose(db, run, item, [edge.methodId], edge.scenarioId);
+      } else if (!routeQuestion) expose(db, run, item, assessment.methodIds);
     }
     const timestamp = now();
     const feedbackHelpsNext = assessment.feedbackAssists === true || assessment.outcome === 'wrong' || (Boolean(item.question.metadata?.learning) && attempt.mode === 'selection');
     const helpEvents = [...(item.answer?.helpEvents ?? []), ...(feedbackHelpsNext ? [{ kind: 'feedback', at: timestamp }] : [])];
     const answer = { ...item.answer, mode: attempt.mode, selectedIds: attempt.selectedIds ?? [], steps: attempt.steps ?? '',
       ...(attempt.mode === 'steps' ? { draft: attempt.steps ?? '' } : {}),
-      outcome: assessment.outcome, feedback: revealed ? `${item.answer?.assisted ? '这题已使用答疑帮助' : '这题已看过答案'}，本次不改变掌握度。${assessment.feedback}`
-        : assisted ? `${previousAttempts > 0 ? '这是再次判断，' : ''}借助过本题提示或反馈，本次不计新的独立成功。${assessment.feedback}`
-        : draft ? `AI 生成题尚未人工核对，本次不改变掌握度。${assessment.feedback}`
-          : !independent ? `这是再次判断，不计新的独立成功。${assessment.feedback}` : assessment.feedback,
+      // 掌握度系统已废除：反馈只说明对错、漏选和失效原因，不再提「独立成功」或「不改变掌握度」。
+      outcome: assessment.outcome, feedback: revealed ? `${item.answer?.assisted ? '这题已使用答疑帮助' : '这题已看过答案'}。${assessment.feedback}`
+        : assisted ? `借助过本题提示或反馈。${assessment.feedback}`
+        : draft ? `AI 生成题尚未人工核对。${assessment.feedback}`
+          : assessment.feedback,
       methodIds: assessment.methodIds ?? [], executedEdges: assessment.executedEdges ?? [], patternEvidence,
       mathematicalEvidence: assessment.mathematicalEvidence ?? [],
       assessmentScope: assessment.scope ?? null, resultCorrect: assessment.resultCorrect === true,
@@ -481,43 +459,8 @@ export function disputePracticeItem(engine, runId, itemId) {
     const previous = item.answer.attemptHistory?.length ? item.answer.attemptHistory : [item.answer];
     const attemptHistory = previous.map((entry, index) => index === previous.length - 1 ? { ...entry, disputed: true, disputedAt: now() } : entry);
     db.run('UPDATE practice_item SET answer=? WHERE id=?', [JSON.stringify({ ...item.answer, disputed: true, disputedAt: now(), attemptHistory }), itemId]);
-    removeUnsupportedCredits(db, new Set([item.question.questionKey]));
     return readRun(db, runId);
   });
-}
-
-function firstIndependentSuccess(answer, type) {
-  const mode = type === 'scenario' ? 'selection' : 'steps';
-  return (answer.attemptHistory ?? [answer]).find(entry => entry.mode === mode && entry.outcome === 'right'
-    && entry.independent !== false && !entry.revealed && !entry.assisted && !entry.disputed);
-}
-
-function removeUnsupportedCredits(db, questionKeys) {
-  const learnerId = learner(db);
-  const survivors = rows(db, `SELECT i.question,i.answer FROM practice_item i JOIN practice_run r ON r.id=i.run_id
-    WHERE r.learner_id=? AND i.answer IS NOT NULL`, [learnerId]).map(row => ({ q: JSON.parse(row.question), a: JSON.parse(row.answer) }));
-  const affected = new Map();
-  for (const credit of rows(db, 'SELECT * FROM practice_credit WHERE learner_id=?', [learnerId]).filter(entry => questionKeys.has(entry.question_key))) {
-    const retained = survivors.some(({ q, a }) => {
-      if (q.questionKey !== credit.question_key) return false;
-      const first = firstIndependentSuccess(a, credit.target_type);
-      if (!first) return false;
-      return credit.target_type === 'scenario' ? q.entranceScenarioId === credit.target_id
-        : (first.methodIds ?? q.applicableMethodIds ?? []).includes(credit.target_id);
-    });
-    if (retained) continue;
-    db.run('DELETE FROM practice_credit WHERE learner_id=? AND target_type=? AND target_id=? AND question_key=?', [learnerId, credit.target_type, credit.target_id, credit.question_key]);
-    affected.set(`${credit.target_type}:${credit.target_id}`, credit);
-  }
-  for (const credit of affected.values()) {
-    const mastery = rows(db, 'SELECT * FROM mastery WHERE learner_id=? AND target_type=? AND target_id=?', [learnerId, credit.target_type, credit.target_id])[0];
-    if (!mastery) continue;
-    const remaining = rows(db, 'SELECT question_key FROM practice_credit WHERE learner_id=? AND target_type=? AND target_id=?', [learnerId, credit.target_type, credit.target_id]);
-    const faces = [...new Set(remaining.map(row => credit.target_type === 'method' ? row.question_key : survivors.find(entry => entry.q.questionKey === row.question_key)?.q.faceKey).filter(Boolean))];
-    const count = Math.min(mastery.success_count, remaining.length), threshold = credit.target_type === 'scenario' ? 3 : 2;
-    const state = count === 0 ? 'exposed' : mastery.state === 'mastered' && count >= threshold && faces.length >= threshold ? 'mastered' : 'consolidating';
-    db.run('UPDATE mastery SET success_count=?,faces=?,state=?,updated_at=? WHERE id=?', [count, JSON.stringify(faces), state, now(), mastery.id]);
-  }
 }
 
 // Chat-origin runs are separate from the practice page, but participate in the
@@ -525,7 +468,5 @@ function removeUnsupportedCredits(db, questionKeys) {
 export function deleteChatPracticeRecords(db, conversationId) {
   const doomed = rows(db, `SELECT cp.run_id,i.question FROM chat_practice cp JOIN practice_item i ON i.id=cp.item_id WHERE cp.conversation_id=?`, [conversationId]);
   if (!doomed.length) return;
-  const removedKeys = new Set(doomed.map(row => JSON.parse(row.question).questionKey));
   for (const row of doomed) db.run('DELETE FROM practice_run WHERE id=?', [row.run_id]);
-  removeUnsupportedCredits(db, removedKeys);
 }

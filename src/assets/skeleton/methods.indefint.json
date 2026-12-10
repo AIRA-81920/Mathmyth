@@ -14,7 +14,8 @@
         "B.indefint"
       ],
       "applies_to_scenarios": [
-        "S.indefint.basic_formula"
+        "S.indefint.basic_formula",
+        "S.indefint.trig_mixed_frequency"
       ],
       "triggers": [
         "被积函数是基本初等函数的和差，或可拆成若干项之和",
@@ -92,7 +93,8 @@
         "S.indefint.rational_function",
         "S.multiint.polar",
         "S.defint.inner_derivative",
-        "S.defint.trig_power"
+        "S.defint.trig_power",
+        "S.indefint.trig_power_product"
       ],
       "triggers": [
         "被积函数形如 f(φ(x))·φ'(x)，内层结构与它的导数同时出现",
@@ -419,13 +421,13 @@
     },
     {
       "id": "M.trig_rational_integral",
-      "name": "三角函数有理式积分",
+      "name": "万能代换（t=tan(x/2)）",
       "aliases": [
-        "三角有理式积分",
         "万能代换",
-        "万能公式代换"
+        "万能公式代换",
+        "半角代换"
       ],
-      "one_liner": "对 sin x、cos x 的有理式 R(sin x,cos x)，依奇偶性选 u=sin x 或 u=cos x（或 u=tan x），一般情形用万能代换 t=tan(x/2) 化为有理函数再积分。",
+      "one_liner": "令 t=tan(x/2)，把 sin x、cos x 与 dx 全部换成 t 的有理式，化为有理函数积分后再回代。",
       "block_ids": [
         "B.indefint"
       ],
@@ -565,6 +567,372 @@
           "statement": "求 ∫ e^x sin x dx。",
           "answer_sketch": "两次分部后原积分重现，移项解得 ½e^x(sin x - cos x) + C。",
           "scenario_id": "S.indefint.by_parts_product"
+        }
+      ],
+      "origin_block_ids": [
+        "B.indefint"
+      ]
+    },
+    {
+      "id": "M.trig_odd_power_split",
+      "name": "拆因子凑微分",
+      "aliases": [
+        "拆次幂",
+        "奇次拆一个",
+        "sin^m cos^n 拆因子"
+      ],
+      "one_liner": "sin^m x cos^n x 中 m 或 n 为奇数时，拆出一个奇次幂因子与 dx 配对，令 u=cos x（m 奇）或 u=sin x（n 奇）。",
+      "block_ids": [
+        "B.indefint"
+      ],
+      "applies_to_scenarios": [
+        "S.indefint.trig_power_product"
+      ],
+      "triggers": [
+        "被积函数是 sin^m x cos^n x 的乘积",
+        "m、n 中至少有一个为奇数",
+        "纯幂次乘积，分母里没有三角函数"
+      ],
+      "steps": [
+        "判断 m、n 的奇偶，只要有一个奇数就走拆因子这条路",
+        "m 为奇数：拆出 sin x dx，余下 sin^(m-1) x cos^n x，把 sin²x 换成 1-cos²x，令 u=cos x",
+        "n 为奇数：拆出 cos x dx，余下 sin^m x cos^(n-1) x，把 cos²x 换成 1-sin²x，令 u=sin x",
+        "展开成 u 的多项式逐项积分，再回代 u"
+      ],
+      "preconditions": [
+        "被积式是纯幂次乘积",
+        "至少一个幂次为奇数"
+      ],
+      "not_applicable": [
+        "m、n 都是偶数（改用降幂公式）",
+        "分母含三角函数，是有理式（改用万能代换）"
+      ],
+      "pitfalls": [
+        "拆出的因子与 dx 没配对就换元",
+        "余下的偶次幂没有换成 1-cos²x 或 1-sin²x，换元不彻底",
+        "回代后漏加 C"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.first_substitution",
+          "note": "本质是第一类换元，只是先拆出导数因子"
+        },
+        {
+          "type": "alternative",
+          "target": "M.trig_power_reduce",
+          "note": "幂次分诊：有奇数拆因子，全偶降幂"
+        }
+      ],
+      "difficulty": 2,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "求 ∫ sin³x cos²x dx。",
+          "answer_sketch": "拆一个 sin x dx，令 u=cos x，得 -∫(1-u²)u² du。",
+          "scenario_id": "S.indefint.trig_power_product"
+        },
+        {
+          "statement": "求 ∫ sin²x cos⁵x dx。",
+          "answer_sketch": "拆一个 cos x dx，令 u=sin x，展开成 u 的多项式积分。",
+          "scenario_id": "S.indefint.trig_power_product"
+        }
+      ],
+      "origin_block_ids": [
+        "B.indefint"
+      ]
+    },
+    {
+      "id": "M.trig_power_reduce",
+      "name": "降幂公式（半角）",
+      "aliases": [
+        "降幂",
+        "半角公式",
+        "倍角降幂"
+      ],
+      "one_liner": "m、n 都为偶数时，用 sin²x=(1-cos2x)/2、cos²x=(1+cos2x)/2 反复降幂，化成一次三角函数的线性组合后再积分。",
+      "block_ids": [
+        "B.indefint"
+      ],
+      "applies_to_scenarios": [
+        "S.indefint.trig_power_product"
+      ],
+      "triggers": [
+        "sin^m x cos^n x 中 m、n 都是偶数",
+        "出现 sin²x、cos²x 的高次幂",
+        "凑微分与拆因子都找不到奇数因子"
+      ],
+      "steps": [
+        "确认两个幂次都是偶数，没有可拆的奇次因子",
+        "把偶次幂写成平方的幂，逐层套降幂公式",
+        "展开成 cos2x、cos4x 等一次项的线性组合",
+        "逐项套基本公式积分，整理并加 C"
+      ],
+      "preconditions": [
+        "两个幂次都是偶数",
+        "能反复套半角公式降到一次"
+      ],
+      "not_applicable": [
+        "有奇数幂（拆因子更快）",
+        "含不同频率的乘积（先积化和差）"
+      ],
+      "pitfalls": [
+        "降幂公式的 1/2 系数漏乘",
+        "sin²x cos²x 没有先配成 (sin2x/2)² 就分别降幂，导致项数爆炸",
+        "降到一次后忘记把常数项单独积分"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.trig_odd_power_split",
+          "note": "幂次分诊：全偶降幂，有奇数拆因子"
+        },
+        {
+          "type": "compose",
+          "target": "M.basic_integral_formula",
+          "note": "降成一次项后逐项查表"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "求 ∫ sin²x dx。",
+          "answer_sketch": "用 sin²x=(1-cos2x)/2，得 x/2 - sin2x/4 + C。",
+          "scenario_id": "S.indefint.trig_power_product"
+        },
+        {
+          "statement": "求 ∫ sin²x cos⁴x dx。",
+          "answer_sketch": "两个都是偶次，先配成 (sin2x/2)² 再降幂。",
+          "scenario_id": "S.indefint.trig_power_product"
+        }
+      ],
+      "origin_block_ids": [
+        "B.indefint"
+      ]
+    },
+    {
+      "id": "M.trig_tan_sec_power",
+      "name": "正切正割幂分奇偶",
+      "aliases": [
+        "tan 幂",
+        "sec 幂",
+        "正割幂积分"
+      ],
+      "one_liner": "∫tan^n x dx 与 ∫sec^n x dx 按 n 的奇偶分离：n 偶拆 sec²x 凑 d(tan x)，n 奇化 sin/cos 或分部降次。",
+      "block_ids": [
+        "B.indefint"
+      ],
+      "applies_to_scenarios": [
+        "S.indefint.trig_power_product"
+      ],
+      "triggers": [
+        "出现 tan^n x、sec^n x、cot^n x、csc^n x",
+        "被积式只有正切或正割的幂",
+        "出现 sec x 单独一次"
+      ],
+      "steps": [
+        "先判 n 的奇偶，并确认能否与 sec²x 配对",
+        "n 为偶数：拆出 sec²x dx=d(tan x)，余下的 sec 幂用 sec²x=1+tan²x 换成 tan 的多项式",
+        "n 为奇数：化成 sin/cos 后用拆因子，或分部一次降两阶建立递推",
+        "∫sec x dx 与 ∫csc x dx 直接套 ln 公式，注意绝对值"
+      ],
+      "preconditions": [
+        "被积式是正切或正割的幂",
+        "没有混入其他类型的因子"
+      ],
+      "not_applicable": [
+        "tan x 与别的函数相乘（先用换元把结构简化）",
+        "含不同频率（积化和差）"
+      ],
+      "pitfalls": [
+        "把 sec²x 当整体却没配 dx",
+        "忘记 ∫sec x dx = ln|sec x + tan x| 里的绝对值",
+        "n 为奇数时直接拆 sec²x 导致无法换元"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.first_substitution",
+          "note": "n 为偶数时本质是凑 d(tan x)"
+        },
+        {
+          "type": "compose",
+          "target": "M.reduction_formula",
+          "note": "n 为奇数时常需分部建立递推"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "求 ∫ tan³x dx。",
+          "answer_sketch": "拆 tan x·tan²x，用 tan²x=sec²x-1，得 tan²x/2 + ln|cos x| + C。",
+          "scenario_id": "S.indefint.trig_power_product"
+        },
+        {
+          "statement": "求 ∫ sec⁴x dx。",
+          "answer_sketch": "拆 sec²x·sec²x，令 u=tan x，得 tan x + tan³x/3 + C。",
+          "scenario_id": "S.indefint.trig_power_product"
+        }
+      ],
+      "origin_block_ids": [
+        "B.indefint"
+      ]
+    },
+    {
+      "id": "M.trig_product_to_sum",
+      "name": "积化和差",
+      "aliases": [
+        "和差化积",
+        "积化和差公式",
+        "异频三角乘积"
+      ],
+      "one_liner": "两个不同频率的三角函数相乘时，用积化和差化成两个一次三角函数的和或差，再逐项积分。",
+      "block_ids": [
+        "B.indefint"
+      ],
+      "applies_to_scenarios": [
+        "S.indefint.trig_mixed_frequency"
+      ],
+      "triggers": [
+        "出现 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)",
+        "两个三角因子的频率不同（a≠b）",
+        "直接换元找不到可配的导数因子"
+      ],
+      "steps": [
+        "先看两个三角因子的频率是否相同",
+        "频率不同就套积化和差，化成 sin((a+b)x)、sin((a-b)x) 等的和差",
+        "对每一项分别套基本公式积分",
+        "频率相同则改用降幂，不要套积化和差"
+      ],
+      "preconditions": [
+        "被积式是两个三角函数的乘积",
+        "两个频率不同"
+      ],
+      "not_applicable": [
+        "同频同角（降幂更快）",
+        "三角分式（万能代换）"
+      ],
+      "pitfalls": [
+        "积化和差的 1/2 系数漏写",
+        "a-b=0 时仍套公式导致退化",
+        "把和差化积与积化和差用反"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.trig_power_reduce",
+          "note": "同频用降幂，异频用积化和差"
+        },
+        {
+          "type": "compose",
+          "target": "M.basic_integral_formula",
+          "note": "化成一次项后逐项查表"
+        }
+      ],
+      "difficulty": 2,
+      "frequency": "high",
+      "example_problems": [
+        {
+          "statement": "求 ∫ sin3x cos5x dx。",
+          "answer_sketch": "积化和差得 [sin8x - sin2x]/2，逐项积分。",
+          "scenario_id": "S.indefint.trig_mixed_frequency"
+        },
+        {
+          "statement": "求 ∫ cos2x cos4x dx。",
+          "answer_sketch": "积化和差得 [cos6x + cos2x]/2，逐项积分。",
+          "scenario_id": "S.indefint.trig_mixed_frequency"
+        }
+      ],
+      "origin_block_ids": [
+        "B.indefint"
+      ]
+    },
+    {
+      "id": "M.add_subtract_split",
+      "name": "分式拆项",
+      "aliases": [
+        "拆项",
+        "加一项减一项",
+        "分子凑被开方式",
+        "配凑拆分",
+        "分配律拆分"
+      ],
+      "one_liner": "把一个难积的分式拆成两个可直接积分或便于换元的项之和：分子本身是多项式时按分配律直接拆开，分子是单项时加一项减同一项凑出可拆形式。",
+      "block_ids": [
+        "B.indefint"
+      ],
+      "applies_to_scenarios": [
+        "S.indefint.sqrt_integrand",
+        "S.indefint.rational_function"
+      ],
+      "triggers": [
+        "分子本身是多项式，除以分母后可以按分配律直接拆成两项",
+        "换元后被积式形如 (u-a)/√u，分子分母可分离成两个可积项",
+        "分子次数不低于分母次数，或分子含有被开方式的一部分",
+        "根号在分子上（如 √(x²-a²)/x）",
+        "分母含根式，直接换元后仍有一项难积"
+      ],
+      "steps": [
+        "观察分子与分母（或被开方式）的结构，确定要拆成哪两项",
+        "分子本身已是多项式：按分配律直接拆成两个分式",
+        "分子是单项：在分子中加一项减同一项，凑出可拆的两项且原式不变",
+        "对拆出的两项分别选择各自的方法：能凑微分的凑微分，需要去根号的换元，能查表的直接查表"
+      ],
+      "preconditions": [
+        "拆出的两项都能独立处理，不会拆出更难积的项",
+        "用加减项配凑时，加减的是同一项，原式保持不变"
+      ],
+      "not_applicable": [
+        "分母可因式分解成一次或二次因子（改用部分分式）",
+        "分子次数低于分母且不含根式（先考虑凑微分或换元）",
+        "根号尚未消去（先有理化再拆项）"
+      ],
+      "pitfalls": [
+        "加减的项不一致，把原式改掉了",
+        "拆出的某一项仍然难积却继续硬拆",
+        "两项分别积分后重复加积分常数"
+      ],
+      "relations": [
+        {
+          "type": "alternative",
+          "target": "M.partial_fraction",
+          "note": "分母可因式分解时用部分分式，那是按因子拆；本法是按分子凑"
+        },
+        {
+          "type": "compose",
+          "target": "M.rationalization",
+          "note": "根号在分子上时先有理化，再拆项"
+        },
+        {
+          "type": "compose",
+          "target": "M.integration_by_substitution",
+          "note": "换元之后分子分母次数不匹配时，在换元结果上拆项"
+        }
+      ],
+      "difficulty": 2,
+      "frequency": "medium",
+      "example_problems": [
+        {
+          "statement": "求 ∫ x²/√(4-x²) dx。",
+          "answer_sketch": "分子加 4 减 4，拆成 -∫√(4-x²)dx + 4∫dx/√(4-x²)，前项用三角代换或分部，后项直接得 4arcsin(x/2)。",
+          "scenario_id": "S.indefint.sqrt_integrand"
+        },
+        {
+          "statement": "求 ∫ x³/√(1+x²) dx。",
+          "answer_sketch": "把 x³ 拆成 x²·x 凑微分，换元 u=1+x² 得 ½∫(u-1)/√u du；分子 u-1 本身是多项式，按分配律拆成 ½∫(u^{1/2} - u^{-1/2})du，两项都直接可积。",
+          "scenario_id": "S.indefint.sqrt_integrand"
+        },
+        {
+          "statement": "求 ∫ √(x²-4)/x dx。",
+          "answer_sketch": "分子分母同乘 √(x²-4) 有理化得 ∫(x²-4)/(x√(x²-4))dx，拆成 ∫x/√(x²-4)dx - 4∫dx/(x√(x²-4))。",
+          "scenario_id": "S.indefint.sqrt_integrand"
+        },
+        {
+          "statement": "换元后得 ∫ u/√(1+u) du，如何继续。",
+          "answer_sketch": "分子加 1 减 1，拆成 ∫√(1+u)du - ∫du/√(1+u)，两项都可直接积分。",
+          "scenario_id": "S.indefint.sqrt_integrand"
         }
       ],
       "origin_block_ids": [

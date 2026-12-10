@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1675,7 +1710,7 @@
         },
         {
           "id": "r-homogeneous-then-variation",
-          "summary": "先分离变量解齐次方程 $xy'+y=0$ 得 $y=\\dfrac{C}{x}$，再常数变易求非齐次特解",
+          "summary": "先分离变量解齐次方程 $xy'+y=0$，再常数变易求非齐次特解",
           "steps": [
             {
               "scenarioId": "S.ode.linear_first_order",
@@ -1706,7 +1741,7 @@
         },
         {
           "id": "r-forgot-divide-x",
-          "summary": "化标准形时把右端写成 $\\sin x$，漏除以 $x$",
+          "summary": "化标准形时把右端写成 $\\sin x$，不除 $x$",
           "steps": [
             {
               "scenarioId": "S.ode.linear_first_order",
@@ -1815,11 +1850,11 @@
         },
         {
           "id": "r-homogeneous-then-variation",
-          "name": "先分离变量解齐次方程 $xy'+y=0$ 得 $y=\\dfrac{C}{x}$，再常数变易求非齐次特解"
+          "name": "先分离变量解齐次方程 $xy'+y=0$，再常数变易求非齐次特解"
         },
         {
           "id": "r-forgot-divide-x",
-          "name": "化标准形时把右端写成 $\\sin x$，漏除以 $x$"
+          "name": "化标准形时把右端写成 $\\sin x$，不除 $x$"
         }
       ],
       "questionKey": "5d65c48a7126a9f60eb7e4e4e9e3f465ed7cd9753a5cef0e2b36c5b7ebd71d75",
@@ -1895,7 +1930,7 @@
         },
         {
           "id": "r-blind-reduction",
-          "summary": "误认为所有二阶方程都能降阶，令 $p=x'$ 直接降到一阶",
+          "summary": "认为所有二阶方程都能降阶，令 $p=x'$ 直接降到一阶",
           "steps": [
             {
               "scenarioId": "S.ode.second_order_homogeneous",
@@ -2007,7 +2042,7 @@
         },
         {
           "id": "r-blind-reduction",
-          "name": "误认为所有二阶方程都能降阶，令 $p=x'$ 直接降到一阶"
+          "name": "认为所有二阶方程都能降阶，令 $p=x'$ 直接降到一阶"
         }
       ],
       "questionKey": "6f0e6cf8b66ab0db7a4a27a435328804bde9d997d1041c5633abbd0a3add3eca",
@@ -2229,7 +2264,7 @@
       "routes": [
         {
           "id": "r-disk-parts",
-          "summary": "圆盘微元得到 $\\pi\\int_0^{+\\infty}xa^{-x/a}\\mathrm{d}x$，用分部积分求出原函数再取无穷上限",
+          "summary": "圆盘微元，用分部积分",
           "steps": [
             {
               "scenarioId": "S.defint.solid_volume",
@@ -2291,7 +2326,7 @@
         },
         {
           "id": "r-square-forgotten",
-          "summary": "把 $y^2$ 误写成 $xa^{-\\frac{x}{2a}}$，漏掉平方后 $a$ 的指数没有翻倍",
+          "summary": "把 $y^2$ 写成 $xa^{-\\frac{x}{2a}}$",
           "steps": [
             {
               "scenarioId": "S.defint.solid_volume",
@@ -2429,11 +2464,11 @@
         },
         {
           "id": "r-square-forgotten",
-          "name": "把 $y^2$ 误写成 $xa^{-\\frac{x}{2a}}$，漏掉平方后 $a$ 的指数没有翻倍"
+          "name": "把 $y^2$ 写成 $xa^{-\\frac{x}{2a}}$"
         },
         {
           "id": "r-disk-parts",
-          "name": "圆盘微元得到 $\\pi\\int_0^{+\\infty}xa^{-x/a}\\mathrm{d}x$，用分部积分求出原函数再取无穷上限"
+          "name": "圆盘微元，用分部积分"
         }
       ],
       "questionKey": "e50da626fa373bf66ff14af81002c7fcec4a962a089b8a00b45fc0e3740dc178",
@@ -2509,7 +2544,7 @@
         },
         {
           "id": "r-tangent-endpoint",
-          "summary": "改用左端点 $a$ 处的切线 $f(t)\\ge f(a)+f'(a)(t-a)$ 积分，得到的界只含 $f(a)$ 与 $f'(a)$",
+          "summary": "改用左端点 $a$ 处的切线 $f(t)\\ge f(a)+f'(a)(t-a)$ 积分",
           "steps": [
             {
               "scenarioId": "S.defint.integral_inequality",
@@ -2637,7 +2672,7 @@
         },
         {
           "id": "r-tangent-endpoint",
-          "name": "改用左端点 $a$ 处的切线 $f(t)\\ge f(a)+f'(a)(t-a)$ 积分，得到的界只含 $f(a)$ 与 $f'(a)$"
+          "name": "改用左端点 $a$ 处的切线 $f(t)\\ge f(a)+f'(a)(t-a)$ 积分"
         },
         {
           "id": "r-tangent-midpoint",
@@ -2717,7 +2752,7 @@
         },
         {
           "id": "r-cap-at-vertex",
-          "summary": "误把抛物线顶点的纵坐标 $y=2$ 当成区域最高点，水平积分上限取 2",
+          "summary": "把抛物线顶点的纵坐标 $y=2$ 当成区域最高点，水平积分上限取 2",
           "steps": [
             {
               "scenarioId": "S.defint.plane_area",
@@ -2828,7 +2863,7 @@
       "options": [
         {
           "id": "r-cap-at-vertex",
-          "name": "误把抛物线顶点的纵坐标 $y=2$ 当成区域最高点，水平积分上限取 2"
+          "name": "把抛物线顶点的纵坐标 $y=2$ 当成区域最高点，水平积分上限取 2"
         },
         {
           "id": "r-horizontal-strip",
@@ -2912,7 +2947,7 @@
         },
         {
           "id": "r-inner-lhopital",
-          "summary": "误把分子当成 $\\int_0^x\\ln(3+t^2)\\,\\mathrm{d}t$，对整体直接用一次洛必达",
+          "summary": "把分子当成 $\\int_0^x\\ln(3+t^2)\\,\\mathrm{d}t$，对整体直接用一次洛必达",
           "steps": [
             {
               "scenarioId": "S.defint.variable_limit_derivative",
@@ -3023,7 +3058,7 @@
       "options": [
         {
           "id": "r-inner-lhopital",
-          "name": "误把分子当成 $\\int_0^x\\ln(3+t^2)\\,\\mathrm{d}t$，对整体直接用一次洛必达"
+          "name": "把分子当成 $\\int_0^x\\ln(3+t^2)\\,\\mathrm{d}t$，对整体直接用一次洛必达"
         },
         {
           "id": "r-split-then-taylor",
@@ -3323,7 +3358,7 @@
         },
         {
           "id": "r-miss-two-factor",
-          "summary": "凑微分时漏掉系数 2，把被积式直接当成 $\\mathrm{d}(\\arctan\\sqrt{x-1})$，结果只剩 $\\dfrac{\\pi}{2}$",
+          "summary": "凑微分时，把被积式直接当成 $\\mathrm{d}(\\arctan\\sqrt{x-1})$，结果只剩 $\\dfrac{\\pi}{2}$",
           "steps": [
             {
               "scenarioId": "S.defint.improper_integral_calc",
@@ -3442,7 +3477,7 @@
       "options": [
         {
           "id": "r-miss-two-factor",
-          "name": "凑微分时漏掉系数 2，把被积式直接当成 $\\mathrm{d}(\\arctan\\sqrt{x-1})$，结果只剩 $\\dfrac{\\pi}{2}$"
+          "name": "凑微分时，把被积式直接当成 $\\mathrm{d}(\\arctan\\sqrt{x-1})$，结果只剩 $\\dfrac{\\pi}{2}$"
         },
         {
           "id": "r-rationalize-root",
@@ -3464,7 +3499,7 @@
       "routes": [
         {
           "id": "r-symmetry-pairing",
-          "summary": "作区间反转代换 $x=3-t$ 得到互补式，与原式相加化为常数 1 的积分",
+          "summary": "作区间反转代换 $x=3-t$，与原式相加化为常数 1 的积分",
           "steps": [
             {
               "scenarioId": "S.defint.newton_leibniz_calc",
@@ -3526,7 +3561,7 @@
         },
         {
           "id": "r-split-root-difference",
-          "summary": "令 $t=\\sqrt{3+x}$ 去根号，随后误把 $\\sqrt{9-t^2}$ 拆成 $3-t$",
+          "summary": "令 $t=\\sqrt{3+x}$ 去根号，随后把 $\\sqrt{9-t^2}$ 拆成 $3-t$",
           "steps": [
             {
               "scenarioId": "S.defint.newton_leibniz_calc",
@@ -3649,11 +3684,11 @@
       "options": [
         {
           "id": "r-split-root-difference",
-          "name": "令 $t=\\sqrt{3+x}$ 去根号，随后误把 $\\sqrt{9-t^2}$ 拆成 $3-t$"
+          "name": "令 $t=\\sqrt{3+x}$ 去根号，随后把 $\\sqrt{9-t^2}$ 拆成 $3-t$"
         },
         {
           "id": "r-symmetry-pairing",
-          "name": "作区间反转代换 $x=3-t$ 得到互补式，与原式相加化为常数 1 的积分"
+          "name": "作区间反转代换 $x=3-t$，与原式相加化为常数 1 的积分"
         },
         {
           "id": "r-single-substitution",

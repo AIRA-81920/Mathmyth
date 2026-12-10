@@ -1241,7 +1241,7 @@
         },
         {
           "id": "r-wrong-conjugate",
-          "summary": "误用 $1+i$ 作有理化因子，分母不为实数",
+          "summary": "使用 $1+i$ 作有理化因子，分母不为实数",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -1345,7 +1345,7 @@
         },
         {
           "id": "r-wrong-conjugate",
-          "name": "误用 $1+i$ 作有理化因子，分母不为实数"
+          "name": "使用 $1+i$ 作有理化因子，分母不为实数"
         },
         {
           "id": "r-rationalize",
@@ -1397,7 +1397,7 @@
         },
         {
           "id": "r-ratio-inverted",
-          "summary": "把渐近线斜率误取成 $a/b$，得到错误的离心率",
+          "summary": "把渐近线斜率取成 $a/b$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1493,7 +1493,7 @@
       "options": [
         {
           "id": "r-ratio-inverted",
-          "name": "把渐近线斜率误取成 $a/b$，得到错误的离心率"
+          "name": "把渐近线斜率取成 $a/b$"
         },
         {
           "id": "r-asymptote-ratio",
@@ -1556,7 +1556,7 @@
         },
         {
           "id": "r-modulus-sum",
-          "summary": "把和向量模长误当作两模长之和",
+          "summary": "把和向量模长当作两模长之和",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1657,7 +1657,7 @@
       "options": [
         {
           "id": "r-modulus-sum",
-          "name": "把和向量模长误当作两模长之和"
+          "name": "把和向量模长当作两模长之和"
         },
         {
           "id": "r-dot-expand",
@@ -1713,7 +1713,7 @@
         },
         {
           "id": "r-use-parallel",
-          "summary": "把垂直误用为平行条件，解出错值",
+          "summary": "把平行条件当垂直条件使用",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -1817,7 +1817,7 @@
         },
         {
           "id": "r-use-parallel",
-          "name": "把垂直误用为平行条件，解出错值"
+          "name": "把平行条件当垂直条件使用"
         },
         {
           "id": "r-perp-dot",
@@ -1883,7 +1883,7 @@
         },
         {
           "id": "r-diameter",
-          "summary": "误认为最短弦是过圆心的直径",
+          "summary": "认为最短弦是过圆心的直径",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -2000,7 +2000,7 @@
         },
         {
           "id": "r-diameter",
-          "name": "误认为最短弦是过圆心的直径"
+          "name": "认为最短弦是过圆心的直径"
         }
       ],
       "questionKey": "f94724f394e4dceb6169a44f32aa422c67f56995bea02851fa0ec2de0215ee5e",
@@ -2048,7 +2048,7 @@
         },
         {
           "id": "r-no-square",
-          "summary": "两边平方时误把 $e_2=\\sqrt{3}e_1$ 写成 $e_2=3e_1$",
+          "summary": "两边平方时把 $e_2=\\sqrt{3}e_1$ 写成 $e_2=3e_1$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.ellipse",
@@ -2156,7 +2156,7 @@
         },
         {
           "id": "r-no-square",
-          "name": "两边平方时误把 $e_2=\\sqrt{3}e_1$ 写成 $e_2=3e_1$"
+          "name": "两边平方时把 $e_2=\\sqrt{3}e_1$ 写成 $e_2=3e_1$"
         }
       ],
       "questionKey": "843a6141f7cb761cf4fd3a31950d8e4dcf8972bc8947284f6857a4c0e607f162",
@@ -2218,7 +2218,7 @@
         },
         {
           "id": "r-wrong-p",
-          "summary": "把 $2p=8$ 误读为 $p=8$，焦点与准线全部错位",
+          "summary": "把 $2p=8$ 读作 $p=8$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.parabola",
@@ -2327,7 +2327,7 @@
         },
         {
           "id": "r-wrong-p",
-          "name": "把 $2p=8$ 误读为 $p=8$，焦点与准线全部错位"
+          "name": "把 $2p=8$ 读作 $p=8$"
         }
       ],
       "questionKey": "4ba18891f0363001a576cb3934e7a77160b95eef81217560250770988e2ae026",
@@ -2396,7 +2396,7 @@
         },
         {
           "id": "r-right-angle-at-origin",
-          "summary": "把直角顶点误当作原点 $O$，得到矛盾",
+          "summary": "把直角顶点当作原点 $O$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.intersection",
@@ -2506,7 +2506,7 @@
         },
         {
           "id": "r-right-angle-at-origin",
-          "name": "把直角顶点误当作原点 $O$，得到矛盾"
+          "name": "把直角顶点当作原点 $O$"
         }
       ],
       "questionKey": "ab356e74c9d727847814b57291d3b425351e33497febc48a6bbf985253e2d7c0",
@@ -2554,7 +2554,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "把 $i^2$ 误算为 $1$，导致实部虚部都错",
+          "summary": "把 $i^2$ 写成 $1$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2658,7 +2658,7 @@
         },
         {
           "id": "r-sign-error",
-          "name": "把 $i^2$ 误算为 $1$，导致实部虚部都错"
+          "name": "把 $i^2$ 写成 $1$"
         },
         {
           "id": "r-conjugate",
@@ -2835,7 +2835,7 @@
       "routes": [
         {
           "id": "r-square-expand",
-          "summary": "把差向量的模长平方展开，得到关于数量积的一次方程",
+          "summary": "把差向量的模长平方展开",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -2869,7 +2869,7 @@
         },
         {
           "id": "r-lost-coefficient",
-          "summary": "把 $4|\\vec{b}|^2$ 误写成 $|\\vec{b}|^2$，少乘系数",
+          "summary": "把 $4|\\vec{b}|^2$ 写成 $|\\vec{b}|^2$，少乘系数",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -2974,11 +2974,11 @@
         },
         {
           "id": "r-lost-coefficient",
-          "name": "把 $4|\\vec{b}|^2$ 误写成 $|\\vec{b}|^2$，少乘系数"
+          "name": "把 $4|\\vec{b}|^2$ 写成 $|\\vec{b}|^2$，少乘系数"
         },
         {
           "id": "r-square-expand",
-          "name": "把差向量的模长平方展开，得到关于数量积的一次方程"
+          "name": "把差向量的模长平方展开"
         }
       ],
       "questionKey": "581ac398c93029b9c001545b273208a7034e306279c456578936accd7eab8833",
@@ -3026,7 +3026,7 @@
         },
         {
           "id": "r-use-perp",
-          "summary": "把平行误用为垂直条件，解出错值",
+          "summary": "把平行条件当垂直条件使用",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -3126,7 +3126,7 @@
       "options": [
         {
           "id": "r-use-perp",
-          "name": "把平行误用为垂直条件，解出错值"
+          "name": "把平行条件当垂直条件使用"
         },
         {
           "id": "r-det-zero",
@@ -3196,7 +3196,7 @@
         },
         {
           "id": "r-diameter",
-          "summary": "误把过圆心的直径当作最短弦",
+          "summary": "把过圆心的直径当作最短弦",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -3311,7 +3311,7 @@
         },
         {
           "id": "r-diameter",
-          "name": "误把过圆心的直径当作最短弦"
+          "name": "把过圆心的直径当作最短弦"
         }
       ],
       "questionKey": "93762bbbf4d3596c9724012f436676a506271f61cf9c2b8eac115f4f64d56d4a",
@@ -3373,7 +3373,7 @@
         },
         {
           "id": "r-diagonal-area",
-          "summary": "误用菱形对角线面积公式计算矩形面积",
+          "summary": "使用菱形对角线面积公式计算矩形面积",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.ellipse",
@@ -3474,7 +3474,7 @@
       "options": [
         {
           "id": "r-diagonal-area",
-          "name": "误用菱形对角线面积公式计算矩形面积"
+          "name": "使用菱形对角线面积公式计算矩形面积"
         },
         {
           "id": "r-rectangle",
@@ -3544,7 +3544,7 @@
         },
         {
           "id": "r-wrong-focus",
-          "summary": "把 $p$ 当作焦点横坐标，焦点位置错误",
+          "summary": "把 $p$ 当作焦点横坐标，焦点位置",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.parabola",
@@ -3649,7 +3649,7 @@
         },
         {
           "id": "r-wrong-focus",
-          "name": "把 $p$ 当作焦点横坐标，焦点位置错误"
+          "name": "把 $p$ 当作焦点横坐标，焦点位置"
         },
         {
           "id": "r-focus-chord",
@@ -3701,7 +3701,7 @@
         },
         {
           "id": "r-inverse-sign",
-          "summary": "把 $\\frac{1}{i}$ 误当作 $i$，符号出错",
+          "summary": "把 $\\frac1i$ 当作 $i$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -3805,7 +3805,7 @@
         },
         {
           "id": "r-inverse-sign",
-          "name": "把 $\\frac{1}{i}$ 误当作 $i$，符号出错"
+          "name": "把 $\\frac1i$ 当作 $i$"
         },
         {
           "id": "r-divide-i",
@@ -3871,7 +3871,7 @@
         },
         {
           "id": "r-wrong-c",
-          "summary": "把双曲线的 $c$ 误算为 $\\sqrt{3-1}$",
+          "summary": "把双曲线的 $c$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -3966,7 +3966,7 @@
       "options": [
         {
           "id": "r-wrong-c",
-          "name": "把双曲线的 $c$ 误算为 $\\sqrt{3-1}$"
+          "name": "把双曲线的 $c$"
         },
         {
           "id": "r-asymptote-perp",
@@ -4029,7 +4029,7 @@
         },
         {
           "id": "r-subtract-error",
-          "summary": "把 $\\vec{a}-\\vec{b}$ 误算为 $(1,1)$，数量积随之出错",
+          "summary": "把 $\\vec a-\\vec b$ 写成 $(1,1)$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -4130,7 +4130,7 @@
       "options": [
         {
           "id": "r-subtract-error",
-          "name": "把 $\\vec{a}-\\vec{b}$ 误算为 $(1,1)$，数量积随之出错"
+          "name": "把 $\\vec a-\\vec b$ 写成 $(1,1)$"
         },
         {
           "id": "r-coordinate-dot",
@@ -4186,7 +4186,7 @@
         },
         {
           "id": "r-use-parallel",
-          "summary": "把垂直误用为平行条件，解出错值",
+          "summary": "把平行条件当垂直条件使用",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -4286,7 +4286,7 @@
       "options": [
         {
           "id": "r-use-parallel",
-          "name": "把垂直误用为平行条件，解出错值"
+          "name": "把平行条件当垂直条件使用"
         },
         {
           "id": "r-perp-dot",
@@ -4356,7 +4356,7 @@
         },
         {
           "id": "r-equal-chord",
-          "summary": "误认为垂线与 $x$ 轴交点间距等于弦长",
+          "summary": "认为垂线与 $x$ 轴交点间距等于弦长",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -4470,7 +4470,7 @@
         },
         {
           "id": "r-equal-chord",
-          "name": "误认为垂线与 $x$ 轴交点间距等于弦长"
+          "name": "认为垂线与 $x$ 轴交点间距等于弦长"
         }
       ],
       "questionKey": "c329ab7008b64133ea29a562e9f63ad7f05d1803914309c0fc81c842f4e6063f",

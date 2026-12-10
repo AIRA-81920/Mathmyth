@@ -84,7 +84,9 @@ test('mixed entrance rounds persist, credit the actual question entrance and sur
     const item = run.items[2];
     const correct = item.question.routes.find((r) => r.valid);
     await db.gradePracticeItem(run.id, item.id, { mode: 'selection', selectedIds: [correct.id] });
-    assert.equal(db.loadTrail().mastery.find((m) => m.targetType === 'scenario').targetId, 'S.deriv.composite_derivative');
+    // 掌握度系统已废除：选对路线只在「题目实际入口」留下一条接触足迹。
+    assert.ok(db.loadTrail().encounters.some((e) => e.scenarioId === 'S.deriv.composite_derivative'));
+    assert.deepEqual(db.loadTrail().mastery, []);
     assert.equal(db.loadPracticeItem(item.id).scenarioId, 'S.deriv.composite_derivative');
     assert.equal(db.loadPracticeUsage().find((q) => q.questionKey === item.question.questionKey).count, 1);
     const token = await db.prepareImport(await db.exportDatabase()); await db.commitImport(token.token);
@@ -112,11 +114,16 @@ test('correcting a failed route does not turn into an independent success', asyn
     const item = run.items[0];
     const bad = item.question.routes.find((r) => !r.valid), good = item.question.routes.find((r) => r.valid);
     await db.gradePracticeItem(run.id, item.id, { mode: 'selection', selectedIds: [bad.id] });
+    const touched = db.loadTrail().encounters.length;
     const corrected = await db.gradePracticeItem(run.id, item.id, { mode: 'selection', selectedIds: [good.id] });
     assert.equal(corrected.items[0].result, 'right');
     assert.equal(corrected.items[0].answer.independent, false);
     assert.equal(corrected.items[0].answer.attemptHistory.length, 2);
-    assert.equal(db.loadTrail().mastery.find((m) => m.targetType === 'scenario').successCount, 0);
-    assert.match(corrected.items[0].answer.feedback, /再次判断/);
+    // 改写失败后的第二次作答不算独立证据：既不写 mastery，也不会再多记接触足迹。
+    assert.equal(db.loadTrail().encounters.length, touched);
+    assert.deepEqual(db.loadTrail().mastery, []);
+    // 反馈文案随掌握度系统废除而更新：上一轮答错会记为「借助过本题提示或反馈」，
+    // 并提示还有其它可行路线可对比。
+    assert.match(corrected.items[0].answer.feedback, /借助过本题提示或反馈/);
   } finally { db.close(); }
 });

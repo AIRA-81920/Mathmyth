@@ -95,6 +95,6 @@ export default function AnswerLearningFooter({ result, skeleton, disabled = fals
     {error && <p className="muted field-hint" role="status">{error}</p>}
     {(fallback || offerOther) && <div className="answer-learning-fallback">{fallback && <button type="button" className="practice-text-button" disabled={busy || disabled} onClick={() => practice(fallback, true)}>让 AI 编一道</button>}
       <button type="button" className="practice-text-button" disabled={busy || disabled} onClick={() => useAppStore.getState().setActiveArea('practice')}>选择其他练习</button>
-      {fallback && <span className="muted field-hint">AI 草稿尚未核对，不计独立掌握。</span>}</div>}
+      {fallback && <span className="muted field-hint">AI 草稿尚未核对，仅作练习参考。</span>}</div>}
   </section>;
 }

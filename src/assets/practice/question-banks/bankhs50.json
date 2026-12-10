@@ -1248,7 +1248,7 @@
         },
         {
           "id": "r-drop-i2",
-          "summary": "展开时漏掉 $2i\\cdot i=2i^{2}=-2$ 这一项，实部误记为 $a$",
+          "summary": "展开时，实部记作为 $a$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -1355,7 +1355,7 @@
         },
         {
           "id": "r-drop-i2",
-          "name": "展开时漏掉 $2i\\cdot i=2i^{2}=-2$ 这一项，实部误记为 $a$"
+          "name": "展开时，实部记作为 $a$"
         }
       ],
       "questionKey": "09c520116ebbaa3c9d0a8b600e8746fd967e8988207974d0f5cfbf814130efb0",
@@ -1754,7 +1754,7 @@
         },
         {
           "id": "r-dot-zero",
-          "summary": "把数量积为零的垂直条件误当成平行条件",
+          "summary": "把数量积为零的垂直条件当成平行条件",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -1855,7 +1855,7 @@
       "options": [
         {
           "id": "r-dot-zero",
-          "name": "把数量积为零的垂直条件误当成平行条件"
+          "name": "把数量积为零的垂直条件当成平行条件"
         },
         {
           "id": "r-determinant",
@@ -1877,7 +1877,7 @@
       "routes": [
         {
           "id": "r-chord-distance",
-          "summary": "由弦长求圆心距，进而求直线斜率与倾斜角，再把垂线投影到 $x$ 轴得 $|CD|$",
+          "summary": "由弦长求圆心距，进而求直线斜率与倾斜角，再把垂线投影到 $x$ 轴求 $|CD|$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -1915,7 +1915,7 @@
         },
         {
           "id": "r-coordinate",
-          "summary": "求出直线方程后联立圆方程得 $A,B$ 坐标，再写垂线求 $C,D$",
+          "summary": "求出直线方程后联立圆方程求 $A,B$ 坐标，再写垂线求 $C,D$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -2053,11 +2053,11 @@
         },
         {
           "id": "r-chord-distance",
-          "name": "由弦长求圆心距，进而求直线斜率与倾斜角，再把垂线投影到 $x$ 轴得 $|CD|$"
+          "name": "由弦长求圆心距，进而求直线斜率与倾斜角，再把垂线投影到 $x$ 轴求 $|CD|$"
         },
         {
           "id": "r-coordinate",
-          "name": "求出直线方程后联立圆方程得 $A,B$ 坐标，再写垂线求 $C,D$"
+          "name": "求出直线方程后联立圆方程求 $A,B$ 坐标，再写垂线求 $C,D$"
         }
       ],
       "questionKey": "9ec2c821a60ecbc5d6433ea4b197f436af4556516f2a6c04cd5d1d789703db0f",
@@ -2126,7 +2126,7 @@
         },
         {
           "id": "r-half-perimeter",
-          "summary": "把周长 $16$ 误当作 $2a$，导致 $a$ 与 $b^{2}$ 全部偏大",
+          "summary": "把周长 $16$ 当作 $2a$，导致 $a$ 与 $b^{2}$ 全部偏大",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.ellipse",
@@ -2243,7 +2243,7 @@
         },
         {
           "id": "r-half-perimeter",
-          "name": "把周长 $16$ 误当作 $2a$，导致 $a$ 与 $b^{2}$ 全部偏大"
+          "name": "把周长 $16$ 当作 $2a$，导致 $a$ 与 $b^{2}$ 全部偏大"
         }
       ],
       "questionKey": "ffaf9694bdbad505d1f626473aabea31885a23dd0d65064323d0bf3d43f8b8f8",
@@ -2326,7 +2326,7 @@
         },
         {
           "id": "r-trust-symmetry",
-          "summary": "只凭图形左右对称就断言 $PA\\perp AB$，未验证斜率乘积",
+          "summary": "只凭图形左右对称，未验证斜率乘积",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.parabola",
@@ -2436,7 +2436,7 @@
       "options": [
         {
           "id": "r-trust-symmetry",
-          "name": "只凭图形左右对称就断言 $PA\\perp AB$，未验证斜率乘积"
+          "name": "只凭图形左右对称，未验证斜率乘积"
         },
         {
           "id": "r-optionwise",
@@ -2482,7 +2482,7 @@
         },
         {
           "id": "r-conjugate",
-          "summary": "对方程两边同时取共轭，直接得到 $\\bar z$",
+          "summary": "对方程两边同时取共轭",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2499,7 +2499,7 @@
         },
         {
           "id": "r-forget-conjugate",
-          "summary": "解出 $z$ 后忘记求共轭，直接把 $z$ 当作答案",
+          "summary": "解出 $z$ 后，直接把 $z$ 当作答案",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2598,7 +2598,7 @@
       "options": [
         {
           "id": "r-forget-conjugate",
-          "name": "解出 $z$ 后忘记求共轭，直接把 $z$ 当作答案"
+          "name": "解出 $z$ 后，直接把 $z$ 当作答案"
         },
         {
           "id": "r-solve",
@@ -2606,7 +2606,7 @@
         },
         {
           "id": "r-conjugate",
-          "name": "对方程两边同时取共轭，直接得到 $\\bar z$"
+          "name": "对方程两边同时取共轭"
         }
       ],
       "questionKey": "1d860945914265e70d35f2ee36ce662e45742e0ebe92f691fffece6a3c64071f",
@@ -2620,7 +2620,7 @@
       "routes": [
         {
           "id": "r-distance-cosine",
-          "summary": "用焦点到渐近线的距离得 $b$，再在焦点三角形中用余弦定理",
+          "summary": "用焦点到渐近线的距离求 $b$，再在焦点三角形中用余弦定理",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -2675,7 +2675,7 @@
         },
         {
           "id": "r-misread-condition",
-          "summary": "把 $|PF_1|=\\sqrt6|OP|$ 误读成 $|PF_2|=\\sqrt6|OP|$",
+          "summary": "把 $|PF_1|=\\sqrt6|OP|$ 读作成 $|PF_2|=\\sqrt6|OP|$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -2771,7 +2771,7 @@
       "options": [
         {
           "id": "r-distance-cosine",
-          "name": "用焦点到渐近线的距离得 $b$，再在焦点三角形中用余弦定理"
+          "name": "用焦点到渐近线的距离求 $b$，再在焦点三角形中用余弦定理"
         },
         {
           "id": "r-coordinate-foot",
@@ -2779,7 +2779,7 @@
         },
         {
           "id": "r-misread-condition",
-          "name": "把 $|PF_1|=\\sqrt6|OP|$ 误读成 $|PF_2|=\\sqrt6|OP|$"
+          "name": "把 $|PF_1|=\\sqrt6|OP|$ 读作成 $|PF_2|=\\sqrt6|OP|$"
         }
       ],
       "questionKey": "e19297becc7c88509bb4e7e37f6193fd35e1bbce7a9b20374a404a4e67dfc599",
@@ -3020,7 +3020,7 @@
         },
         {
           "id": "r-ratio-reverse",
-          "summary": "把坐标比例写反，误得 $\\lambda=2$",
+          "summary": "把坐标比例对调",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -3129,7 +3129,7 @@
         },
         {
           "id": "r-ratio-reverse",
-          "name": "把坐标比例写反，误得 $\\lambda=2$"
+          "name": "把坐标比例对调"
         }
       ],
       "questionKey": "eab51512de42eb14fb9663525e2e894a57a9e2815b0048b9d39b897e0e301d72",
@@ -3205,7 +3205,7 @@
         },
         {
           "id": "r-no-half",
-          "summary": "弦长公式中漏掉取半，直接用 $|AB|^{2}$ 代替 $\\left(\\frac{|AB|}{2}\\right)^{2}$",
+          "summary": "弦长公式中，直接用 $|AB|^{2}$ 代替 $\\left(\\frac{|AB|}{2}\\right)^{2}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -3328,7 +3328,7 @@
         },
         {
           "id": "r-no-half",
-          "name": "弦长公式中漏掉取半，直接用 $|AB|^{2}$ 代替 $\\left(\\frac{|AB|}{2}\\right)^{2}$"
+          "name": "弦长公式中，直接用 $|AB|^{2}$ 代替 $\\left(\\frac{|AB|}{2}\\right)^{2}$"
         }
       ],
       "questionKey": "8dbddf4dabf629aa85f43cacce022749b8eb6a1678cf32af1007c5f8090fb506",
@@ -3390,7 +3390,7 @@
         },
         {
           "id": "r-forget-conjugate",
-          "summary": "忘记取共轭，误算成 $\\frac{z}{|z|}$",
+          "summary": "不取共轭，直接写成 $\\frac{z}{|z|}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -3494,7 +3494,7 @@
         },
         {
           "id": "r-forget-conjugate",
-          "name": "忘记取共轭，误算成 $\\frac{z}{|z|}$"
+          "name": "不取共轭，直接写成 $\\frac{z}{|z|}$"
         },
         {
           "id": "r-compute",
@@ -3543,7 +3543,7 @@
         },
         {
           "id": "r-e-square",
-          "summary": "把 $b^{2}=a^{2}(e^{2}-1)$ 直接代入通径长，解得 $e^{2}$",
+          "summary": "把 $b^{2}=a^{2}(e^{2}-1)$ 直接代入通径长，解出 $e^{2}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -3567,7 +3567,7 @@
         },
         {
           "id": "r-half-latus",
-          "summary": "把通径长误记为 $\\frac{b^{2}}{a}$，漏掉因子 $2$",
+          "summary": "把通径长记作为 $\\frac{b^{2}}{a}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -3663,11 +3663,11 @@
       "options": [
         {
           "id": "r-e-square",
-          "name": "把 $b^{2}=a^{2}(e^{2}-1)$ 直接代入通径长，解得 $e^{2}$"
+          "name": "把 $b^{2}=a^{2}(e^{2}-1)$ 直接代入通径长，解出 $e^{2}$"
         },
         {
           "id": "r-half-latus",
-          "name": "把通径长误记为 $\\frac{b^{2}}{a}$，漏掉因子 $2$"
+          "name": "把通径长记作为 $\\frac{b^{2}}{a}$"
         },
         {
           "id": "r-latus",
@@ -3733,7 +3733,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "展开时把 $(1-t)|\\vec b|^{2}$ 的符号写反",
+          "summary": "展开时把 $(1-t)|\\vec b|^2$ 的符号取反",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -3840,7 +3840,7 @@
         },
         {
           "id": "r-sign-error",
-          "name": "展开时把 $(1-t)|\\vec b|^{2}$ 的符号写反"
+          "name": "展开时把 $(1-t)|\\vec b|^2$ 的符号取反"
         },
         {
           "id": "r-dot",
@@ -3906,7 +3906,7 @@
         },
         {
           "id": "r-modulus-error",
-          "summary": "把 $(\\lambda\\vec b)\\cdot\\vec b$ 误算成 $\\lambda|\\vec b|$，漏掉一个 $|\\vec b|$",
+          "summary": "把 $(\\lambda\\vec b)\\cdot\\vec b$ 写成 $\\lambda|\\vec b|$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -4011,7 +4011,7 @@
         },
         {
           "id": "r-modulus-error",
-          "name": "把 $(\\lambda\\vec b)\\cdot\\vec b$ 误算成 $\\lambda|\\vec b|$，漏掉一个 $|\\vec b|$"
+          "name": "把 $(\\lambda\\vec b)\\cdot\\vec b$ 写成 $\\lambda|\\vec b|$"
         },
         {
           "id": "r-dot",
@@ -4084,7 +4084,7 @@
         },
         {
           "id": "r-center-wrong",
-          "summary": "配方时把圆心误写成 $(0,1)$，误认为直线过圆心",
+          "summary": "配方时把圆心写成 $(0,1)$，认为直线过圆心",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.line_circle_position",
@@ -4191,7 +4191,7 @@
       "options": [
         {
           "id": "r-center-wrong",
-          "name": "配方时把圆心误写成 $(0,1)$，误认为直线过圆心"
+          "name": "配方时把圆心写成 $(0,1)$，认为直线过圆心"
         },
         {
           "id": "r-distance",

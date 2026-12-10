@@ -31,12 +31,29 @@ export function enqueueAnswers(db, conversationIds, { retryAnswerIds = [] } = {}
     if (wantsChatPractice(last.content)) continue;
     if (chatRouteLetters(last.content) && history.some(m => rows(db, 'SELECT run_id FROM chat_practice WHERE message_id=?', [m.id]).length)) continue;
     const selectedAnswer = last.recheck_of ? history.find((message) => message.id === last.recheck_of)?.content : undefined;
+    const questionUsers = users.filter(message => message.is_math_question !== 0).slice(-8);
+    // 每条用户消息对应的回答：路径挂到哪道题，证据就只能来自那道题自己的解答。
+    // 只带 questionMessages 里的原题回答（不含当前这条），追问场景够用，非追问场景不增加体积。
+    const answerForUser = new Map();
+    let pendingUser = null;
+    for (const message of history) {
+      if (message.role === 'user') { pendingUser = message.id; continue; }
+      if (message.role !== 'assistant' || !pendingUser || answerForUser.has(pendingUser)) continue;
+      if (message.status === 'complete' && message.content.trim()) answerForUser.set(pendingUser, message);
+    }
     const payload = {
       phase: 'blocks', blockIds: [], source: {
         question: sourceQuestion(db, users[0]), followup: sourceQuestion(db, last), answer: answer.content,
         userMessageId: last.id, userQuestion: sourceQuestion(db, last),
-        questionMessages: users.filter(message => message.is_math_question !== 0).slice(-8)
+        questionMessages: questionUsers
           .map(message => ({ messageId: message.id, question: sourceQuestion(db, message).slice(0, 1200) })),
+        // 追问时原题的解答：AI 摘录证据、校验器核对证据都只认该题自己的解答，
+        // 不能拿 context 里别的题的回答当依据。
+        answers: questionUsers
+          .filter(message => message.id !== last.id)
+          .map(message => ({ userMessageId: message.id, answer: answerForUser.get(message.id) }))
+          .filter(entry => entry.answer)
+          .map(entry => ({ userMessageId: entry.userMessageId, messageId: entry.answer.id, content: entry.answer.content })),
         // D7：后台分类改为纯文本。图片题的用户消息正文在转写完成后已含完整题面
         // （appStore 把 <mathmyth_question> 内容写进正文），再带图片只是白付 token，
         // 也让"删图"与后台任务互相牵制。这里不再附加 imageId。
@@ -173,20 +190,18 @@ export function completeJob(engine, claim, entries) {
   catch { throw new DatabaseError('本题路径缺少可靠依据。', 'invalid_location'); }
   return engine.transaction((db) => {
     const learnerId = rows(db, 'SELECT learner_id FROM conversation WHERE id=?', [job.conversation_id])[0]?.learner_id;
-    const now = new Date().toISOString();
     for (const entry of (JSON.parse(job.payload).classificationOnly ? [] : entries)) {
+      // 只记「走过这条情景-方法边」的接触足迹。掌握度系统已废除，不再写 mastery。
       db.run(`INSERT OR IGNORE INTO encounter(id,learner_id,scenario_id,method_id,is_main,source,occurred_at,conversation_id,message_id,question_snapshot)
         VALUES(?,?,?,?,?,'ask',?,?,?,?)`,
       [`${job.id}:${entry.scenario_id}:${entry.method_id ?? 'scenario'}`, learnerId, entry.scenario_id, entry.method_id,
         entry.is_main ? 1 : 0, job.created_at, job.conversation_id, job.source_message_id, payload.source.userQuestion || payload.source.question]);
-      const targets = [['scenario', entry.scenario_id], ...(entry.method_id ? [['method', entry.method_id]] : [])];
-      for (const [type, id] of targets) {
-        db.run(`INSERT OR IGNORE INTO mastery(id,learner_id,target_type,target_id,state,success_count,faces,updated_at)
-          VALUES(?,?,?,?,'exposed',0,'[]',?)`, [`${learnerId}:${type}:${id}`, learnerId, type, id, now]);
-      }
     }
     // Keep answer-specific route evidence independently of the execution lease.
     payload.questionRoutes = routes;
+    // 被丢弃的解法原因随任务存档：界面据此说明「这条解法第几步没能归位」，
+    // 不让缺口只表现为「尚未匹配本题路径」。
+    if (Array.isArray(result?.dropped) && result.dropped.length) payload.droppedPaths = result.dropped;
     db.run("UPDATE queue_job SET status='done',lease_token=NULL,next_attempt_at=NULL,payload=? WHERE id=?", [JSON.stringify(payload), job.id]);
     archiveClassification(db, { ...job, status: 'done', payload: JSON.stringify(payload) });
     return { recorded: JSON.parse(job.payload).classificationOnly ? 0 : entries.length };
@@ -205,7 +220,20 @@ export function loadAnswerQuestionRoutes(engine, conversationId) {
   }
   const users = rows(db, "SELECT id,is_math_question FROM message WHERE conversation_id=? AND role='user' AND superseded=0", [conversationId]);
   const encounters = rows(db, 'SELECT message_id,scenario_id,method_id FROM encounter WHERE conversation_id=? ORDER BY rowid', [conversationId]);
-  return answerRouteSnapshots([...byId.values()], users, encounters);
+  // 追问场景允许 AI 把路径挂到原题的消息上，所以路径声称归属的消息可能不是归位任务对应的那条。
+  // 这里按会话时间线建立「用户消息 → 紧随其后的第一条回答」映射，面板据此显示在正确的回答下面，
+  // 避免原题下面没有面板、路径反而跑到下一题那里。
+  const timeline = rows(db, "SELECT id,role,seq FROM message WHERE conversation_id=? AND superseded=0 ORDER BY seq", [conversationId]);
+  const answerForUser = new Map();
+  let pendingUser = null;
+  for (const message of timeline) {
+    if (message.role === 'user') { pendingUser = message.id; continue; }
+    if (message.role === 'assistant' && pendingUser && !answerForUser.has(pendingUser)) {
+      answerForUser.set(pendingUser, message.id);
+      pendingUser = null;
+    }
+  }
+  return answerRouteSnapshots([...byId.values()], users, encounters, Date.now(), answerForUser);
 }
 
 export function loadQuestionRoutes(engine, conversationId) {
@@ -363,10 +391,9 @@ export function loadTrail(engine) {
   const db = engine.ensureOpen();
   const learnerId = rows(db, 'SELECT id FROM learner ORDER BY created_at,id LIMIT 1')[0]?.id;
   return {
-    mastery: rows(db, 'SELECT * FROM mastery WHERE learner_id=?', [learnerId]).map((row) => ({
-      targetType: row.target_type, targetId: row.target_id, state: row.state,
-      successCount: row.success_count, faces: JSON.parse(row.faces), updatedAt: row.updated_at,
-    })),
+    // 掌握度系统已废除：接口保留 mastery 字段（永远为空），
+    // 足迹只看是否有接触记录，不再区分熟练程度。
+    mastery: [],
     encounters: rows(db, `SELECT e.*, COALESCE(e.question_snapshot,(SELECT content FROM message u WHERE u.conversation_id=e.conversation_id
       AND u.role='user' ORDER BY seq LIMIT 1),(SELECT json_extract(question,'$.question') FROM practice_item p WHERE p.id=e.practice_item_id))
       AS question FROM encounter e WHERE e.learner_id=? ORDER BY e.occurred_at,e.id`, [learnerId]).map((row) => ({

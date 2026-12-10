@@ -14,7 +14,7 @@ function isStalled(record, now, payload) {
   return Number.isFinite(createdAt) ? now - createdAt > STALL_MS : false;
 }
 
-export function answerRouteSnapshots(records, users, encounters = [], now = Date.now()) {
+export function answerRouteSnapshots(records, users, encounters = [], now = Date.now(), answerForUser = null) {
   const byUser = new Map(users.map(user => [user.id, user]));
   const latest = new Map(), output = [];
   for (const record of [...records].sort((a, b) => a.seq - b.seq)) {
@@ -49,7 +49,10 @@ export function answerRouteSnapshots(records, users, encounters = [], now = Date
       const updated = messageId !== immediateId;
       // An explanation of an existing step must not manufacture a new task.
       if (updated && (!ordered || previous?.key === key)) continue;
-      const item = { answerId: record.source_message_id, messageId, status: record.status,
+      // 路径可能挂到别的问题上（追问场景允许沿用原题的 messageId）。
+      // 面板必须渲染在路径声称归属的那条用户消息的回答下面，而不是归位任务所属的回答下面，
+      // 否则原题下面没有面板、路径反而出现在下一题那里。找不到对应回答时退回任务所属的回答。
+      const item = { answerId: answerForUser?.get(messageId) ?? record.source_message_id, messageId, status: record.status,
         isMathQuestion: user.is_math_question === null ? null : Boolean(user.is_math_question),
         ordered, routes: structuredClone(visibleRoutes), updated, stalled: isStalled(record, now, payload) };
       if (record.status === 'done' && visibleRoutes.length) {

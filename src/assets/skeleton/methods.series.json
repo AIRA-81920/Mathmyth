@@ -323,14 +323,16 @@
     },
     {
       "id": "M.series_summation",
-      "name": "幂级数求和函数",
+      "name": "逐项求导求和",
       "aliases": [
         "求和函数",
         "幂级数求和",
         "和函数求法",
-        "求幂级数的和函数"
+        "求幂级数的和函数",
+        "逐项求导求和",
+        "先求导再积分"
       ],
-      "one_liner": "在收敛域内求幂级数的和函数 S(x)——通过逐项求导或逐项积分把系数中的 n（或 1/n）消去或移出，化为可求和的几何级数，求和后再作逆运算还原。",
+      "one_liner": "当系数含 n、n(n+1) 等关于 n 的多项式因子时，对幂级数逐项求导把 n 的因子消去，化为几何级数求和，再逐次积分还原 S(x)。",
       "block_ids": [
         "B.series"
       ],
@@ -339,39 +341,34 @@
         "S.series.termwise_operation"
       ],
       "triggers": [
-        "题目要求“求幂级数的和函数 S(x)”",
-        "级数系数含 n、n+1、1/n、1/(n+1) 等与 n 相关的简单因子",
+        "题目要求求幂级数的和函数 S(x)，或求某个数项级数的和",
+        "系数含 n、n+1、n(n+1) 等关于 n 的多项式因子，求导后因子消失",
         "可借助几何级数 Σx^n = 1/(1 − x) 作为求和基础",
-        "需先求收敛域（和函数只在收敛域内有定义）"
+        "已确定收敛域（和函数只在收敛域内有定义）"
       ],
       "steps": [
         "先用收敛半径法求出收敛域",
-        "在收敛区间内设 S(x) = Σa_n x^n，判断应对 S 逐项求导还是逐项积分以消去系数中的 n",
-        "逐项求导/积分得到新级数，化为几何级数并求和，得 G(x)",
-        "对 G(x) 作相应逆运算（积分或求导）还原 S(x)",
-        "端点值由和函数的连续性结合幂级数的和函数在收敛域上的连续性另行确定"
+        "设 S(x) = Σa_n x^n，对 S 逐项求导：S'(x) = Σn·a_n x^{n−1}",
+        "把求导后的级数化为几何级数并求和，得 G(x)",
+        "对 G(x) 积分并利用 S(0)（或已知点的值）定积分常数，还原 S(x)",
+        "端点值由和函数的连续性另行确定"
       ],
       "preconditions": [
         "已确定收敛区间",
-        "在收敛区间内幂级数可逐项求导、逐项积分（收敛半径不变）"
+        "在收敛区间内幂级数可逐项求导（收敛半径不变）"
       ],
       "not_applicable": [
-        "非幂级数的数项级数（无 x 变量可求导/积分，需先构造幂级数再求和）",
-        "系数与 n 无关（如 Σx^n 本身已是几何级数，不必求导/积分）",
-        "和函数在收敛域端点处不连续时，端点值不能直接代入表达式"
+        "系数含 1/n、1/(n+1) 等分母因子（求导会加重分母，应改用逐项积分求和）",
+        "系数与 n 无关（如 Σx^n 本身已是几何级数，不必求导）",
+        "非幂级数的数项级数（无 x 变量可求导，需先构造幂级数）"
       ],
       "pitfalls": [
         "先求和函数再补收敛域，顺序颠倒容易遗漏定义域",
-        "逐项积分/求导后忘记作逆运算还原",
-        "设 S(x) 与使用 S'(x) 时变量不一致，或漏掉求导后级数下标起点的变化",
+        "逐项求导后忘了下标起点变化（n 从 1 开始还是从 0 开始）",
+        "积分还原时漏掉积分常数，须用 S(0) 或已知点定值",
         "端点值直接套用和函数表达式（应借助和函数在收敛域上的连续性另行确定）"
       ],
       "relations": [
-        {
-          "type": "compose",
-          "target": "M.termwise_operation",
-          "note": "求和的关键步骤是对幂级数逐项求导或逐项积分化为几何级数"
-        },
         {
           "type": "prerequisite",
           "target": "M.convergence_radius",
@@ -381,25 +378,30 @@
           "type": "prerequisite",
           "target": "M.power_series_expansion",
           "note": "求和的基础是几何级数与若干基本函数的展开式"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_sum_integral",
+          "note": "系数含 n 的因子用求导，含 1/n 的分母因子改用积分，二者按系数形状二选一"
+        },
+        {
+          "type": "compose",
+          "target": "M.termwise_operation",
+          "note": "求出 S(x) 后代入特殊点即得数项级数的和"
         }
       ],
       "difficulty": 4,
       "frequency": "high",
-      "exam_notes": "求和函数的固定套路是“定收敛域 → 逐项求导/积分化为几何级数 → 求和 → 逆运算还原”；下标起点与端点取值是易错点。",
+      "exam_notes": "逐项求导求和的固定套路是「定收敛域 → 逐项求导化为几何级数 → 求和 → 积分还原 → 定常数」；下标起点与积分常数是易错点。",
       "example_problems": [
-        {
-          "statement": "求幂级数 Σ_{n=1}^∞ x^n/n 在收敛域内的和函数。",
-          "answer_sketch": "设 S(x) = Σx^n/n，则 S'(x) = Σx^{n−1} = 1/(1 − x)，积分得 S(x) = −ln(1 − x)（−1 ≤ x < 1）。",
-          "scenario_id": "S.series.summation_function"
-        },
         {
           "statement": "求幂级数 Σ_{n=0}^∞ (n+1)x^n 的和函数。",
           "answer_sketch": "由 Σx^n = 1/(1 − x) 逐项求导得 Σn x^{n−1} = 1/(1 − x)²，整理得 Σ(n+1)x^n = 1/(1 − x)²（|x| < 1）。",
           "scenario_id": "S.series.summation_function"
         },
         {
-          "statement": "求幂级数 Σ_{n=1}^∞ x^n/(n·2^n) 的和函数。",
-          "answer_sketch": "令 t = x/2，由 Σt^n/n = −ln(1 − t) 得 S(x) = −ln(1 − x/2)（−2 ≤ x < 2）。",
+          "statement": "求幂级数 Σ_{n=1}^∞ n x^n 的和函数。",
+          "answer_sketch": "设 S(x) = Σn x^n = x·Σn x^{n−1}，而 Σn x^{n−1} = 1/(1 − x)²，故 S(x) = x/(1 − x)²（|x| < 1）。",
           "scenario_id": "S.series.summation_function"
         }
       ],
@@ -409,14 +411,15 @@
     },
     {
       "id": "M.termwise_operation",
-      "name": "逐项求导/逐项积分",
+      "name": "构造幂级数代值求数项级数和",
       "aliases": [
+        "数项级数求和",
         "逐项求导",
         "逐项积分",
-        "逐项微分",
-        "termwise differentiation and integration"
+        "逐项运算",
+        "幂级数代值"
       ],
-      "one_liner": "在幂级数的收敛区间内对其逐项求导或逐项积分（所得级数收敛半径不变），用于化简系数、由已知展开式推出新函数的展开式，或把数项级数求和转化为幂级数求和。",
+      "one_liner": "把待求的数项级数看成某个幂级数 Σa_n x^n 在特殊点 x₀ 处的取值，先在幂级数上求和函数，再代入 x₀ 得到数值，并核对 x₀ 落在收敛域内。",
       "block_ids": [
         "B.series"
       ],
@@ -424,65 +427,59 @@
         "S.series.termwise_operation"
       ],
       "triggers": [
-        "需要消去系数中的 n 或 1/n，以便把级数化为几何级数",
-        "已知某函数的展开式，要求相关函数（如 ln(1+x)、arctan x）的展开式",
-        "要求某数项级数之和（如 Σ n/2^n），可先构造幂级数再代入具体值",
-        "需在收敛区间内对幂级数作恒等变形"
+        "题目要求求一个具体数项级数的和（通项含 n、2^n、阶乘等幂级数特征）",
+        "通项可写成 a_n·x₀^n 的形式，x₀ 为常数",
+        "题目给出或可推出某个函数展开式在特殊点的取值"
       ],
       "steps": [
-        "确认在收敛区间（开区间）内进行，以保证逐项运算合法、收敛半径不变",
-        "选择求导还是积分：系数含 n 时求导，含 1/n 时积分",
-        "对级数逐项求导或逐项积分，注意下标起点变化与积分常数",
-        "化为已知展开式（几何、e^x、ln(1+x) 等）后再作逆运算还原或代入特定 x 求和"
+        "把数项级数通项拆成 a_n·x₀^n，识别出母级数 Σa_n x^n 与代值点 x₀",
+        "求母级数的收敛域，确认 x₀ 落在收敛域内（端点要用级数收敛的极限性质单独判定）",
+        "对母级数用逐项求导、逐项积分或已知展开式求出和函数 S(x)",
+        "代入 x = x₀ 得数项级数的和",
+        "若 x₀ 在端点，须用阿贝尔定理或和函数连续性说明取值合法"
       ],
       "preconditions": [
-        "在收敛区间（开区间）内进行运算",
-        "必要时收敛域端点另行单独讨论"
+        "能识别出母级数",
+        "母级数的收敛域已确定且 x₀ 在其中"
       ],
       "not_applicable": [
-        "在收敛区间之外（发散区域）进行逐项运算",
-        "数项级数未先构造出幂级数（无 x 变量可供求导/积分）",
-        "系数与 n 无关时逐项运算不改变结构，无益"
+        "通项无法写成 a_n·x₀^n 形式（如纯 n 的分式且无幂特征）",
+        "x₀ 落在收敛域之外（此时不能直接代值）"
       ],
       "pitfalls": [
-        "逐项积分后漏写积分常数，或求导/积分后下标起点错乱",
-        "在收敛域端点处直接使用逐项运算的结论（逐项运算只在开区间内保证）",
-        "求导与积分方向选反，使系数变得更复杂"
+        "不核对 x₀ 是否在收敛域内就直接代值",
+        "端点处几何级数不收敛却仍当作收敛级数逐项积分",
+        "把收敛定理保证的收敛性与具体和值混淆（如断言 1−1+1−… = 1/2）"
       ],
       "relations": [
         {
           "type": "prerequisite",
           "target": "M.convergence_radius",
-          "note": "逐项运算须在收敛区间内进行，须先确定收敛域"
+          "note": "代值前必须先确认 x₀ 落在收敛域内"
         },
         {
-          "type": "compose",
-          "target": "M.power_series_expansion",
-          "note": "由已知展开式出发，经逐项求导/积分得到新函数的展开式（间接法）"
-        },
-        {
-          "type": "compose",
+          "type": "prerequisite",
           "target": "M.series_summation",
-          "note": "求和函数时逐项运算是核心步骤，二者常连用"
+          "note": "母级数的和函数通常由逐项求导求和得到"
+        },
+        {
+          "type": "prerequisite",
+          "target": "M.series_sum_known_expansion",
+          "note": "也可直接借 ln(1+x)、arctan x 等已知展开式在特殊点的取值"
         }
       ],
       "difficulty": 4,
       "frequency": "high",
-      "exam_notes": "逐项求导/积分是幂级数一切运算的基础，务必强调“在收敛区间内”进行；下标起点与积分常数是常见错误点。",
+      "exam_notes": "数项级数求和的本质是「先造幂级数、再代值」；最容易错的是端点代值没有单独验证收敛性。",
       "example_problems": [
         {
-          "statement": "利用 1/(1 − x) = Σ_{n=0}^∞ x^n，求 Σ_{n=1}^∞ n x^n 的和（|x| < 1）。",
-          "answer_sketch": "对几何级数逐项求导得 Σn x^{n−1} = 1/(1 − x)²，两边乘 x 得 Σn x^n = x/(1 − x)²。",
-          "scenario_id": "S.series.termwise_operation"
-        },
-        {
-          "statement": "由 1/(1+x) = Σ(−1)^n x^n 出发，逐项积分求 ln(1+x) 的幂级数展开。",
-          "answer_sketch": "对 Σ(−1)^n x^n 在 [0, x] 上逐项积分，得 ln(1+x) = Σ(−1)^n x^{n+1}/(n+1)（−1 < x ≤ 1）。",
-          "scenario_id": "S.series.termwise_operation"
-        },
-        {
           "statement": "求数项级数 Σ_{n=1}^∞ n/2^n 的和。",
-          "answer_sketch": "由 Σn x^n = x/(1 − x)² 取 x = 1/2，得 Σn/2^n = 2。",
+          "answer_sketch": "取母级数 Σn x^n = x/(1 − x)²，x₀ = 1/2 在收敛域 (−1,1) 内，代入得 (1/2)/(1/2)² = 2。",
+          "scenario_id": "S.series.termwise_operation"
+        },
+        {
+          "statement": "求数项级数 Σ_{n=1}^∞ (−1)^{n−1}/n 的和。",
+          "answer_sketch": "借 ln(1+x) = Σ(−1)^{n−1}x^n/n（−1 < x ≤ 1），在 x₀ = 1 处代值得 ln2。",
           "scenario_id": "S.series.termwise_operation"
         }
       ],
@@ -492,15 +489,16 @@
     },
     {
       "id": "M.power_series_expansion",
-      "name": "函数展开成幂级数",
+      "name": "基本展开式代换展开",
       "aliases": [
         "幂级数展开",
         "间接展开法",
+        "代换展开",
         "泰勒级数展开",
         "函数的幂级数展开",
         "麦克劳林级数"
       ],
-      "one_liner": "把函数 f(x) 在指定点展开为幂级数 Σa_n(x − x_0)^n——以间接法为主：借 e^x、sin x、1/(1 − x)、(1+x)^α 等基本展开式，通过代换、四则与逐项求导/积分得到目标展开式，并注明收敛域。",
+      "one_liner": "借 e^x、sin x、cos x、ln(1+x)、(1+x)^α 等基本展开式，通过代换、四则运算把目标函数化成可套用形式，直接写出展开式并同步换算收敛域。",
       "block_ids": [
         "B.deriv",
         "B.series"
@@ -510,31 +508,28 @@
         "S.series.power_series_expansion"
       ],
       "triggers": [
-        "题目要求把 f(x) 展开成 x（或 x − x_0）的幂级数",
-        "f 由常见初等函数经代换、四则、复合得到（如 e^{−x²}、1/(2+x)、arctan x）",
-        "要求写出展开式并指明收敛域",
-        "要求展开到指定阶，或求某点处的 n 阶导数"
+        "题目要求把 f(x) 展开成 x（或 x − x₀）的幂级数",
+        "f 由常见初等函数经代换、四则、复合得到（如 e^{−x²}、1/(2+x)、sin(x/2)）",
+        "要求写出展开式并指明收敛域"
       ],
       "steps": [
-        "选择展开点（一般取 x_0，求麦克劳林级数时取 x_0 = 0）",
-        "用恒等变形把 f 化成可套用基本展开式的形式（提常数、配方、因式分解、代换）",
-        "借基本展开式写出级数，必要时用四则运算或逐项求导/积分组合",
-        "由基本展开式的成立范围确定新展开式的收敛域（注意代换后区间的同步换算）"
+        "用恒等变形把 f 化成可套用基本展开式的形式（提常数、配方、因式分解、变量代换）",
+        "对照基本展开式写出级数，逐项合并同次幂",
+        "由基本展开式的成立范围确定新展开式的收敛域（注意代换后区间的同步换算）",
+        "核对展开式在收敛域端点处的成立性"
       ],
       "preconditions": [
-        "f 在展开点邻域内具有任意阶导数（存在泰勒级数）",
-        "间接法要求所用基本展开式在相应区间上成立"
+        "目标函数能通过初等变形与基本展开式建立联系",
+        "已确定展开点"
       ],
       "not_applicable": [
-        "只需函数在一点附近的有限项近似（用泰勒多项式即可，无需求完整级数）",
-        "f 在展开点不具有任意阶导数",
-        "要求的是傅里叶级数（三角级数）而非幂级数"
+        "目标函数无法由基本展开式经有限次代换、四则得到（如有理分式需先部分分式分解）",
+        "要求用逐阶求导确定系数（应改用泰勒公式直接展开）"
       ],
       "pitfalls": [
-        "收敛域确定错误（代换后未同步换算区间，如 e^{−x²}、1/(2+x) 的收敛范围）",
-        "逐项积分时漏写积分常数或下标起点出错",
-        "定义域端点未按原函数情况单独讨论",
-        "把间接法与直接法（逐阶求导）混用，导致系数或符号出错"
+        "代换后忘记同步换算收敛域（如 sin(x/2) 的收敛域是全体实数而非 |x| < 1）",
+        "四则运算后各分量的收敛域取交集时漏项",
+        "端点成立性未单独核对"
       ],
       "relations": [
         {
@@ -543,9 +538,14 @@
           "note": "间接法源于泰勒公式，各基本展开式均由泰勒公式得到"
         },
         {
-          "type": "compose",
-          "target": "M.termwise_operation",
-          "note": "组合型、积分型函数的展开常借逐项求导或逐项积分由已知展开式推出"
+          "type": "alternative",
+          "target": "M.series_expand_termwise",
+          "note": "函数是某已知展开式的积分或导数时，用逐项运算更直接"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_expand_rational",
+          "note": "有理分式须先部分分式分解再各自代换展开"
         },
         {
           "type": "compose",
@@ -555,21 +555,16 @@
       ],
       "difficulty": 4,
       "frequency": "high",
-      "exam_notes": "幂级数展开以间接法为主，须牢记 e^x、sin x、cos x、ln(1+x)、(1+x)^α、1/(1 − x) 的基本展开式及其收敛域；收敛域的代入换算是高频失分点。",
+      "exam_notes": "间接法的关键是「认得出基本展开式」：先变形、后代换、最后换算收敛域。",
       "example_problems": [
         {
-          "statement": "把 f(x) = 1/(2+x) 展开成 x 的幂级数。",
-          "answer_sketch": "f = (1/2)·1/(1 + x/2) = Σ(−1)^n x^n/2^{n+1}（|x| < 2）。",
-          "scenario_id": "S.series.power_series_expansion"
-        },
-        {
           "statement": "把 f(x) = e^{−x²} 展开成 x 的幂级数。",
-          "answer_sketch": "由 e^t = Σt^n/n! 令 t = −x²，得 Σ(−1)^n x^{2n}/n!（收敛域为全体实数）。",
+          "answer_sketch": "在 e^t = Σt^n/n! 中令 t = −x²，得 Σ(−1)^n x^{2n}/n!（x ∈ ℝ）。",
           "scenario_id": "S.series.power_series_expansion"
         },
         {
-          "statement": "把 f(x) = x·arctan x 展开成 x 的幂级数。",
-          "answer_sketch": "由 1/(1+x²) = Σ(−1)^n x^{2n} 逐项积分得 arctan x = Σ(−1)^n x^{2n+1}/(2n+1)，再乘 x 得 Σ(−1)^n x^{2n+2}/(2n+1)（|x| ≤ 1）。",
+          "statement": "把 f(x) = 1/(2 + x) 展开成 x 的幂级数。",
+          "answer_sketch": "1/(2+x) = (1/2)·1/(1+x/2) = Σ(−1)^n x^n/2^{n+1}（|x| < 2）。",
           "scenario_id": "S.series.power_series_expansion"
         }
       ],
@@ -579,14 +574,15 @@
     },
     {
       "id": "M.fourier_series_expansion",
-      "name": "傅里叶级数展开",
+      "name": "欧拉-傅里叶系数法",
       "aliases": [
         "傅里叶级数",
         "傅里叶展开",
         "三角级数展开",
-        "Fourier series"
+        "Fourier series",
+        "傅里叶系数计算"
       ],
-      "one_liner": "把周期为 2π（或 2l）的周期函数展开为三角级数 a_0/2 + Σ(a_n cos nx + b_n sin nx)，系数由欧拉-傅里叶公式计算，和函数按狄利克雷收敛定理确定（间断点取左右极限的平均）。",
+      "one_liner": "按欧拉-傅里叶公式算出 a₀、aₙ、bₙ，写出三角级数，再用狄利克雷收敛定理确定和函数（间断点取左右极限的平均）。",
       "block_ids": [
         "B.series"
       ],
@@ -655,6 +651,404 @@
           "statement": "把 f(x) = x 在 [0,π] 上展开成正弦级数。",
           "answer_sketch": "作奇延拓，b_n = 2(−1)^{n+1}/n，故 x ~ 2Σ_{n=1}^∞ (−1)^{n+1} sin nx/n（0 ≤ x ≤ π）。",
           "scenario_id": "S.series.fourier_series"
+        }
+      ],
+      "origin_block_ids": [
+        "B.series"
+      ]
+    },
+    {
+      "id": "M.series_sum_integral",
+      "name": "逐项积分求和",
+      "aliases": [
+        "先积分再求导",
+        "逐项积分求和函数"
+      ],
+      "one_liner": "当系数含 1/n、1/(n+1) 等分母因子时，对幂级数逐项积分把分母消去，化为几何级数求和，再逐次求导还原 S(x)。",
+      "block_ids": [
+        "B.series"
+      ],
+      "applies_to_scenarios": [
+        "S.series.summation_function",
+        "S.series.termwise_operation"
+      ],
+      "triggers": [
+        "题目要求求幂级数的和函数，系数含 1/n、1/(n+1)、1/(2n+1) 等分母因子",
+        "积分后系数变为常数，可化为几何级数",
+        "已确定收敛域"
+      ],
+      "steps": [
+        "先求收敛半径与收敛域",
+        "设 S(x) = Σa_n x^n，逐项积分：∫₀^x S(t)dt = Σa_n x^{n+1}/(n+1)",
+        "把积分后的级数化为几何级数并求和，得 G(x)",
+        "对 G(x) 求导还原 S(x)，并用 S(0)（或已知点）核对常数项",
+        "单独处理端点处的取值"
+      ],
+      "preconditions": [
+        "已确定收敛区间",
+        "在收敛区间内幂级数可逐项积分（收敛半径不变）"
+      ],
+      "not_applicable": [
+        "系数含 n 的多项式因子（积分会加重分子，应改用逐项求导求和）",
+        "非幂级数的数项级数"
+      ],
+      "pitfalls": [
+        "积分下限取错（应从 0 到 x，保证常数项正确处理）",
+        "积分后忘了求导还原",
+        "端点处逐项积分不合法（几何级数在端点发散）却仍按和函数代值"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.convergence_radius",
+          "note": "求 S(x) 前必须先确定收敛域"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_summation",
+          "note": "系数含 1/n 用积分，含 n 用求导，按系数形状二选一"
+        },
+        {
+          "type": "compose",
+          "target": "M.termwise_operation",
+          "note": "求出 S(x) 后代值即得数项级数的和"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "high",
+      "exam_notes": "「系数有分母就先积分」是求和函数的基本判断。",
+      "example_problems": [
+        {
+          "statement": "求幂级数 Σ_{n=1}^∞ x^n/n 在收敛域内的和函数。",
+          "answer_sketch": "逐项积分得 Σx^{n+1}/(n(n+1))，或反向：设 S(x) = Σx^n/n，S'(x) = Σx^{n−1} = 1/(1−x)，积分得 S = −ln(1−x)。",
+          "scenario_id": "S.series.summation_function"
+        },
+        {
+          "statement": "求幂级数 Σ_{n=0}^∞ x^{2n+1}/(2n+1) 的和函数。",
+          "answer_sketch": "设 S(x) = Σx^{2n+1}/(2n+1)，S'(x) = Σx^{2n} = 1/(1−x²)，积分得 S = artanh x（|x| < 1）。",
+          "scenario_id": "S.series.summation_function"
+        }
+      ],
+      "origin_block_ids": [
+        "B.series"
+      ]
+    },
+    {
+      "id": "M.series_sum_known_expansion",
+      "name": "借已知展开式求和",
+      "aliases": [
+        "拆项套展开式",
+        "基本展开式求和"
+      ],
+      "one_liner": "把通项拆成若干个基本展开式（e^x、sin x、cos x、ln(1+x)、几何级数）的线性组合，直接读出和函数，不作求导或积分。",
+      "block_ids": [
+        "B.series"
+      ],
+      "applies_to_scenarios": [
+        "S.series.summation_function",
+        "S.series.termwise_operation"
+      ],
+      "triggers": [
+        "通项系数形如 1/n!、1/(2n)!、(−1)^n/(2n+1) 等与某个基本展开式吻合",
+        "幂次为 2n、2n+1 等奇偶分离形式，可拆成正弦/余弦或双曲组合",
+        "通项可分成几组，每组各对应一个基本展开式"
+      ],
+      "steps": [
+        "把通项按系数特征分组（奇偶项、阶乘类、分母类）",
+        "逐组对照 e^x、sin x、cos x、ln(1+x)、(1+x)^α、几何级数等基本展开式",
+        "把每组写成已知和函数，再合并",
+        "由各基本展开式的成立范围取交集，确定合并后的收敛域"
+      ],
+      "preconditions": [
+        "通项能拆成基本展开式的线性组合",
+        "已确定收敛域"
+      ],
+      "not_applicable": [
+        "通项系数既不吻合任何基本展开式，也无法拆项",
+        "系数含 n 的任意多项式因子且不属阶乘结构"
+      ],
+      "pitfalls": [
+        "拆项后各组收敛域不同，取交集时漏项",
+        "把 1/(2n)! 误当成 1/(n)! 的两倍",
+        "奇偶分离后 cosh/sinh 与 cos/sin 混淆"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.power_series_expansion",
+          "note": "所需的基本展开式由间接展开法提供"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_summation",
+          "note": "拆项即可读出时不必求导"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "exam_notes": "识别「这是哪个展开式」比推导更重要，属于识别型方法。",
+      "example_problems": [
+        {
+          "statement": "求幂级数 Σ_{n=0}^∞ (1 + 2n)x^{2n}/(2n)! 的和函数。",
+          "answer_sketch": "拆成 Σx^{2n}/(2n)! + Σ2n·x^{2n}/(2n)! = cosh x + x·sinh x。",
+          "scenario_id": "S.series.summation_function"
+        }
+      ],
+      "origin_block_ids": [
+        "B.series"
+      ]
+    },
+    {
+      "id": "M.series_sum_differential_eq",
+      "name": "构造微分方程求和",
+      "aliases": [
+        "和函数满足微分方程",
+        "先求导建方程"
+      ],
+      "one_liner": "对和函数 S(x) 求一阶或二阶导数，发现 S 与 S′、S″ 之间的系数递推关系，建立 S 满足的微分方程，解方程并用初值定解。",
+      "block_ids": [
+        "B.series"
+      ],
+      "applies_to_scenarios": [
+        "S.series.summation_function"
+      ],
+      "triggers": [
+        "系数满足递推关系（如 a_{n+2} 与 a_n 的关系），求导后级数可自我还原",
+        "通项含 n(n−1)、n(n+1) 等二阶因子",
+        "逐项求导后得到的级数与 S(x) 本身同型（只差常数倍）"
+      ],
+      "steps": [
+        "设 S(x) = Σa_n x^n，求 S′(x) 或 S″(x)",
+        "把 S′、S″ 的系数用 a_n 表示，找出与 S 的关系",
+        "建立形如 S′ = kS 或 S″ = kS 的微分方程",
+        "解微分方程得通解，用 S(0)、S′(0) 定常数",
+        "确认解的收敛域与展开式成立范围一致"
+      ],
+      "preconditions": [
+        "系数之间存在可用的递推关系",
+        "已确认收敛域"
+      ],
+      "not_applicable": [
+        "系数无递推关系（此时用逐项求导或拆项更直接）"
+      ],
+      "pitfalls": [
+        "只用一个初值条件（二阶方程需要两个）",
+        "求导后级数下标平移出错，导致方程系数错位",
+        "解出的 S 未回代核对前几项"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.convergence_radius",
+          "note": "先确定收敛域"
+        },
+        {
+          "type": "prerequisite",
+          "target": "M.characteristic_equation",
+          "note": "常系数线性微分方程用特征方程法求解"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_summation",
+          "note": "递推关系复杂、求导无法化为几何级数时改用微分方程"
+        }
+      ],
+      "difficulty": 5,
+      "frequency": "medium",
+      "exam_notes": "这是求和函数里最难的一类，关键是看出「求导后级数自我还原」的结构。",
+      "example_problems": [
+        {
+          "statement": "求 S(x) = Σ_{n=0}^∞ x^n/(n!·2^n) 的和函数。",
+          "answer_sketch": "S′(x) = S(x)/2，S(0) = 1，解得 S = e^{x/2}。",
+          "scenario_id": "S.series.summation_function"
+        }
+      ],
+      "origin_block_ids": [
+        "B.series"
+      ]
+    },
+    {
+      "id": "M.series_sum_term_split",
+      "name": "拆项分组求和",
+      "aliases": [
+        "部分分式拆项",
+        "奇偶分组求和"
+      ],
+      "one_liner": "当通项可由部分分式分解、奇偶项分组或提取公因式变成几个可求和的级数之和时，拆开后分别求和再合并。",
+      "block_ids": [
+        "B.series"
+      ],
+      "applies_to_scenarios": [
+        "S.series.summation_function"
+      ],
+      "triggers": [
+        "系数是有理分式，可部分分式分解（如 1/[n(n+1)]）",
+        "幂次呈 x^{2n}、x^{2n+1} 的奇偶分离形式",
+        "通项可提取 x 的幂次或常数因子，露出熟悉的级数"
+      ],
+      "steps": [
+        "对通项作部分分式分解或奇偶项分离",
+        "逐项写成几个级数之和，分别求和",
+        "合并结果并化简",
+        "由各分量的收敛域取交集"
+      ],
+      "preconditions": [
+        "通项能拆成若干个可求和级数的和",
+        "已确定收敛域"
+      ],
+      "not_applicable": [
+        "通项无法拆分（直接逐项求导或积分更合适）"
+      ],
+      "pitfalls": [
+        "部分分式分解系数算错",
+        "拆分后各分量收敛域不同却按同一区间处理",
+        "n 从 0 还是 1 开始拆分后混淆"
+      ],
+      "relations": [
+        {
+          "type": "compose",
+          "target": "M.partial_fraction",
+          "note": "有理分式系数先部分分式分解"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_sum_known_expansion",
+          "note": "拆项后若各分量正是基本展开式，直接用已知展开式读出"
+        }
+      ],
+      "difficulty": 3,
+      "frequency": "medium",
+      "exam_notes": "拆项的目的就是把陌生级数变成若干个熟悉级数的叠加。",
+      "example_problems": [
+        {
+          "statement": "求幂级数 Σ_{n=1}^∞ x^n/[n(n+1)] 的和函数。",
+          "answer_sketch": "1/[n(n+1)] = 1/n − 1/(n+1)，拆成两个级数分别求和后合并。",
+          "scenario_id": "S.series.summation_function"
+        }
+      ],
+      "origin_block_ids": [
+        "B.series"
+      ]
+    },
+    {
+      "id": "M.series_expand_termwise",
+      "name": "逐项求导积分得展开式",
+      "aliases": [
+        "先积后导展开",
+        "由已知展开式推出新展开式"
+      ],
+      "one_liner": "当 f 是某个已知展开式函数的导数或积分时，对该展开式逐项求导或积分，得到 f 的展开式并同步确定收敛域。",
+      "block_ids": [
+        "B.series"
+      ],
+      "applies_to_scenarios": [
+        "S.series.power_series_expansion"
+      ],
+      "triggers": [
+        "f′(x) 或 ∫f 是熟悉的函数（如 f = arctan x 的导数 1/(1+x²)）",
+        "f 含 ln(1+x²)、arctan x、arcsin x 等由积分定义的函数",
+        "直接代换难以套用，但求导后形式简单"
+      ],
+      "steps": [
+        "判断 f 是哪个已知展开式的导数或积分",
+        "写出该已知展开式，逐项求导或积分",
+        "确定新展开式的收敛域（收敛半径不变，端点需单独判定）",
+        "用 f(0) 定积分常数"
+      ],
+      "preconditions": [
+        "f 的导数或原函数属于已知展开式"
+      ],
+      "not_applicable": [
+        "f 本身即可直接代换套用基本展开式（无需逐项运算）"
+      ],
+      "pitfalls": [
+        "逐项积分后漏掉积分常数",
+        "求导/积分后下标起点未调整",
+        "端点处逐项积分不合法仍直接使用"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.power_series_expansion",
+          "note": "出发点是某个基本展开式"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_expand_rational",
+          "note": "有理分式先部分分式再逐项运算"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "high",
+      "exam_notes": "arctan x、ln(1+x)、arcsin x 的展开式都可由逐项积分得到，属必考手法。",
+      "example_problems": [
+        {
+          "statement": "把 f(x) = arctan x 展开成幂级数。",
+          "answer_sketch": "f′(x) = 1/(1+x²) = Σ(−1)^n x^{2n}，逐项积分得 Σ(−1)^n x^{2n+1}/(2n+1)（|x| ≤ 1）。",
+          "scenario_id": "S.series.power_series_expansion"
+        }
+      ],
+      "origin_block_ids": [
+        "B.series"
+      ]
+    },
+    {
+      "id": "M.series_expand_rational",
+      "name": "有理式部分分式展开",
+      "aliases": [
+        "部分分式再几何展开",
+        "有理分式展开"
+      ],
+      "one_liner": "先把有理分式作部分分式分解，再把每个形如 1/(a + bx) 的分量按几何级数展开，最后合并同次幂。",
+      "block_ids": [
+        "B.series"
+      ],
+      "applies_to_scenarios": [
+        "S.series.power_series_expansion"
+      ],
+      "triggers": [
+        "f 是有理分式（多项式之比），分母可因式分解为一次或二次因子",
+        "分母形如 (x − a)(x − b)、x² + px + q",
+        "要求展开成 x 的幂级数"
+      ],
+      "steps": [
+        "把有理分式作部分分式分解（分子次数高于分母时先做多项式除法）",
+        "把每个 1/(a + bx) 型分量提出常数，写成 1/(1 + t) 形式",
+        "逐分量套用几何级数 1/(1 + t) = Σ(−1)^n t^n",
+        "合并同次幂，取各分量收敛域的交集"
+      ],
+      "preconditions": [
+        "分母可因式分解",
+        "分子次数低于分母或已做多项式除法"
+      ],
+      "not_applicable": [
+        "分母不可因式分解成实一次因子（改用配方后套 arctan 类展开）"
+      ],
+      "pitfalls": [
+        "部分分式系数算错",
+        "各分量收敛域不同，合并时未取交集",
+        "忽略多项式除法，假分式直接分解"
+      ],
+      "relations": [
+        {
+          "type": "prerequisite",
+          "target": "M.partial_fraction",
+          "note": "先部分分式分解"
+        },
+        {
+          "type": "alternative",
+          "target": "M.series_expand_termwise",
+          "note": "分母为 x²+1 这类不可分解二次式时改用逐项积分"
+        }
+      ],
+      "difficulty": 4,
+      "frequency": "high",
+      "exam_notes": "有理分式展开的两步固定：部分分式 → 几何展开。",
+      "example_problems": [
+        {
+          "statement": "把 f(x) = 1/[(x − 3)(x + 1)] 展开成 x 的幂级数。",
+          "answer_sketch": "部分分式得 (1/4)/(x−3) − (1/4)/(x+1)，分别几何展开，收敛半径 3。",
+          "scenario_id": "S.series.power_series_expansion"
         }
       ],
       "origin_block_ids": [

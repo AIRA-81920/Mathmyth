@@ -13,13 +13,12 @@ function Branch({ node, onMethod, onScenario, active, parentPath = '' }) {
   const key = trailExpansionKey(parentPath, node);
   const open = useAppStore((state) => Boolean(state.preferences.trailExpanded[key]));
   const toggle = useAppStore((state) => state.toggleTrailNode);
-  const state = node.mastery?.state;
   const isMethod = node.kind === 'method';
   const isScenario = node.kind === 'scenario';
   // 板块与任务只做结构导航：点击展开、长按进详情。
   const isStructural = node.kind === 'block' || node.kind === 'group';
-  // 两态：独立做对过 → mastered；其余（含历史上的 consolidating）都算"做过"。
-  const intensity = isStructural ? 'structure' : state === 'mastered' ? 'mastered' : 'exposed';
+  // 掌握度系统已废除：所有碰过的节点同等显示，不再区分熟练程度。
+  const intensity = isStructural ? 'structure' : 'exposed';
   // 方法是最小分支：不展开、不显示题目条目，也不显示展开三角形。
   const items = isMethod ? [] : node.children;
   const actionable = !isMethod && items.length > 0;

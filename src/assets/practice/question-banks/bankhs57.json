@@ -1433,7 +1433,7 @@
         },
         {
           "id": "r-m-slope",
-          "summary": "把渐近线斜率误取为 $\\sqrt m$，导致距离随 $m$ 变化",
+          "summary": "把渐近线斜率取为 $\\sqrt m$，导致距离随 $m$ 变化",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1531,7 +1531,7 @@
         },
         {
           "id": "r-m-slope",
-          "name": "把渐近线斜率误取为 $\\sqrt m$，导致距离随 $m$ 变化"
+          "name": "把渐近线斜率取为 $\\sqrt m$，导致距离随 $m$ 变化"
         },
         {
           "id": "r-standard-distance",
@@ -1549,7 +1549,7 @@
       "routes": [
         {
           "id": "r-expand",
-          "summary": "展开和的模长平方，与右边比较得出垂直条件",
+          "summary": "展开和的模长平方，与右边比较",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1597,7 +1597,7 @@
         },
         {
           "id": "r-parallel",
-          "summary": "把平方和等式误判为两向量同向平行",
+          "summary": "把平方和等式",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1698,11 +1698,11 @@
       "options": [
         {
           "id": "r-parallel",
-          "name": "把平方和等式误判为两向量同向平行"
+          "name": "把平方和等式"
         },
         {
           "id": "r-expand",
-          "name": "展开和的模长平方，与右边比较得出垂直条件"
+          "name": "展开和的模长平方，与右边比较"
         },
         {
           "id": "r-coordinate",
@@ -1768,7 +1768,7 @@
         },
         {
           "id": "r-vertical-b",
-          "summary": "把垂直对象看错，改与 $\\vec b$ 点积",
+          "summary": "把垂直对象看成，改与 $\\vec b$ 点积",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -1870,7 +1870,7 @@
       "options": [
         {
           "id": "r-vertical-b",
-          "name": "把垂直对象看错，改与 $\\vec b$ 点积"
+          "name": "把垂直对象看成，改与 $\\vec b$ 点积"
         },
         {
           "id": "r-vertical-a",
@@ -1947,7 +1947,7 @@
         },
         {
           "id": "r-miss-i2",
-          "summary": "平方展开漏掉 $i^2$ 项，得到选项中没有的错误结果",
+          "summary": "平方展开时不写 $i^2$ 项",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2062,7 +2062,7 @@
         },
         {
           "id": "r-miss-i2",
-          "name": "平方展开漏掉 $i^2$ 项，得到选项中没有的错误结果"
+          "name": "平方展开时不写 $i^2$ 项"
         }
       ],
       "questionKey": "1258d7dffe7101775a9b2f5b7bf070f10100ff707a1c475e1c38fbb69a394115",
@@ -2310,7 +2310,7 @@
         },
         {
           "id": "r-b-not-squared",
-          "summary": "把 $\\vec b\\cdot\\vec b$ 误算成 $|\\vec b|=3$",
+          "summary": "把 $\\vec b\\cdot\\vec b$ 写成 $|\\vec b|=3$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -2419,7 +2419,7 @@
         },
         {
           "id": "r-b-not-squared",
-          "name": "把 $\\vec b\\cdot\\vec b$ 误算成 $|\\vec b|=3$"
+          "name": "把 $\\vec b\\cdot\\vec b$ 写成 $|\\vec b|=3$"
         }
       ],
       "questionKey": "a811c7169ae1b56754d2586969ce85a24102d7bffdb21f1cbc63e7a4f55529df",
@@ -2481,7 +2481,7 @@
         },
         {
           "id": "r-parallel",
-          "summary": "误用平行条件 $m(m+1)-3\\times1=0$",
+          "summary": "使用平行条件 $m(m+1)-3\\times1=0$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_parallel_perp",
@@ -2590,7 +2590,7 @@
         },
         {
           "id": "r-parallel",
-          "name": "误用平行条件 $m(m+1)-3\\times1=0$"
+          "name": "使用平行条件 $m(m+1)-3\\times1=0$"
         }
       ],
       "questionKey": "1b80327bcdf3eb38172f5de100c81689a5b79edd25d5d21261fc3c585113437e",
@@ -2652,7 +2652,7 @@
         },
         {
           "id": "r-conjugate-sign",
-          "summary": "分子误乘 $1-3i$，得到共轭的结果",
+          "summary": "分子乘 $1-3i$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2756,7 +2756,7 @@
         },
         {
           "id": "r-conjugate-sign",
-          "name": "分子误乘 $1-3i$，得到共轭的结果"
+          "name": "分子乘 $1-3i$"
         },
         {
           "id": "r-conjugate",

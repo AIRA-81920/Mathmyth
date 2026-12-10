@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1916,7 +1951,7 @@
         },
         {
           "id": "r-miss-jacobian",
-          "summary": "把体积元写成 $dr\\,d\\theta\\,dz$，漏掉雅可比因子 $r$",
+          "summary": "把体积元写成 $dr\\,d\\theta\\,dz$",
           "steps": [
             {
               "scenarioId": "S.multiint.cylindrical",
@@ -2040,7 +2075,7 @@
         },
         {
           "id": "r-miss-jacobian",
-          "name": "把体积元写成 $dr\\,d\\theta\\,dz$，漏掉雅可比因子 $r$"
+          "name": "把体积元写成 $dr\\,d\\theta\\,dz$"
         }
       ],
       "questionKey": "5a7392f3394a20ef900adbcc3e4259e95528d080f2d849738b978b8ad4053b96",
@@ -2109,7 +2144,7 @@
         },
         {
           "id": "r-forget-lower-surface",
-          "summary": "只积上曲面与 $z=0$ 之间的体积，忘记减去抛物面",
+          "summary": "只积上曲面与 $z=0$ 之间的体积",
           "steps": [
             {
               "scenarioId": "S.multiint.geometric_application",
@@ -2235,7 +2270,7 @@
       "options": [
         {
           "id": "r-forget-lower-surface",
-          "name": "只积上曲面与 $z=0$ 之间的体积，忘记减去抛物面"
+          "name": "只积上曲面与 $z=0$ 之间的体积"
         },
         {
           "id": "r-polar-col",
@@ -2864,7 +2899,7 @@
       "routes": [
         {
           "id": "r-swap-then-u",
-          "summary": "换序后先积 $x$ 得 $\\frac{y^2}{\\sqrt{1+y^3}}$，再用 $u=1+y^3$ 凑微分",
+          "summary": "换序后先积 $x$，再用 $u=1+y^3$ 凑微分",
           "steps": [
             {
               "scenarioId": "S.multiint.change_order",
@@ -2926,7 +2961,7 @@
         },
         {
           "id": "r-miss-third",
-          "summary": "换序与定限都对，但换元时漏掉 $y^2dy=\\frac13du$ 的系数",
+          "summary": "换序与定限后，换元时 $y^2dy$ 的系数取 1",
           "steps": [
             {
               "scenarioId": "S.multiint.change_order",
@@ -3049,7 +3084,7 @@
       "options": [
         {
           "id": "r-swap-then-u",
-          "name": "换序后先积 $x$ 得 $\\frac{y^2}{\\sqrt{1+y^3}}$，再用 $u=1+y^3$ 凑微分"
+          "name": "换序后先积 $x$，再用 $u=1+y^3$ 凑微分"
         },
         {
           "id": "r-swap-root-substitution",
@@ -3057,7 +3092,7 @@
         },
         {
           "id": "r-miss-third",
-          "name": "换序与定限都对，但换元时漏掉 $y^2dy=\\frac13du$ 的系数"
+          "name": "换序与定限后，换元时 $y^2dy$ 的系数取 1"
         }
       ],
       "questionKey": "9fb00bbc25025b962f03938ed8476023e4172c6044aed5069cdefea2d8c45146",
@@ -3133,7 +3168,7 @@
         },
         {
           "id": "r-forget-factor-four",
-          "summary": "缩到第一象限后只算一块三角形，忘记乘回 4",
+          "summary": "缩到第一象限后只算一块三角形",
           "steps": [
             {
               "scenarioId": "S.multiint.symmetry_simplify",
@@ -3261,7 +3296,7 @@
         },
         {
           "id": "r-forget-factor-four",
-          "name": "缩到第一象限后只算一块三角形，忘记乘回 4"
+          "name": "缩到第一象限后只算一块三角形"
         }
       ],
       "questionKey": "3f02433706013fcf6845f2ce769f515a32d1b75459a06ec1b61cb876ff9a5a52",
@@ -3337,7 +3372,7 @@
         },
         {
           "id": "r-drop-self-term",
-          "summary": "解 $A$ 时漏掉 $-\\frac{A}{\\pi}$ 项在 $D$ 上的积分，直接取 $A=\\frac{2\\pi}{3}$",
+          "summary": "解 $A$ 时，直接取 $A=\\frac{2\\pi}{3}$",
           "steps": [
             {
               "scenarioId": "S.multiint.polar",
@@ -3471,7 +3506,7 @@
         },
         {
           "id": "r-drop-self-term",
-          "name": "解 $A$ 时漏掉 $-\\frac{A}{\\pi}$ 项在 $D$ 上的积分，直接取 $A=\\frac{2\\pi}{3}$"
+          "name": "解 $A$ 时，直接取 $A=\\frac{2\\pi}{3}$"
         }
       ],
       "questionKey": "693070302b8080acc8e88a4971d24a40c28bcfe4cc2617e9cb8e232532f9c8e2",
@@ -3547,7 +3582,7 @@
         },
         {
           "id": "r-area-without-factor",
-          "summary": "求表面积时用投影域面积代替曲面面积，漏掉面积元系数",
+          "summary": "求表面积时用投影域面积代替曲面面积",
           "steps": [
             {
               "scenarioId": "S.multiint.geometric_application",
@@ -3681,7 +3716,7 @@
         },
         {
           "id": "r-area-without-factor",
-          "name": "求表面积时用投影域面积代替曲面面积，漏掉面积元系数"
+          "name": "求表面积时用投影域面积代替曲面面积"
         }
       ],
       "questionKey": "63404ddfffec6ffb94b6900a816b79be6e58d7b7e483918a058e4f67e841eea9",

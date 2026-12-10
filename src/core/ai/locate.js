@@ -57,7 +57,7 @@ export function parseEncounters(text, skeleton, blockIds, allowedScenarioIds) {
 }
 
 function locationRoutes(routes, encounters, source, skeleton) {
-  if (!Array.isArray(routes)) return validateQuestionRoutes(routes, encounters, source);
+  if (!Array.isArray(routes)) return { routes: validateQuestionRoutes(routes, encounters, source), dropped: [] };
   // Only independently complete solutions may be recovered. Never remove an
   // invalid middle step from a chain or join steps from different solutions.
   const canonicalSteps = steps => Array.isArray(steps) ? steps.map(step => step && ({ ...step,
@@ -66,6 +66,10 @@ function locationRoutes(routes, encounters, source, skeleton) {
     ...(Array.isArray(route.paths) ? { paths: route.paths.map(path => path && ({ steps: canonicalSteps(path.steps) })) }
       : { steps: canonicalSteps(route.steps) }),
   }));
+  // 被整条丢弃的解法必须留下原因：界面据此告诉用户「这条解法第几步没能归位」。
+  // 否则缺口只表现为「尚未匹配本题路径」，用户无从判断是骨架缺方法节点还是摘录对不上。
+  // 这里只记录定位标记，不保存摘录原文，避免把解答内容写进诊断数据。
+  const dropped = [];
   const recovered = canonical.map((route, routeIndex) => {
     if (!Array.isArray(route?.paths) || route.paths.length > 6) return route;
     let failure;
@@ -74,6 +78,14 @@ function locationRoutes(routes, encounters, source, skeleton) {
       catch (error) {
         if (error.location) error.location = { ...error.location, routeIndex, pathIndex };
         failure = error;
+        const stepIndex = Number.isInteger(error.location?.stepIndex) ? error.location.stepIndex : null;
+        const step = stepIndex === null ? null : path?.steps?.[stepIndex];
+        dropped.push({ questionIndex: route.question_index ?? null, pathIndex, stepIndex,
+          scenarioId: step?.scenario_id ?? null, methodId: step?.method_id ?? null,
+          edgePresent: error.location?.edgePresent ?? null, evidenceMatched: error.location?.evidenceMatched ?? null,
+          // 记下 AI 实际摘的证据文本：排查「为什么对不上」时不必再猜。
+          // 上限与校验器一致（500），再短就会切断 LaTeX 定界符导致面板渲染失败。
+          evidence: typeof step?.evidence === 'string' ? step.evidence.slice(0, 500) : null });
         return false;
       }
     });
@@ -82,7 +94,7 @@ function locationRoutes(routes, encounters, source, skeleton) {
   });
   // 不同题目之间互相隔离：一次回答里第 2 题的证据摘录不达标，不该把第 1 题也一起作废。
   // 全部题目都无效时才整体失败，交给重试。
-  try { return validateQuestionRoutes(recovered, encounters, source); }
+  try { return { routes: validateQuestionRoutes(recovered, encounters, source), dropped }; }
   catch (error) {
     const kept = [];
     let lastError = error;
@@ -91,7 +103,7 @@ function locationRoutes(routes, encounters, source, skeleton) {
       catch (failure) { lastError = failure; }
     }
     if (!kept.length) throw lastError;
-    return kept;
+    return { routes: kept, dropped };
   }
 }
 
@@ -169,7 +181,7 @@ export async function locateEdges({ config, source, skeleton, blockIds, signal }
   }));
   let text;
   try {
-    text = await request(config, { source, scenarios }, `${instruction}\n返回实际接触的所有情景→方法连线。候选可跨章节；依据实际操作、结构和条件归位，不依据方法首次出现的章节。method_id只能用该情景列出的方法；实际操作无对应节点时只记录情景、method_id为null且is_main=false，不硬套相近名字。保留变形后出现的新情景。存在方法连线时，恰选一条实际主要思路为is_main=true；无方法时没有主线。\n按题目返回routes。必须区分“连续步骤”和“并列解法”：paths数组里的每一项是一种独立完整解法；只有同一种解法内部，前一步的结果成为后一步的输入，才按先后顺序写入该path.steps。不能把回答中先介绍方法甲、再介绍方法乙的文字顺序当成步骤依赖。若因式分解和洛必达各自都能直接解决同一个0/0情景，它们是并列方法，不存在0/0→0/0的路径；可分别放入独立paths，不能串接。若先由含参极限得到分段函数，再检查连续性，才构成跨情景的链。只引用encounters中已有配对，不创建步骤名。question_index仅是独立题目的序号，不能给同一题的不同解法另编题号。user_message_id使用source.userMessageId；追问沿用source.questionMessages或source.context里原题的messageId和题号。追问确实补充或修正路线时，返回该题更新后的完整paths；不要只返回一个片段让程序拼接。每步evidence逐字摘录当前source.answer或context中的公开解答，且必须能支持对应步骤，不输出阐释。格式：{"encounters":[{"scenario_id":"S.xxx","method_id":"M.xxx","is_main":true}],"routes":[{"user_message_id":"用户消息ID","question_index":1,"paths":[{"steps":[{"scenario_id":"S.xxx","method_id":"M.xxx","evidence":"公开解答原文"}]}]}]}。一次多图通常按独立题分组，明确同题续图才合并。无匹配时两个数组为空。\n篇幅要求：encounters 最多 8 条；每题 paths 最多 3 条；每个 path 的 steps 最多 6 步；每步 evidence 只摘最短可用片段（不超过 30 字，且必须是解答原文里的连续片段），不要整段复制解答——输出过长会被长度上限截断，整份归位结果就作废。`, signal);
+    text = await request(config, { source, scenarios }, `${instruction}\n返回实际接触的所有情景→方法连线。候选可跨章节；依据实际操作、结构和条件归位，不依据方法首次出现的章节。method_id只能用该情景列出的方法；实际操作无对应节点时只记录情景、method_id为null且is_main=false，不硬套相近名字。保留变形后出现的新情景。存在方法连线时，恰选一条实际主要思路为is_main=true；无方法时没有主线。\n按题目返回routes。必须区分“连续步骤”和“并列解法”：paths数组里的每一项是一种独立完整解法；只有同一种解法内部，前一步的结果成为后一步的输入，才按先后顺序写入该path.steps。不能把回答中先介绍方法甲、再介绍方法乙的文字顺序当成步骤依赖。若因式分解和洛必达各自都能直接解决同一个0/0情景，它们是并列方法，不存在0/0→0/0的路径；可分别放入独立paths，不能串接。若先由含参极限得到分段函数，再检查连续性，才构成跨情景的链。只引用encounters中已有配对，不创建步骤名。question_index仅是独立题目的序号，不能给同一题的不同解法另编题号。user_message_id使用source.userMessageId；追问沿用source.questionMessages里原题的messageId和题号，context里的其他用户消息属于别的题，不得使用。追问确实补充或修正路线时，返回该题更新后的完整paths；不要只返回一个片段让程序拼接。每步evidence必须逐字摘录该题自己的解答原文：user_message_id为source.userMessageId时摘录source.answer，追问时摘录source.answers里该题对应的解答；严禁摘录context里其他回答的内容，那是别的题，摘了会被判为无依据并整条作废。evidence必须能支持对应步骤，不输出阐释。摘录必须原样复制：数学定界符（$、$$、\[、\(）一个字符都不许改写，也不要补写原文没有的符号或条件。格式：{"encounters":[{"scenario_id":"S.xxx","method_id":"M.xxx","is_main":true}],"routes":[{"user_message_id":"用户消息ID","question_index":1,"paths":[{"steps":[{"scenario_id":"S.xxx","method_id":"M.xxx","evidence":"公开解答原文"}]}]}]}。一次多图通常按独立题分组，明确同题续图才合并。无匹配时两个数组为空。\n篇幅要求：encounters 最多 8 条；每题 paths 最多 3 条；每个 path 的 steps 最多 6 步；每步 evidence 只摘最短可用片段（不超过 30 字，且必须是解答原文里的连续片段），不要整段复制解答——输出过长会被长度上限截断，整份归位结果就作废。`, signal);
   } catch (error) {
     const salvaged = salvageEncounters(error, skeleton, blockIds, candidates);
     if (salvaged) return salvaged;
@@ -178,6 +190,7 @@ export async function locateEdges({ config, source, skeleton, blockIds, signal }
   }
   try {
     const encounters = parseEncounters(text, skeleton, blockIds, new Set(candidates.map(s=>s.id)));
-    return { encounters, routes: locationRoutes(json(text).routes, encounters, source, skeleton) };
+    const located = locationRoutes(json(text).routes, encounters, source, skeleton);
+    return { encounters, routes: located.routes, dropped: located.dropped };
   } catch (error) { recordLocationFailure({ phase: 'edges', text, error, apiKey: config.apiKey }); throw error; }
 }

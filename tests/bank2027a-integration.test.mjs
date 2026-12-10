@@ -20,7 +20,7 @@ async function setup(bytes) {
 }
 test('new-bank review preserves raw source, bank402 and training identities; incomplete gate stays unpublished',async()=>{
   const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-  assert.equal(hash(await readFile(new URL('../src/assets/practice/question-banks/bank402.json',import.meta.url))),'db1c62e4880073a290f08ba7c59d832c658cd71643a2f7cc9a63ff5a68e5907b');
+  assert.equal(hash(await readFile(new URL('../src/assets/practice/question-banks/bank402.json',import.meta.url))),'ddff051a17ee25a9f0e7798f9ea9edbaef0391d53150df0d90f618e07f535b3c');
   assert.equal(hash(await readFile(new URL('../../database/题库整理/bank2027a/source/question-bank.jsonl',import.meta.url))),bank.sourceSha256);
   assert.equal(bank.questions.length,77);assert.ok(!bank.questions.some(q=>q.metadata.originalId===77));
   for(const q of bank.questions) {
@@ -30,7 +30,7 @@ test('new-bank review preserves raw source, bank402 and training identities; inc
     assert.equal(q.classificationReview.needsReview,true);assert.equal(q.metadata.userApprovedClassic,false);
   }
 });
-test('new questions grade, unlock only their encountered topic and deduplicate credit across levels after restart',async()=>{
+test('new questions grade, unlock only their encountered topic and never write mastery across levels after restart',async()=>{
   const db=await setup(),target=(await localTargets(skeleton)).find(t=>t.scenarioId==='S.limit.power_indeterminate');
   try {
     assert.deepEqual(await practiceChoices(skeleton,db.loadTrail(),{includePrepared:true}),[]);
@@ -46,11 +46,13 @@ test('new questions grade, unlock only their encountered topic and deduplicate c
     assert.ok(choices.every(c=>!c.scenarioName.includes('傅里叶')));
     const restored=await setup(await db.exportBackup());
     try {
-      const oldCounts=restored.loadTrail().mastery.map(m=>[m.targetType,m.targetId,m.successCount]);
+      // 掌握度系统已废除：备份恢复后 mastery 仍然是空数组。
+      assert.deepEqual(restored.loadTrail().mastery,[]);
       const q=await prepareRouteQuestion(items[0],skeleton,'multi');
       const repeat=await restored.createPracticeRun({scenarioId:target.scenarioId,methodId:target.methodId,items:[q],localPrepared:true,preparedTarget:target,preparedTarget:target});
       await restored.gradePracticeItem(repeat.id,repeat.items[0].id,{mode:'selection',selectedIds:q.routes.filter(r=>r.valid).map(r=>r.id)});
-      assert.deepEqual(restored.loadTrail().mastery.map(m=>[m.targetType,m.targetId,m.successCount]),oldCounts);
+      // 重复答对也不再产生「独立成功凭证」，mastery 始终为空。
+      assert.deepEqual(restored.loadTrail().mastery,[]);
       assert.equal(restored.loadPracticeItem(run.items[0].id).answer.outcome,'right');
       assert.equal(restored.listPracticeHistory().items.length,4);
     } finally {restored.close();}

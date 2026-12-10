@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1704,7 +1739,7 @@
         },
         {
           "id": "r-polar-fixed-theta",
-          "summary": "极坐标只固定 $\\theta$ 就断言极限为 $0$",
+          "summary": "极坐标只固定 $\\theta$",
           "steps": [
             {
               "scenarioId": "S.multivar.continuity",
@@ -1824,7 +1859,7 @@
         },
         {
           "id": "r-polar-fixed-theta",
-          "name": "极坐标只固定 $\\theta$ 就断言极限为 $0$"
+          "name": "极坐标只固定 $\\theta$"
         }
       ],
       "questionKey": "241504c3dc648ad6dc82ab3b69e8920fe4357394d90dbd79b8f95eb571a49406",
@@ -2255,7 +2290,7 @@
         },
         {
           "id": "r-missing-constant",
-          "summary": "漏掉 $y\\ln y$ 求导产生的 $+1$，误得驻点 $(0,1)$",
+          "summary": "对 $y\\ln y$ 求导时不写产生的 $+1$",
           "steps": [
             {
               "scenarioId": "S.multivar.unconditional_extremum",
@@ -2349,7 +2384,7 @@
         },
         {
           "id": "r-missing-constant",
-          "name": "漏掉 $y\\ln y$ 求导产生的 $+1$，误得驻点 $(0,1)$"
+          "name": "对 $y\\ln y$ 求导时不写产生的 $+1$"
         },
         {
           "id": "r-stationary-second-test",
@@ -2415,7 +2450,7 @@
         },
         {
           "id": "r-parallel-mistake",
-          "summary": "把两平面垂直误读成法向量平行，直接沿用已知平面法向量",
+          "summary": "把两平面垂直读作成法向量平行，直接沿用已知平面法向量",
           "steps": [
             {
               "scenarioId": "S.vecalg.plane_equation",
@@ -2526,7 +2561,7 @@
         },
         {
           "id": "r-parallel-mistake",
-          "name": "把两平面垂直误读成法向量平行，直接沿用已知平面法向量"
+          "name": "把两平面垂直读作成法向量平行，直接沿用已知平面法向量"
         }
       ],
       "questionKey": "cc58e79a4ab60d342d948f8c990953151af3245953cbf5436b7420ec179acf75",
@@ -2602,7 +2637,7 @@
         },
         {
           "id": "r-drop-k",
-          "summary": "套用'另一变量改平方和'时漏掉 $y=k$ 的常数项",
+          "summary": "套用'另一变量改平方和'时不写 $y=k$ 的常数项",
           "steps": [
             {
               "scenarioId": "S.vecalg.surface_of_revolution",
@@ -2703,7 +2738,7 @@
         },
         {
           "id": "r-drop-k",
-          "name": "套用'另一变量改平方和'时漏掉 $y=k$ 的常数项"
+          "name": "套用'另一变量改平方和'时不写 $y=k$ 的常数项"
         }
       ],
       "questionKey": "36b4d7384d47d39060d35a33549450dc327ec554f67f8d49154ca0c75772d0b1",
@@ -2765,7 +2800,7 @@
         },
         {
           "id": "r-violate-constraint",
-          "summary": "把约束误当成 $x=1$ 且 $y=1$，直接相加",
+          "summary": "把约束当成 $x=1$ 且 $y=1$，直接相加",
           "steps": [
             {
               "scenarioId": "S.multivar.conditional_extremum",
@@ -2869,7 +2904,7 @@
         },
         {
           "id": "r-violate-constraint",
-          "name": "把约束误当成 $x=1$ 且 $y=1$，直接相加"
+          "name": "把约束当成 $x=1$ 且 $y=1$，直接相加"
         }
       ],
       "questionKey": "fc3a37a8a69d4c6e78a5b4e21ef9589f1d9122b1e2995cec283729e959ed2d62",
@@ -2914,7 +2949,7 @@
         },
         {
           "id": "r-surface-intersection",
-          "summary": "把曲线看成两曲面交线，用两法向量叉积得到切向量",
+          "summary": "把曲线看成两曲面交线，用两法向量叉积",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -2945,7 +2980,7 @@
         },
         {
           "id": "r-parallel-normal",
-          "summary": "把'切线与平面平行'误判为切向量与法向量平行",
+          "summary": "把'切线与平面平行'",
           "steps": [
             {
               "scenarioId": "S.multivar.space_curve_tangent",
@@ -3043,11 +3078,11 @@
       "options": [
         {
           "id": "r-surface-intersection",
-          "name": "把曲线看成两曲面交线，用两法向量叉积得到切向量"
+          "name": "把曲线看成两曲面交线，用两法向量叉积"
         },
         {
           "id": "r-parallel-normal",
-          "name": "把'切线与平面平行'误判为切向量与法向量平行"
+          "name": "把'切线与平面平行'"
         },
         {
           "id": "r-param-tangent",
@@ -3231,7 +3266,7 @@
       "routes": [
         {
           "id": "r-gradient-modulus",
-          "summary": "求梯度向量，再由梯度模得到最大方向导数",
+          "summary": "求梯度向量，再由梯度模",
           "steps": [
             {
               "scenarioId": "S.multivar.directional_gradient",
@@ -3255,7 +3290,7 @@
         },
         {
           "id": "r-direction-parameter",
-          "summary": "沿单位方向参数化，用复合函数求导得到方向导数再取最大",
+          "summary": "沿单位方向参数化，用复合函数求导",
           "steps": [
             {
               "scenarioId": "S.multivar.directional_gradient",
@@ -3380,11 +3415,11 @@
         },
         {
           "id": "r-gradient-modulus",
-          "name": "求梯度向量，再由梯度模得到最大方向导数"
+          "name": "求梯度向量，再由梯度模"
         },
         {
           "id": "r-direction-parameter",
-          "name": "沿单位方向参数化，用复合函数求导得到方向导数再取最大"
+          "name": "沿单位方向参数化，用复合函数求导"
         }
       ],
       "questionKey": "a11e01906e2251ea11e47931e2c647a150b1745a59914a32390563f207f788dd",
@@ -3446,7 +3481,7 @@
         },
         {
           "id": "r-miss-ez",
-          "summary": "漏算 $e^z$ 的偏导，把 $F_z$ 误写成 $1$",
+          "summary": "把 $F_z$ 写成 $1$",
           "steps": [
             {
               "scenarioId": "S.multivar.surface_tangent",
@@ -3545,7 +3580,7 @@
         },
         {
           "id": "r-miss-ez",
-          "name": "漏算 $e^z$ 的偏导，把 $F_z$ 误写成 $1$"
+          "name": "把 $F_z$ 写成 $1$"
         }
       ],
       "questionKey": "cf888b29c4c52c0bc186262e3a464068738ec7125e45682a0f02932eb2eec396",

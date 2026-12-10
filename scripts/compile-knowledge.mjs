@@ -6,15 +6,16 @@ import katex from 'katex';
 import { createPatternIndex, compilePatternLinks } from '../src/core/knowledge/patternSchema.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const archive = resolve(root, '题库整理/knowledge-v2');
 const bankDir = resolve(root, 'frontend/src/assets/practice/question-banks');
 
-// 知识关系与具体结构按学科分开：手写源在 knowledge/（高数）与 knowledge/high_school/，
-// 运行期产物写进 frontend/src/assets/knowledge/<subject>/。每一步校验都对着**该学科**的骨架，
-// 拿高数的数据去校验高中骨架会在第一条上就断链（4.3.2 实机：高中数学本题路径永远出不来）。
+// 知识关系与具体结构按学科分开：
+// 运行期数据 frontend/src/assets/knowledge/<subject>/ 就是唯一源（原先的外部手写源目录已不存在）。
+// 编译只做「读取 → 对本科骨架校验 → 用题库重算链接 → 原地写回」，不再从别处覆盖，
+// 避免把运行期里更完整的 relations（高数 14 条）回退成旧镜像里的残缺版本（8 条）。
+// 每一步校验都对着**该学科**的骨架，拿高数的数据去校验高中骨架会在第一条上就断链。
 const SUBJECTS = ['advanced', 'high_school'];
-const sourceDir = (subject) => resolve(root, subject === 'advanced' ? 'knowledge' : 'knowledge/high_school');
-const outputDir = (subject) => resolve(root, 'frontend/src/assets/knowledge', subject);
+const sourceDir = (subject) => resolve(root, 'frontend/src/assets/knowledge', subject);
+const outputDir = sourceDir;
 
 function checkMath(value) {
   if (typeof value === 'string') {
@@ -73,14 +74,22 @@ async function compileSubject(subject) {
 const report = [];
 for (const subject of SUBJECTS) report.push(await compileSubject(subject));
 
-// 高数那份跨章节候选归档保持原样（只服务高数审查流程）。
-await mkdir(archive, { recursive: true });
-const lines = (await readFile(resolve(root, '审查输出/跨章节接续候选.jsonl'), 'utf8')).split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
-const normalized = lines.map((r) => ({ id: r.record_id, status: r.status, reviewDepth: r.audit_depth,
-  needsStructuring: !['input_state', 'task', 'conditions', 'operation', 'output_state_or_fact'].every((k) => Object.hasOwn(r, k)),
-  inputState: r.input_state ?? null, task: r.task ?? null, conditions: r.conditions ?? null, operation: r.operation ?? null,
-  output: r.output_state_or_fact ?? null, claim: r.mathematical_finding, evidence: r.evidence,
-  boundary: r.boundary_or_counterexample, original: r }));
-await writeFile(resolve(archive, '候选关系.normalized.json'), JSON.stringify({ runtimeEnabled: false, rows: normalized }, null, 2) + '\n');
-console.log(JSON.stringify({ report, candidates: normalized.length,
-  needsStructuring: normalized.filter((r) => r.needsStructuring).length }));
+// 跨章节候选归档只服务高数审查流程，源文件不在了就跳过，不影响知识编译本身。
+const candidateFile = resolve(root, '审查输出/跨章节接续候选.jsonl');
+let candidates = null;
+try {
+  await readFile(candidateFile, 'utf8');
+  const archive = resolve(root, '题库整理/knowledge-v2');
+  await mkdir(archive, { recursive: true });
+  const lines = (await readFile(candidateFile, 'utf8')).split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
+  const normalized = lines.map((r) => ({ id: r.record_id, status: r.status, reviewDepth: r.audit_depth,
+    needsStructuring: !['input_state', 'task', 'conditions', 'operation', 'output_state_or_fact'].every((k) => Object.hasOwn(r, k)),
+    inputState: r.input_state ?? null, task: r.task ?? null, conditions: r.conditions ?? null, operation: r.operation ?? null,
+    output: r.output_state_or_fact ?? null, claim: r.mathematical_finding, evidence: r.evidence,
+    boundary: r.boundary_or_counterexample, original: r }));
+  await writeFile(resolve(archive, '候选关系.normalized.json'), JSON.stringify({ runtimeEnabled: false, rows: normalized }, null, 2) + '\n');
+  candidates = { count: normalized.length, needsStructuring: normalized.filter((r) => r.needsStructuring).length };
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+console.log(JSON.stringify({ report, candidates }));

@@ -34,9 +34,9 @@ export function practiceEvidenceSummary(item) {
   }
   if (recognized) return { done: `${recognized.revealed || recognized.assisted || !recognized.independent ? '借助本题提示、反馈或重试，' : '这次'}辨认出了可行路线。`, pending: '尚未检验：能否自己写出相应的关键操作。' };
   if (attempts.some(entry => entry.assessmentScope === 'result' && entry.resultCorrect && !entry.disputed)) return {
-    done: '已记录这次结果正确，关键过程尚未检验。', pending: '还需要补充关键变形，才能检查相应的操作；没有据此作出掌握结论。' };
+    done: '已记录这次结果正确，关键过程尚未检验。', pending: '还需要补充关键变形，才能检查相应的操作；尚未据此判断对错。' };
   if (attempts.some(entry => entry.outcome === 'wrong')) return { done: '保留了你的尝试和需要修正的位置。', pending: '这一步还需要检查；结束练习不会增加一次错误。' };
-  if (attempts.length) return { done: '已保存你的作答，目前的信息还不足以检查关键步骤。', pending: '没有据此作出答错或掌握结论。' };
+  if (attempts.length) return { done: '已保存你的作答，目前的信息还不足以检查关键步骤。', pending: '没有据此判断对错。' };
   return { done: answer?.revealed || answer?.hintLevel ? '已保存这次看过的提示或解答。' : '这次还没有提交作答，已有草稿会保留。',
     pending: '尚未检验：能否自己完成这道题。' };
 }

@@ -1248,7 +1248,7 @@
         },
         {
           "id": "r-drop-complement",
-          "summary": "把 $B∩C_UA$ 误读成 B∩A，直接求两个集合的公共元素",
+          "summary": "把 $B∩C_UA$ 读作成 B∩A，直接求两个集合的公共元素",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1361,7 +1361,7 @@
         },
         {
           "id": "r-drop-complement",
-          "name": "把 $B∩C_UA$ 误读成 B∩A，直接求两个集合的公共元素"
+          "name": "把 $B∩C_UA$ 读作成 B∩A，直接求两个集合的公共元素"
         }
       ],
       "questionKey": "606c9100d37493f06a1086dbac80c6d1ba2329041000ef361cab1ef632e3959d",
@@ -1375,7 +1375,7 @@
       "routes": [
         {
           "id": "r-solve-then-intersect",
-          "summary": "先解一元二次不等式得到 N 的区间，再与列举法给出的 M 取交",
+          "summary": "先解一元二次不等式，再与列举法给出的 M 取交",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1416,7 +1416,7 @@
         },
         {
           "id": "r-interval-sign-error",
-          "summary": "把$「≥0」$误按「两根之间」处理，得到 $N=[-2,3]$",
+          "summary": "把$「≥0」$按「两根之间」处理",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1530,7 +1530,7 @@
       "options": [
         {
           "id": "r-solve-then-intersect",
-          "name": "先解一元二次不等式得到 N 的区间，再与列举法给出的 M 取交"
+          "name": "先解一元二次不等式，再与列举法给出的 M 取交"
         },
         {
           "id": "r-test-m-elements",
@@ -1538,7 +1538,7 @@
         },
         {
           "id": "r-interval-sign-error",
-          "name": "把$「≥0」$误按「两根之间」处理，得到 $N=[-2,3]$"
+          "name": "把$「≥0」$按「两根之间」处理"
         }
       ],
       "questionKey": "247aab92eb661329d6f3284ee4bf948d8580d4152bade60023abb125e2a4459e",
@@ -1593,7 +1593,7 @@
         },
         {
           "id": "r-misread-condition",
-          "summary": "把 $x+1∈A$ 误读成 $x∈A$，于是认为 $B=A$",
+          "summary": "把 $x+1∈A$ 读作成 $x∈A$，于是认为 $B=A$",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1702,7 +1702,7 @@
         },
         {
           "id": "r-misread-condition",
-          "name": "把 $x+1∈A$ 误读成 $x∈A$，于是认为 $B=A$"
+          "name": "把 $x+1∈A$ 读作成 $x∈A$，于是认为 $B=A$"
         },
         {
           "id": "r-solve-b-first",
@@ -1768,7 +1768,7 @@
         },
         {
           "id": "r-swap-base-exponent",
-          "summary": "把 $\\log _3 4^a=2$ 还原时把底数与指数对调，误取 $4^a=2^3$",
+          "summary": "把 $\\log _3 4^a=2$ 还原时把底数与指数对调，取 $4^a=2^3$",
           "steps": [
             {
               "scenarioId": "S.hs_func.exp_log_calc",
@@ -1883,7 +1883,7 @@
         },
         {
           "id": "r-swap-base-exponent",
-          "name": "把 $\\log _3 4^a=2$ 还原时把底数与指数对调，误取 $4^a=2^3$"
+          "name": "把 $\\log _3 4^a=2$ 还原时把底数与指数对调，取 $4^a=2^3$"
         }
       ],
       "questionKey": "7ec4d465e69a879279a4db497a7a1b3204a755deaa53ac94fccace7683f62502",
@@ -1938,7 +1938,7 @@
         },
         {
           "id": "r-wrong-direction",
-          "summary": "把底数小于 1 的指数函数当成递增，误判 c>1",
+          "summary": "把底数小于 1 的指数函数当成递增",
           "steps": [
             {
               "scenarioId": "S.hs_func.exp_log_compare",
@@ -2050,7 +2050,7 @@
         },
         {
           "id": "r-wrong-direction",
-          "name": "把底数小于 1 的指数函数当成递增，误判 c>1"
+          "name": "把底数小于 1 的指数函数当成递增"
         },
         {
           "id": "r-boundary",
@@ -2102,7 +2102,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "取相反数时只改变指数部分，漏掉常数项的符号",
+          "summary": "取相反数时只改变指数部分",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -2215,7 +2215,7 @@
         },
         {
           "id": "r-sign-error",
-          "name": "取相反数时只改变指数部分，漏掉常数项的符号"
+          "name": "取相反数时只改变指数部分"
         }
       ],
       "questionKey": "066bb9f464455a9c16cbacbaf11d85a9b163fe0423255fdd4fffdffed3fa2206",
@@ -2270,7 +2270,7 @@
         },
         {
           "id": "r-half-substitute",
-          "summary": "求 f(-x) 时只把括号外的 x 换号，漏掉对数内部的 x",
+          "summary": "求 f(-x) 时只把括号外的 x 换号",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -2383,7 +2383,7 @@
         },
         {
           "id": "r-half-substitute",
-          "name": "求 f(-x) 时只把括号外的 x 换号，漏掉对数内部的 x"
+          "name": "求 f(-x) 时只把括号外的 x 换号"
         }
       ],
       "questionKey": "c9fdef7eca51d256a368b6b7a5b249d60444521b1c15bb693f2b5bbaad831b75",
@@ -2459,7 +2459,7 @@
         },
         {
           "id": "r-wrong-period-1",
-          "summary": "漏掉负号把周期误判为 1，得到 $f(5/3)=f(2/3)=-1/3$",
+          "summary": "把周期取作 1 后代入计算",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -2576,7 +2576,7 @@
         },
         {
           "id": "r-wrong-period-1",
-          "name": "漏掉负号把周期误判为 1，得到 $f(5/3)=f(2/3)=-1/3$"
+          "name": "把周期取作 1 后代入计算"
         },
         {
           "id": "r-symmetry-period",

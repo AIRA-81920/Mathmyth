@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, ArrowUpRight } from 'lucide-react';
 import AnimatedDisclosure from './AnimatedDisclosure.jsx';
 import MathMarkdown from './MathMarkdown.jsx';
+import { evidenceMarkdown } from './mathContent.js';
 import { routePresentation } from '../core/chat/questionRoutes.js';
 import { useAppStore } from '../store/appStore.js';
 import { retryQuestionRoutes } from '../core/db/database.js';
@@ -39,8 +40,8 @@ export default function QuestionRoutePanel({ result, skeleton }) {
               {path.stages.map((item, index) => <li key={`${item.scenarioId}:${index}`}>
                 <span>{item.scenario}</span>{item.operations?.length > 0 ? <ol className="question-route-operations" aria-label={item.operations.length > 1 ? '本情景内的操作顺序' : '本情景中的操作'}>
                   {item.operations.map((operation, operationIndex) => <li key={operationIndex}>
-                    <span className="question-route-method">{operation.method || '核对当前情景'}</span>
-                    {operation.evidence && <details className="question-route-evidence"><summary>解答依据</summary><MathMarkdown>{operation.evidence}</MathMarkdown></details>}
+                    <span className={operation.method ? 'question-route-method' : 'question-route-method is-unmatched'}>{operation.method || '系统未收录此动作'}</span>
+                    {operation.evidence && <details className="question-route-evidence"><summary>解答依据</summary><MathMarkdown>{evidenceMarkdown(operation.evidence)}</MathMarkdown></details>}
                   </li>)}
                 </ol> : item.methods.length > 0 && (presentations[routeIndex].kind === 'single'
                   ? <ul className="question-route-method-tree" aria-label="本题记录的方法，未单独标注先后">{item.methods.map(method => <li key={method}>{method}</li>)}</ul>

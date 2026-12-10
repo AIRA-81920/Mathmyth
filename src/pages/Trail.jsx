@@ -9,10 +9,8 @@ import { buildTrail } from '../core/skeleton/trail.js';
 import { loadTrail, onDatabaseChange } from '../core/db/database.js';
 import { useAppStore } from '../store/appStore.js';
 
-// 2026-10-09: user confirmed that exposed nodes appear in the trail too.
-// buildTrail already limits nodes to actual encounters.
-const includeTouched = () => true;
-function Trail({ includeNode = includeTouched, onMethod, onScenario, active = true, savedQuestions = <SavedQuestions showTitle={false} /> }) {
+// 足迹只显示真实碰过的情景与方法；不再按掌握度过滤任何节点。
+function Trail({ onMethod, onScenario, active = true, savedQuestions = <SavedQuestions showTitle={false} /> }) {
   const [nodes, setNodes] = useState([]);
   const [error, setError] = useState('');
   const selectConversation = useAppStore((state) => state.selectConversation);
@@ -29,14 +27,13 @@ function Trail({ includeNode = includeTouched, onMethod, onScenario, active = tr
     if (ref.current && !restored.current) { ref.current.scrollTop = useAppStore.getState().preferences.trailScroll; restored.current = true; }
   }, [nodes, epoch]);
   useEffect(() => {
-    if (typeof includeNode !== 'function') return;
     let live = true;
     let version = 0;
     async function refresh() {
       const current = ++version;
       try {
         const [skeleton, data] = await Promise.all([loadSkeleton(), loadTrail()]);
-        if (live && version === current) { setNodes(buildTrail(skeleton, data, includeNode)); setError(''); }
+        if (live && version === current) { setNodes(buildTrail(skeleton, data)); setError(''); }
       } catch {
         if (live && version === current) setError('足迹暂时没能读出来，请重新打开这里。');
       }
@@ -46,7 +43,7 @@ function Trail({ includeNode = includeTouched, onMethod, onScenario, active = tr
     });
     refresh();
     return () => { live = false; unsubscribe(); };
-  }, [includeNode, subjectEpoch]);
+  }, [subjectEpoch]);
   useLayoutEffect(() => {
     if (!active || !trailFocus || !nodes.length || !ref.current) return;
     const frame = requestAnimationFrame(() => {

@@ -44,7 +44,9 @@ test('plain-language important-limit operation has a real zero-over-zero edge an
     try {
       const run = await db.createPracticeRun({ scenarioId: target.scenarioId, methodId: target.methodId, items, localPrepared: true, preparedTarget: target });
       await db.gradePracticeItem(run.id, run.items[0].id, { mode: 'steps', steps, assessment });
-      assert.equal(db.loadTrail().mastery.find((m) => m.targetId === 'M.important_limit').successCount, 1);
+      // 掌握度系统已废除：执行成功后只记录走过的那条情景-方法边。
+      assert.ok(db.loadTrail().encounters.some((e) => e.methodId === 'M.important_limit'));
+      assert.deepEqual(db.loadTrail().mastery, []);
     } finally { db.close(); }
   });
 });
@@ -78,7 +80,9 @@ test('mathematical success without mapped execution evidence can be saved withou
     const run = await db.createPracticeRun({ scenarioId: target.scenarioId, methodId: target.methodId, items, localPrepared: true, preparedTarget: target });
     const assessment = { outcome: 'right', methodIds: [], executedEdges: [], mathematicalEvidence: [{ studentExcerpt: steps, explanation: '正确恒等改写后使用重要极限。' }], mathematicallyValid: true, feedback: '这条路线正确。' };
     const graded = await db.gradePracticeItem(run.id, run.items[0].id, { mode: 'steps', steps, assessment });
-    assert.equal(graded.items[0].result, 'right'); assert.equal(db.loadTrail().mastery.length, 0);
+    assert.equal(graded.items[0].result, 'right'); assert.deepEqual(db.loadTrail().mastery, []);
+    // 没有映射到执行证据，就不该记下任何接触足迹。
+    assert.equal(db.loadTrail().encounters.length, 0);
     assert.throws(() => db.gradePracticeItem(run.id, run.items[1].id, { mode: 'steps', steps,
       assessment: { ...assessment, mathematicalEvidence: [{ studentExcerpt: '用户没有写过的推导', explanation: '伪造。' }] } }));
   } finally { db.close(); }

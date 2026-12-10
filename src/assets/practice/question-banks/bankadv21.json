@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1516,7 +1551,7 @@
         },
         {
           "id": "r-square",
-          "summary": "默认 $u_n\\ge0$，用 $u_n^2\\le u_n$ 断言 (B) 必收敛",
+          "summary": "默认 $u_n\\ge0$，用 $u_n^2\\le u_n$",
           "steps": [
             {
               "scenarioId": "S.series.positive_term_test",
@@ -1626,7 +1661,7 @@
         },
         {
           "id": "r-square",
-          "name": "默认 $u_n\\ge0$，用 $u_n^2\\le u_n$ 断言 (B) 必收敛"
+          "name": "默认 $u_n\\ge0$，用 $u_n^2\\le u_n$"
         },
         {
           "id": "r-telescope",
@@ -1692,7 +1727,7 @@
         },
         {
           "id": "r-radius-lower-bound",
-          "summary": "只由 $\\sum a_n$ 在 $x=1$ 收敛推出 $R\\ge1$，漏掉 $\\frac1n$ 的系数估计",
+          "summary": "只由 $\\sum a_n$ 在 $x=1$ 收敛推出 $R\\ge1$",
           "steps": [
             {
               "scenarioId": "S.series.power_series_radius",
@@ -1797,7 +1832,7 @@
         },
         {
           "id": "r-radius-lower-bound",
-          "name": "只由 $\\sum a_n$ 在 $x=1$ 收敛推出 $R\\ge1$，漏掉 $\\frac1n$ 的系数估计"
+          "name": "只由 $\\sum a_n$ 在 $x=1$ 收敛推出 $R\\ge1$"
         },
         {
           "id": "r-cauchy-hadamard",
@@ -1826,7 +1861,7 @@
             },
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "幂级数 $\\sum\\frac{(-1)^{n-1}}{n}x^{n-1}$",
               "transformedState": "逐项积分得 $\\sum_{n=1}^{\\infty}\\frac{(-1)^{n-1}}{n^2}$",
               "condition": "$x=1$ 在收敛域内，且 $\\sum\\frac{1}{n^2}$ 收敛，故在 $[0,1]$ 上可逐项积分。"
@@ -1846,7 +1881,7 @@
         },
         {
           "id": "r-integral-representation",
-          "summary": "先把 $f$ 写成 $\\int_0^1\\frac{\\mathrm{d}u}{1+xu}$，对几何级数逐项积分得到同一展开式",
+          "summary": "先把 $f$ 写成 $\\int_0^1\\frac{\\mathrm{d}u}{1+xu}$，对几何级数逐项积分",
           "steps": [
             {
               "scenarioId": "S.series.power_series_expansion",
@@ -1857,14 +1892,14 @@
             },
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "$\\int_0^1\\frac{\\mathrm{d}u}{1+xu}$",
               "transformedState": "$\\frac{1}{1+xu}=\\sum_{k=0}^{\\infty}(-1)^kx^ku^k$，逐项积分得 $\\sum_{k=0}^{\\infty}\\frac{(-1)^k}{k+1}x^k$",
               "condition": "$|x|<1$ 时被积函数关于 $u$ 一致收敛可逐项积分；$x=1$ 处由 $\\sum\\frac{1}{(k+1)^2}$ 收敛另行保证。"
             },
             {
               "scenarioId": "S.series.power_series_expansion",
-              "methodId": "M.power_series_expansion",
+              "methodId": "M.series_expand_termwise",
               "state": "展开式 $\\sum\\frac{(-1)^k}{k+1}x^k$",
               "transformedState": "$\\int_0^1f(x)\\,\\mathrm{d}x=\\sum_{k=0}^{\\infty}\\frac{(-1)^k}{(k+1)^2}=\\frac{\\pi^2}{12}$",
               "condition": "与主路线同一级数，偶数项和 $\\frac{\\pi^2}{24}$、奇数项和 $\\frac{\\pi^2}{8}$，相减得 $\\frac{\\pi^2}{12}$。"
@@ -1979,7 +2014,7 @@
         },
         {
           "id": "r-integral-representation",
-          "name": "先把 $f$ 写成 $\\int_0^1\\frac{\\mathrm{d}u}{1+xu}$，对几何级数逐项积分得到同一展开式"
+          "name": "先把 $f$ 写成 $\\int_0^1\\frac{\\mathrm{d}u}{1+xu}$，对几何级数逐项积分"
         }
       ],
       "questionKey": "b3f76213e19411148f0a21ad4a85ebc582f66da11dd306a632ead81c6a763975",
@@ -2221,7 +2256,7 @@
         },
         {
           "id": "r-endpoint-confusion",
-          "summary": "把 $x=1$ 当成收敛半径端点，误判为需讨论敛散而选 D",
+          "summary": "把 $x=1$ 当成收敛半径端点",
           "steps": [
             {
               "scenarioId": "S.series.power_series_radius",
@@ -2326,7 +2361,7 @@
         },
         {
           "id": "r-endpoint-confusion",
-          "name": "把 $x=1$ 当成收敛半径端点，误判为需讨论敛散而选 D"
+          "name": "把 $x=1$ 当成收敛半径端点"
         },
         {
           "id": "r-interior-point",
@@ -2406,7 +2441,7 @@
         },
         {
           "id": "r-lost-x",
-          "summary": "把 $x\\arctan x$ 误当作 $\\arctan x$，漏掉因子 $x$ 导致同次幂配错",
+          "summary": "把 $x\\arctan x$ 当作 $\\arctan x$",
           "steps": [
             {
               "scenarioId": "S.series.power_series_expansion",
@@ -2511,7 +2546,7 @@
         },
         {
           "id": "r-lost-x",
-          "name": "把 $x\\arctan x$ 误当作 $\\arctan x$，漏掉因子 $x$ 导致同次幂配错"
+          "name": "把 $x\\arctan x$ 当作 $\\arctan x$"
         },
         {
           "id": "r-split",
@@ -2584,7 +2619,7 @@
         },
         {
           "id": "r-period-2pi",
-          "summary": "把周期误当 $2\\pi$，用 $-\\frac{15}{2}+2k\\pi$ 去折算落点",
+          "summary": "把周期当作 $2\\pi$，用 $-\\frac{15}{2}+2k\\pi$ 去折算落点",
           "steps": [
             {
               "scenarioId": "S.series.fourier_series",
@@ -2681,7 +2716,7 @@
         },
         {
           "id": "r-period-2pi",
-          "name": "把周期误当 $2\\pi$，用 $-\\frac{15}{2}+2k\\pi$ 去折算落点"
+          "name": "把周期当作 $2\\pi$，用 $-\\frac{15}{2}+2k\\pi$ 去折算落点"
         }
       ],
       "questionKey": "3fba4baae4ba462e8859e5da7a2987b37f5bc4850cfac1473193f527371c04b4",

@@ -6,47 +6,58 @@
     "blocks": [
       {
         "id": "B.limit",
-        "name": "极限"
+        "name": "极限",
+        "order": 1
       },
       {
         "id": "B.deriv",
-        "name": "导数与微分"
+        "name": "导数与微分",
+        "order": 2
       },
       {
         "id": "B.mvt",
-        "name": "微分中值定理与导数的应用"
+        "name": "微分中值定理与导数的应用",
+        "order": 3
       },
       {
         "id": "B.indefint",
-        "name": "不定积分"
+        "name": "不定积分",
+        "order": 4
       },
       {
         "id": "B.defint",
-        "name": "定积分"
+        "name": "定积分",
+        "order": 5
       },
       {
         "id": "B.ode",
-        "name": "微分方程"
+        "name": "微分方程",
+        "order": 6
       },
       {
         "id": "B.vecalg",
-        "name": "向量代数与空间解析几何"
+        "name": "向量代数与空间解析几何",
+        "order": 7
       },
       {
         "id": "B.multivar",
-        "name": "多元函数微分法及其应用"
+        "name": "多元函数微分法及其应用",
+        "order": 8
       },
       {
         "id": "B.multiint",
-        "name": "重积分"
+        "name": "重积分",
+        "order": 9
       },
       {
         "id": "B.line_surface",
-        "name": "曲线积分与曲面积分"
+        "name": "曲线积分与曲面积分",
+        "order": 10
       },
       {
         "id": "B.series",
-        "name": "无穷级数"
+        "name": "无穷级数",
+        "order": 11
       }
     ],
     "groups": [
@@ -271,6 +282,18 @@
           "S.indefint.sqrt_integrand",
           "S.indefint.rational_function",
           "S.indefint.trig_rational",
+          "S.indefint.trig_power_product",
+          "S.indefint.trig_mixed_frequency"
+        ],
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "G.indefint.parts",
+        "name": "分部积分与递推",
+        "kind": "task",
+        "goal": "用分部积分处理两类函数相乘与含对数反三角的积分，并用递推或循环解出高次幂与重现型积分",
+        "order": 2,
+        "scenario_ids": [
           "S.indefint.by_parts_product",
           "S.indefint.by_parts_log_inverse",
           "S.indefint.recurrence"
@@ -931,8 +954,8 @@
       },
       {
         "id": "S.indefint.trig_rational",
-        "name": "三角函数有理式积分",
-        "definition": "被积函数是由 sin x、cos x（或 tan x、sec x 等可化归者）经加减乘除、乘方构成的有理式 R(sin x, cos x)。",
+        "name": "三角分式与万能代换",
+        "definition": "被积函数是由 sin x、cos x 经四则运算构成的分式 R(sin x, cos x)，分母含三角函数，需要引入统一变量化为有理式。",
         "block_id": "B.indefint"
       },
       {
@@ -957,6 +980,18 @@
         "id": "S.indefint.recurrence",
         "name": "递推型积分",
         "definition": "积分不能一次算出，需通过分部积分或恒等变形建立 I_n 与 I_{n-1}（或 I_{n-2}）的递推关系，或用'循环'技巧把重现的原积分解出，如 ∫sec³x dx。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_power_product",
+        "name": "三角函数的幂乘积",
+        "definition": "被积函数是 sin x、cos x、tan x、sec x 的幂的乘积，如 sin^m x cos^n x、tan^n x、sec^n x，分子分母不含三角函数的分式。",
+        "block_id": "B.indefint"
+      },
+      {
+        "id": "S.indefint.trig_mixed_frequency",
+        "name": "异频三角函数的乘积",
+        "definition": "被积函数是两个不同频率的三角函数的乘积，如 sin(ax)cos(bx)、sin(ax)sin(bx)、cos(ax)cos(bx)，其中 a≠b。",
         "block_id": "B.indefint"
       },
       {
@@ -1530,7 +1565,7 @@
         },
         {
           "id": "r-drop-y-symmetry",
-          "summary": "把 $\\iint_Dy\\,\\mathrm{d}\\sigma$ 误当作奇函数积分判零，只留面积项 $\\pi$",
+          "summary": "把 $\\iint_Dy\\,\\mathrm{d}\\sigma$ 当作奇函数积分，只留面积项 $\\pi$",
           "steps": [
             {
               "scenarioId": "S.line_surface.stokes_theorem",
@@ -1648,7 +1683,7 @@
         },
         {
           "id": "r-drop-y-symmetry",
-          "name": "把 $\\iint_Dy\\,\\mathrm{d}\\sigma$ 误当作奇函数积分判零，只留面积项 $\\pi$"
+          "name": "把 $\\iint_Dy\\,\\mathrm{d}\\sigma$ 当作奇函数积分，只留面积项 $\\pi$"
         },
         {
           "id": "r-stokes-plane-disk",
@@ -1721,7 +1756,7 @@
         },
         {
           "id": "r-treat-as-harmonic",
-          "summary": "类比二维的 $\\Delta\\ln r=0$，直接断言三维 $\\Delta\\ln r=0$，把散度也算成 0",
+          "summary": "类比二维的 $\\Delta\\ln r=0$，把散度也写成 0",
           "steps": [
             {
               "scenarioId": "S.line_surface.divergence_curl",
@@ -1819,7 +1854,7 @@
       "options": [
         {
           "id": "r-treat-as-harmonic",
-          "name": "类比二维的 $\\Delta\\ln r=0$，直接断言三维 $\\Delta\\ln r=0$，把散度也算成 0"
+          "name": "类比二维的 $\\Delta\\ln r=0$，把散度也写成 0"
         },
         {
           "id": "r-direct-components",
@@ -1910,7 +1945,7 @@
         },
         {
           "id": "r-false-path-independence",
-          "summary": "漏看 $P$ 中的 $y$ 项，误以为偏导相等，改走折线 $(1,0)\\to(2,0)\\to(2,1)$，得 $\\mathrm{e}\\ln2$",
+          "summary": "以为偏导相等，改走折线 $(1,0)\\to(2,0)\\to(2,1)$",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_second_kind",
@@ -2035,7 +2070,7 @@
         },
         {
           "id": "r-false-path-independence",
-          "name": "漏看 $P$ 中的 $y$ 项，误以为偏导相等，改走折线 $(1,0)\\to(2,0)\\to(2,1)$，得 $\\mathrm{e}\\ln2$"
+          "name": "以为偏导相等，改走折线 $(1,0)\\to(2,0)\\to(2,1)$"
         },
         {
           "id": "r-parametric-direct",
@@ -2122,7 +2157,7 @@
         },
         {
           "id": "r-potential-sign-error",
-          "summary": "把 $\\partial u/\\partial x$ 中的 $-\\frac1y$ 积分成 $+\\frac{x}{y}$，势函数符号错，结果写成 $-4$",
+          "summary": "把 $\\partial u/\\partial x$ 中的 $-\\frac1y$ 积分成 $+\\frac{x}{y}$",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -2227,7 +2262,7 @@
       "options": [
         {
           "id": "r-potential-sign-error",
-          "name": "把 $\\partial u/\\partial x$ 中的 $-\\frac1y$ 积分成 $+\\frac{x}{y}$，势函数符号错，结果写成 $-4$"
+          "name": "把 $\\partial u/\\partial x$ 中的 $-\\frac1y$ 积分成 $+\\frac{x}{y}$"
         },
         {
           "id": "r-potential-function",
@@ -2311,7 +2346,7 @@
         },
         {
           "id": "r-upper-side-element",
-          "summary": "虽题为下侧，却套用上侧面元 $(-2x,-2y,1)\\mathrm{d}x\\mathrm{d}y$，整体变号得 $-\\frac{7\\pi}{4}$",
+          "summary": "套用上侧面元 $(-2x,-2y,1)\\mathrm{d}x\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_second_kind",
@@ -2416,7 +2451,7 @@
       "options": [
         {
           "id": "r-upper-side-element",
-          "name": "虽题为下侧，却套用上侧面元 $(-2x,-2y,1)\\mathrm{d}x\\mathrm{d}y$，整体变号得 $-\\frac{7\\pi}{4}$"
+          "name": "套用上侧面元 $(-2x,-2y,1)\\mathrm{d}x\\mathrm{d}y$"
         },
         {
           "id": "r-vector-area-element",
@@ -2493,7 +2528,7 @@
         },
         {
           "id": "r-miss-area-factor",
-          "summary": "把 $\\mathrm{d}S$ 直接当成 $\\mathrm{d}x\\mathrm{d}y$，漏掉面积元因子 $\\sqrt2$，得 $\\frac{14\\pi}{3}$",
+          "summary": "把 $\\mathrm{d}S$ 直接当成 $\\mathrm{d}x\\mathrm{d}y$",
           "steps": [
             {
               "scenarioId": "S.line_surface.surface_integral_first_kind",
@@ -2596,7 +2631,7 @@
       "options": [
         {
           "id": "r-miss-area-factor",
-          "name": "把 $\\mathrm{d}S$ 直接当成 $\\mathrm{d}x\\mathrm{d}y$，漏掉面积元因子 $\\sqrt2$，得 $\\frac{14\\pi}{3}$"
+          "name": "把 $\\mathrm{d}S$ 直接当成 $\\mathrm{d}x\\mathrm{d}y$"
         },
         {
           "id": "r-projection-area-element",
@@ -2673,7 +2708,7 @@
         },
         {
           "id": "r-forget-speed-factor",
-          "summary": "参数化后把 $\\mathrm{d}s$ 写成 $\\mathrm{d}t$，漏掉 $\\sqrt{x'^{2}+y'^{2}}=2\\sqrt2$，得 $1$",
+          "summary": "参数化后把 $\\mathrm{d}s$ 写成 $\\mathrm{d}t$",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_first_kind",
@@ -2780,7 +2815,7 @@
         },
         {
           "id": "r-forget-speed-factor",
-          "name": "参数化后把 $\\mathrm{d}s$ 写成 $\\mathrm{d}t$，漏掉 $\\sqrt{x'^{2}+y'^{2}}=2\\sqrt2$，得 $1$"
+          "name": "参数化后把 $\\mathrm{d}s$ 写成 $\\mathrm{d}t$"
         },
         {
           "id": "r-parametric-arc-length",
@@ -3050,7 +3085,7 @@
         },
         {
           "id": "r-blind-green",
-          "summary": "不顾 $(0,0)$ 是被积函数的奇点，直接对圆盘用格林公式，偏导相消得 $0$，选 A",
+          "summary": "直接对圆盘用格林公式",
           "steps": [
             {
               "scenarioId": "S.line_surface.green_theorem",
@@ -3157,7 +3192,7 @@
       "options": [
         {
           "id": "r-blind-green",
-          "name": "不顾 $(0,0)$ 是被积函数的奇点，直接对圆盘用格林公式，偏导相消得 $0$，选 A"
+          "name": "直接对圆盘用格林公式"
         },
         {
           "id": "r-pierce-singularity",
@@ -3217,7 +3252,7 @@
         },
         {
           "id": "r-stokes-cylinder-band",
-          "summary": "改取柱面侧带 $0\\leq z\\leq\\sqrt{2x}$，其外法向使 $\\operatorname{rot}F\\cdot n$ 可积得 $-2\\pi$，再把底圆圆量补上",
+          "summary": "改取柱面侧带 $0\\leq z\\leq\\sqrt{2x}$，再用外法向积分并补上底圆圆量",
           "steps": [
             {
               "scenarioId": "S.line_surface.stokes_theorem",
@@ -3248,7 +3283,7 @@
         },
         {
           "id": "r-flip-normal",
-          "summary": "球面片的法向取成 $n=-\\frac{(x-2,y,z)}{2}$（指球心），得 $-4\\pi$",
+          "summary": "把球面片的法向取成 $n=-\\frac{(x-2,y,z)}{2}$（指球心）",
           "steps": [
             {
               "scenarioId": "S.line_surface.stokes_theorem",
@@ -3347,7 +3382,7 @@
       "options": [
         {
           "id": "r-flip-normal",
-          "name": "球面片的法向取成 $n=-\\frac{(x-2,y,z)}{2}$（指球心），得 $-4\\pi$"
+          "name": "把球面片的法向取成 $n=-\\frac{(x-2,y,z)}{2}$（指球心）"
         },
         {
           "id": "r-stokes-sphere-patch",
@@ -3355,7 +3390,7 @@
         },
         {
           "id": "r-stokes-cylinder-band",
-          "name": "改取柱面侧带 $0\\leq z\\leq\\sqrt{2x}$，其外法向使 $\\operatorname{rot}F\\cdot n$ 可积得 $-2\\pi$，再把底圆圆量补上"
+          "name": "改取柱面侧带 $0\\leq z\\leq\\sqrt{2x}$，再用外法向积分并补上底圆圆量"
         }
       ],
       "questionKey": "08ac8561f89d002c12938060ed6a43ac3d3dce767aba00589bb20799244b5539",
@@ -3417,7 +3452,7 @@
         },
         {
           "id": "r-force-times-arclength",
-          "summary": "把功误当作「力乘走过的弧长」，写成 $\\int_LP\\,\\mathrm{d}s$，选 D",
+          "summary": "把功当作「力乘走过的弧长」，写成 $\\int_LP\\,ds$",
           "steps": [
             {
               "scenarioId": "S.line_surface.curve_integral_second_kind",
@@ -3522,7 +3557,7 @@
         },
         {
           "id": "r-force-times-arclength",
-          "name": "把功误当作「力乘走过的弧长」，写成 $\\int_LP\\,\\mathrm{d}s$，选 D"
+          "name": "把功当作「力乘走过的弧长」，写成 $\\int_LP\\,ds$"
         }
       ],
       "questionKey": "54590f0124ca8b6d29e37b38bcbfe7930d72c46eaf12f90f5a9c8dbc129d2271",
@@ -3536,7 +3571,7 @@
       "routes": [
         {
           "id": "r-potential-function",
-          "summary": "验偏导相等后取势函数 $u=\\frac{x}{y}+F(xy)$，用两端点 $xy=2$ 使 $F$ 抵消，得 $-4$",
+          "summary": "验偏导相等后取势函数 $u=\\frac{x}{y}+F(xy)$，用两端点 $xy=2$ 使 $F$ 抵消",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -3605,7 +3640,7 @@
         },
         {
           "id": "r-potential-sign-error",
-          "summary": "求势函数时把 $\\frac1y$ 对 $x$ 积分写成 $-\\frac{x}{y}$，符号错后得 $4$",
+          "summary": "求势函数时把 $\\frac1y$ 对 $x$ 积分写成 $-\\frac{x}{y}$",
           "steps": [
             {
               "scenarioId": "S.line_surface.path_independence",
@@ -3714,11 +3749,11 @@
         },
         {
           "id": "r-potential-sign-error",
-          "name": "求势函数时把 $\\frac1y$ 对 $x$ 积分写成 $-\\frac{x}{y}$，符号错后得 $4$"
+          "name": "求势函数时把 $\\frac1y$ 对 $x$ 积分写成 $-\\frac{x}{y}$"
         },
         {
           "id": "r-potential-function",
-          "name": "验偏导相等后取势函数 $u=\\frac{x}{y}+F(xy)$，用两端点 $xy=2$ 使 $F$ 抵消，得 $-4$"
+          "name": "验偏导相等后取势函数 $u=\\frac{x}{y}+F(xy)$，用两端点 $xy=2$ 使 $F$ 抵消"
         }
       ],
       "questionKey": "1f4d61439d046d541a2b9f85533a6d6378c4913246a4afc87b5dbc78b43cf351",

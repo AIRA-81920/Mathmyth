@@ -299,7 +299,7 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
     <ModalFrame open={Boolean(dialog)} titleId="history-operation-title" className="confirm-dialog" onClose={() => { if (!working) setDialog(null) }}>
       <h2 id="history-operation-title">{dialog?.kind === 'rename' ? '重命名对话' : '删除对话'}</h2>
       {dialog?.kind === 'rename' ? <input className="field-control" aria-label="对话名称" value={title} maxLength={80} disabled={working} onChange={(event) => setTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && title.trim()) confirm() }} />
-        : <><p>删除「{dialog?.conversation.title}」？</p><label className="history-delete-choice"><input type="checkbox" checked={includeLearning} disabled={working} onChange={(event) => setIncludeLearning(event.target.checked)} />同时删除这段对话产生的学习记录</label><p className="field-hint">{includeLearning ? '同时删除足迹，其它对话的掌握度保留。' : '保留足迹、题面摘要和掌握度。'}</p></>}
+        : <><p>删除「{dialog?.conversation.title}」？</p><label className="history-delete-choice"><input type="checkbox" checked={includeLearning} disabled={working} onChange={(event) => setIncludeLearning(event.target.checked)} />同时删除这段对话产生的学习记录</label><p className="field-hint">{includeLearning ? '同时删除足迹，其它对话的学习记录保留。' : '保留足迹、题面摘要和学习记录。'}</p></>}
       {error && <p className="field-hint" role="status">{error}</p>}
       <div className="dialog-actions"><button className="button button-secondary" disabled={working} onClick={() => setDialog(null)}>取消</button><button className="button button-primary" disabled={working || (dialog?.kind === 'rename' && !title.trim())} onClick={confirm}>{working ? '正在保存…' : dialog?.kind === 'rename' ? '保存' : '删除'}</button></div>
     </ModalFrame></>

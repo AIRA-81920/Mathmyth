@@ -1255,7 +1255,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "分母有理化时乘错共轭，把虚部算成负值",
+          "summary": "分母有理化时乘成共轭，把虚部写成负值",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -1354,7 +1354,7 @@
       "options": [
         {
           "id": "r-sign-error",
-          "name": "分母有理化时乘错共轭，把虚部算成负值"
+          "name": "分母有理化时乘成共轭，把虚部写成负值"
         },
         {
           "id": "r-conjugate",
@@ -1376,7 +1376,7 @@
       "routes": [
         {
           "id": "r-slope",
-          "summary": "先由 $b^2=9$ 得 $b=3$，再用渐近线斜率 $\\frac{b}{a}$ 比较",
+          "summary": "先由 $b^2=9$ 求 $b$，再用渐近线斜率比较",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1400,7 +1400,7 @@
         },
         {
           "id": "r-zero-right",
-          "summary": "令方程右端为 0 得到两条渐近线，再比较斜率",
+          "summary": "令方程右端为 0，再比较斜率",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1417,7 +1417,7 @@
         },
         {
           "id": "r-square-root",
-          "summary": "把 $b^2=9$ 误当成 $b=9$，导致 $a$ 求错",
+          "summary": "把 $b^2=9$ 当成 $b=9$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -1511,15 +1511,15 @@
       "options": [
         {
           "id": "r-square-root",
-          "name": "把 $b^2=9$ 误当成 $b=9$，导致 $a$ 求错"
+          "name": "把 $b^2=9$ 当成 $b=9$"
         },
         {
           "id": "r-slope",
-          "name": "先由 $b^2=9$ 得 $b=3$，再用渐近线斜率 $\\frac{b}{a}$ 比较"
+          "name": "先由 $b^2=9$ 求 $b$，再用渐近线斜率比较"
         },
         {
           "id": "r-zero-right",
-          "name": "令方程右端为 0 得到两条渐近线，再比较斜率"
+          "name": "令方程右端为 0，再比较斜率"
         }
       ],
       "questionKey": "b9dfaad46e2d917adbf71a3eb06c8a8fd9bde953b72c0f8f9e2bde2db50bf26a",
@@ -1574,7 +1574,7 @@
         },
         {
           "id": "r-wrong-dot",
-          "summary": "把 $\\vec a\\cdot\\vec b$ 误算成 $|\\vec a||\\vec b|=1$，使数量积出现根号项",
+          "summary": "把 $\\vec a\\cdot\\vec b$ 写成 $|\\vec a||\\vec b|=1$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -1680,7 +1680,7 @@
         },
         {
           "id": "r-wrong-dot",
-          "name": "把 $\\vec a\\cdot\\vec b$ 误算成 $|\\vec a||\\vec b|=1$，使数量积出现根号项"
+          "name": "把 $\\vec a\\cdot\\vec b$ 写成 $|\\vec a||\\vec b|=1$"
         },
         {
           "id": "r-dot-and-modulus",
@@ -1739,7 +1739,7 @@
         },
         {
           "id": "r-wrong-conjugate",
-          "summary": "分母有理化时乘错共轭 $1-i$，化出 $1+i$",
+          "summary": "分母有理化时乘成共轭 $1-i$，化出 $1+i$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -1842,7 +1842,7 @@
         },
         {
           "id": "r-wrong-conjugate",
-          "name": "分母有理化时乘错共轭 $1-i$，化出 $1+i$"
+          "name": "分母有理化时乘成共轭 $1-i$，化出 $1+i$"
         },
         {
           "id": "r-conjugate",
@@ -1860,7 +1860,7 @@
       "routes": [
         {
           "id": "r-eccentricity-formula",
-          "summary": "由渐近线斜率得 $\\frac{b}{a}=\\sqrt2$，再代入 $e=\\sqrt{1+\\frac{b^2}{a^2}}$",
+          "summary": "由渐近线斜率写出 $\\frac{b}{a}=\\sqrt2$，再代入 $e=\\sqrt{1+\\frac{b^2}{a^2}}$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.hyperbola",
@@ -2008,7 +2008,7 @@
         },
         {
           "id": "r-eccentricity-formula",
-          "name": "由渐近线斜率得 $\\frac{b}{a}=\\sqrt2$，再代入 $e=\\sqrt{1+\\frac{b^2}{a^2}}$"
+          "name": "由渐近线斜率写出 $\\frac{b}{a}=\\sqrt2$，再代入 $e=\\sqrt{1+\\frac{b^2}{a^2}}$"
         },
         {
           "id": "r-abc-relation",
@@ -2067,7 +2067,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "把数量积的加号写成减号，算成 $-28$",
+          "summary": "把数量积的加号写成减号，写成 $-28$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.vector_product",
@@ -2172,7 +2172,7 @@
         },
         {
           "id": "r-sign-error",
-          "name": "把数量积的加号写成减号，算成 $-28$"
+          "name": "把数量积的加号写成减号，写成 $-28$"
         },
         {
           "id": "r-direct",
@@ -2214,7 +2214,7 @@
         },
         {
           "id": "r-geometry",
-          "summary": "两边取模得 $|1+z|=|1-z|$，判断 $z$ 在虚轴上再代入求值",
+          "summary": "两边取模，判断 $z$ 在虚轴上再代入求值",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2238,7 +2238,7 @@
         },
         {
           "id": "r-drop-denominator",
-          "summary": "只取分式的分子 $i-1$，漏掉分母 $1+i$",
+          "summary": "只取分式的分子 $i-1$",
           "steps": [
             {
               "scenarioId": "S.hs_analytic.complex_calc",
@@ -2338,11 +2338,11 @@
       "options": [
         {
           "id": "r-geometry",
-          "name": "两边取模得 $|1+z|=|1-z|$，判断 $z$ 在虚轴上再代入求值"
+          "name": "两边取模，判断 $z$ 在虚轴上再代入求值"
         },
         {
           "id": "r-drop-denominator",
-          "name": "只取分式的分子 $i-1$，漏掉分母 $1+i$"
+          "name": "只取分式的分子 $i-1$"
         },
         {
           "id": "r-solve-z",

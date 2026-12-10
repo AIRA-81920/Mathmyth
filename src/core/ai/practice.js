@@ -12,7 +12,7 @@ function json(text) {
   catch { throw routeQuestionError('模型返回的练习不完整，请重试或检查模型设置。'); }
 }
 
-export async function generatePractice({ config, skeleton, scenarioId, methodId, signal, anchor = '', level = 'single', onItem = () => {}, onProgress = () => {} }) {
+export async function generatePractice({ config, skeleton, scenarioId, methodId, signal, anchor = '', level = 'multi', onItem = () => {}, onProgress = () => {} }) {
   const scenario = skeleton.scenarioById.get(scenarioId);
   if (!scenario?.methods.some((edge) => edge.method_id === methodId)) throw routeQuestionError();
   // 条件核查清单按学科取：高中数学不把大学微积分工具当成默认检查项。
@@ -97,7 +97,7 @@ export async function assessSteps({ config, question, steps, skeleton, signal, l
 支持大白话、口头运算和不规范但意思明确的公式。结合题目与上下文判断分子、分母和括号，不按代码运算符的左结合规则机械解释。${colloquialExample}不要求学生重复题目已给的${givenConditions}等条件，也不要求把每行推导、每个符号都写全。
 只写方法名或照抄路线标题而无具体操作仍不算会用。只写最后结果时，即使数值正确，也以uncertain、scope=result、result_correct=true记录，并明确请求一处需要补充的关键变形；不据结果替学生推断过程。不要从标准答案替学生补缺失操作；若缺失会影响判断，明确指出需要补哪一步，而非笼统说“不足”。忽略不影响路线的小算术笔误，但指出关键恒等变形、结论、适用范围或遗漏解的错误。反馈简洁，用学生能理解的数学理由，不暴露内部ID或连线限制。信息确实不足才返回uncertain。
 current_learning_context提供这道题实际看过的提示与之前的作答。用它定位当前卡点，优先指出第一个需要修改或补充的地方，不重复学生已完成的操作。保留正确替代解法的数学判断；若没有实施目标思路，在反馈里说明这条思路尚未检验。不要从提示、参考答案或历史作答中给当前原文补造执行证据；本次evidence只引用本次steps。feedback_help为布尔：反馈只要求补写已有操作或澄清括号时为false；如果给出了解题方向、具体变形或正确系数，则为true，这会作为下一次尝试的帮助背景。不要自行声称独立完成、稳定掌握或已经安排复习。
-${routeBased ? 'mathematical_evidence记录支持数学判断的具体原文和理由，student_excerpt必须从学生原文逐字摘出。evidence则用于掌握度：每个方法必须有method_id、scenario_id及具体原文，并只能使用allowed_edges的真实配对。缺少配对时method_ids和evidence可为空，只影响是否记录执行成绩，不改变数学判断。未执行的后续方法不能记证据。' : ''}
+${routeBased ? 'mathematical_evidence记录支持数学判断的具体原文和理由，student_excerpt必须从学生原文逐字摘出。evidence则用于记录执行证据：每个方法必须有method_id、scenario_id及具体原文，并只能使用allowed_edges的真实配对。缺少配对时method_ids和evidence可为空，只影响是否记录执行成绩，不改变数学判断。未执行的后续方法不能记证据。' : ''}
 ${patternContext.length ? 'available_patterns列出本题已核对的具体结构和参考步骤。只有学生原文实际实施了该结构的关键操作，才可在pattern_evidence中记录pattern_id、route_id、step_index、student_excerpt、explanation。不要因为选过路线、写了方法名或参考答案中有后续操作就记结构执行；不能确定则留空。不为结构标签改变数学判断，也不在反馈中暴露这些编号。' : ''}
 仅返回JSON：{"outcome":"right|wrong|uncertain","scope":"operation|result|insufficient","result_correct":false,"feedback_help":false,"method_ids":["M.xxx"],"feedback":"一句或两句","mathematical_evidence":[{"student_excerpt":"实际操作原文","explanation":"该操作为什么成立或失效"}],"evidence":[{"method_id":"M.xxx","scenario_id":"S.xxx","student_excerpt":"实际操作原文"}],"pattern_evidence":[]}。`;
   const output = json(await streamAnswer({ config, systemPrompt, signal,

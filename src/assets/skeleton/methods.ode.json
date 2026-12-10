@@ -84,12 +84,11 @@
     },
     {
       "id": "M.homogeneous_equation_first_order",
-      "name": "一阶齐次方程",
+      "name": "齐次代换 u=y/x",
       "aliases": [
-        "齐次方程",
-        "一阶齐次微分方程",
-        "u=y/x 换元",
-        "homogeneous equation"
+        "一阶齐次方程",
+        "齐次方程代换",
+        "令 u=y/x"
       ],
       "one_liner": "对形如 dy/dx=φ(y/x) 的方程，令 u=y/x 化为可分离变量方程求解。",
       "block_ids": [
@@ -315,14 +314,13 @@
     },
     {
       "id": "M.reduction_of_order",
-      "name": "可降阶的高阶方程",
+      "name": "降阶代换（令 y′=p）",
       "aliases": [
-        "降阶法",
         "可降阶的高阶方程",
-        "reduction of order",
-        "缺 y / 缺 x 型降阶"
+        "降阶法",
+        "令 p=y′"
       ],
-      "one_liner": "对 y''=f(x)、F(x,y',y'')=0（缺 y）、F(y,y',y'')=0（缺 x）三类二阶方程，用代换把阶数降为一阶再积分。",
+      "one_liner": "方程缺 y 或缺 x 时，令 p=y′ 把二阶方程降为一阶：缺 y 时 p 是 x 的函数，缺 x 时把 p 视为 y 的函数并用 y″=p·dp/dy。",
       "block_ids": [
         "B.ode"
       ],
@@ -331,43 +329,39 @@
         "S.ode.second_order_homogeneous"
       ],
       "triggers": [
-        "二阶及以上方程，右端只含自变量 x（y''=f(x)）",
-        "方程中不显含 y（F(x,y',y'')=0，'缺 y' 型）",
-        "方程中不显含 x（F(y,y',y'')=0，'缺 x' 型）",
-        "含 y'' 但不含 y 本身，或可通过令 p=y' 使阶数下降"
+        "二阶或更高阶方程，缺 y（不显含 y）或缺 x（不显含 x）",
+        "直接积分无法消去未知函数",
+        "方程可通过令 p=y′ 把阶数降为一阶"
       ],
       "steps": [
-        "判型：y''=f(x) 型直接逐次积分；缺 y 型令 p=y'（p 为 x 的函数）；缺 x 型令 p=y' 并把 y 视为自变量",
-        "缺 y 型代入得 p' = f(x,p)，先解出一阶方程",
-        "缺 x 型利用 y'' = p dp/dy 化为关于 p、y 的一阶方程",
-        "解出一阶方程得到 y' 的表达式，再积分一次得 y",
-        "逐次积分或求解时，每步都要补一个任意常数"
+        "判型：缺 y 型令 p=y′（p 为 x 的函数）；缺 x 型令 p=y′ 并把 y 视为自变量",
+        "缺 y 型代入得 p′=f(x,p)，先解出这个一阶方程",
+        "缺 x 型利用 y″=p·dp/dy 化为关于 p、y 的一阶方程并求解",
+        "由 p=dy/dx 再积分一次得到 y，并按初始条件定常数"
       ],
       "preconditions": [
-        "方程是二阶及以上且可识别缺变量类型",
-        "降阶所得一阶方程可解"
+        "方程确实缺 y 或缺 x",
+        "已确认不属于常系数线性方程（那类用特征方程法）"
       ],
       "not_applicable": [
-        "方程同时含 y 与 x 且系数为常数（属常系数线性方程，用特征方程法）",
-        "缺失变量不明确、无法通过代换降阶的高阶方程",
-        "本身已是一阶方程（无需降阶）"
+        "右端只含 x 的 y″=f(x) 型（直接连续积分两次即可，无需代换）",
+        "同时显含 y、y′、y″ 的常系数线性方程（用特征方程法）"
       ],
       "pitfalls": [
-        "缺 x 型误用 y'' = dp/dx 而非 y'' = p dp/dy，使变量未减少",
-        "两类降阶（缺 y 与缺 x）的代换混用",
-        "每积分一次忘记补任意常数，使通解缺少独立常数",
-        "与积分题的'递推公式法'（M.reduction_formula）混淆——那是求积分，不是解微分方程"
+        "缺 x 型忘记把 y″ 换成 p·dp/dy，仍按 x 求导",
+        "降阶后解出 p 忘记再积分一次还原 y",
+        "积分常数的个数与方程阶数不匹配"
       ],
       "relations": [
         {
           "type": "alternative",
-          "target": "M.characteristic_equation",
-          "note": "二阶齐次方程若缺 y 项（q=0，形如 y''+py'=0）可用降阶法；一般常系数线性方程统一用特征方程法"
+          "target": "M.newton_leibniz",
+          "note": "右端只含 x 时不必降阶，直接连续积分两次更简"
         },
         {
           "type": "compose",
           "target": "M.separation_of_variables",
-          "note": "降阶后的一阶方程常归结为可分离变量或一阶线性方程"
+          "note": "降阶得到的一阶方程常可用分离变量求解"
         }
       ],
       "difficulty": 3,
@@ -375,18 +369,13 @@
       "exam_notes": "三类可降阶方程的代换各不相同，缺 x 型的 y'' = p dp/dy 是必考易错点。",
       "example_problems": [
         {
-          "statement": "求方程 y'' = x + e^x 的通解。",
-          "answer_sketch": "逐次积分两次：一次得 y' = x²/2 + e^x + C₁，再一次得 y = x³/6 + e^x + C₁x + C₂。",
+          "statement": "求方程 y″ = y′ + x 的通解。",
+          "answer_sketch": "缺 y，令 p=y′，得 p′ = p + x，解一阶线性方程得 p，再积分得 y。",
           "scenario_id": "S.ode.reducible_higher_order"
         },
         {
-          "statement": "求方程 y'' = y' + x（缺 y 型）的通解。",
-          "answer_sketch": "令 p=y'，得 p' − p = x，一阶线性解得 p = C₁e^x − x − 1，再积分得 y = C₁e^x − x²/2 − x + C₂。",
-          "scenario_id": "S.ode.reducible_higher_order"
-        },
-        {
-          "statement": "求方程 y y'' = (y')²（缺 x 型）的通解。",
-          "answer_sketch": "令 p=y'，用 y'' = p dp/dy，得 y p dp/dy = p²，分离积分得 p = C₁y，即 y' = C₁y，故 y = C₂e^{C₁x}。",
+          "statement": "求方程 y·y″ = (y′)² 的通解。",
+          "answer_sketch": "缺 x，令 p=y′ 且 y″ = p·dp/dy，得 y·p·dp/dy = p²，分离变量解得 p = C₁y，再积分得 ln y = C₁x + C₂。",
           "scenario_id": "S.ode.reducible_higher_order"
         }
       ],

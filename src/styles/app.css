@@ -319,9 +319,8 @@ select.field-control { appearance: none; padding-right: 38px; background-image: 
 .trail-row:disabled { opacity: 1; }
 .trail-arrow-space { display: inline-block; width: 15px; flex-shrink: 0; }
 .trail-row.is-open > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.trail-structure, .trail-consolidating { color: var(--g1); }
+.trail-structure { color: var(--g1); }
 .trail-exposed { color: var(--g2); }
-.trail-mastered { color: var(--g0); }
 .trail-condition { padding: 0 4px 10px 18px; font-size: 12px; }
 .trail-question { width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: transparent; color: var(--text-muted); font-size: 13px; }
 .practice-page { display: flex; flex-direction: column; min-height: 0; height: 100%; }
@@ -344,6 +343,12 @@ select.field-control { appearance: none; padding-right: 38px; background-image: 
 .practice-text-button { border: 0; background: transparent; color: var(--text-muted); padding: 10px 0; margin-top: 10px; text-decoration: underline; text-underline-offset: 4px; }
 .practice-entry { padding: 40px 28px; margin: auto 0; overflow-y: auto; }
 .practice-entry h1 { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+/* 练习页入口的首次提示：内联一条，不走浮层——它不需要指向任何控件。 */
+.practice-tip { display: flex; align-items: flex-start; gap: 12px; margin: -8px 0 18px;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-card);
+  background: var(--surface-elevated); }
+.practice-tip p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.practice-tip .practice-text-button { flex-shrink: 0; margin: 0; padding: 0; }
 .practice-edge-name { font-size: 17px; margin-bottom: 8px; }
 .practice-round-hint { margin-top: 26px; font-size: 13px; }
 .history-thumbnail { overflow: hidden; }
@@ -480,28 +485,43 @@ select.field-control { appearance: none; padding-right: 38px; background-image: 
   .composer { max-width: 760px; }
 }
 
-/* ---- 新手引导（聚光 + 气泡） ---------------------------------------------
-   洞是"留"出来的：四块边条围住目标，目标本身可点。
-   整块遮罩会把用户该点的控件一起吞掉，那正是旧引导只能看不能做的原因。 */
-/* 根节点本身必须让点击穿过去：它是全屏 fixed，如果不让，洞里的控件照样点不到
-   ——遮罩留了洞也白留。真正挡点击的只有那几条边条。 */
+/* ---- 新手引导（聚光 + 提示气泡） ---------------------------------------------
+   只画一圈描边，并用超大范围的 box-shadow 把四周压暗，做出"聚光"的观感。
+   整层 pointer-events: none：用户想点哪就点哪、想滑到哪个分区就滑，
+   引导只负责指路，不负责拦路。 */
 .tour-root { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
-.tour-mask { position: fixed; background: var(--tour-scrim); pointer-events: auto; }
-/* 描边与光晕都走主题变量：浅色是纸面压深，深色是提亮，两边都读得清。 */
+/* 描边与光晕都走主题变量：浅色是纸面压深，深色是提亮，两边都读得清。
+   第一个 4px 光晕在上面，第二个 9999px 的暗角铺满全屏，洞内保持原亮度。 */
 .tour-ring { position: fixed; border-radius: 14px; pointer-events: none;
-  border: 2px solid var(--tour-ring); box-shadow: 0 0 0 4px var(--tour-halo); }
+  border: 2px solid var(--tour-ring);
+  box-shadow: 0 0 0 4px var(--tour-halo), 0 0 0 9999px var(--tour-scrim); }
 .tour-callout { position: fixed; z-index: 91; width: 300px; max-width: calc(100vw - 24px);
-  padding: 14px 16px 12px; background: var(--surface-elevated); color: var(--text);
+  padding: 12px 14px 12px; background: var(--surface-elevated); color: var(--text);
   border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--tour-shadow); pointer-events: auto; }
-.tour-progress { margin: 0 0 6px; font-size: 11.5px; letter-spacing: .04em; color: var(--text-muted); }
+.tour-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tour-progress { flex: 1; margin: 0; font-size: 11.5px; letter-spacing: .04em; color: var(--text-muted); }
+/* 关闭入口放在右上角：结束整段引导，不再藏在左下角的小字里。 */
+.tour-close { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); }
 .tour-callout h2 { margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: var(--text); }
 .tour-body { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--text); opacity: .9; }
 .tour-note { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text-muted); }
-.tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-/* 左"跳过"、右"继续/等待"：和旧气泡同一位置关系，用户不用重新学。 */
-.tour-actions .practice-text-button { margin-right: auto; }
-.tour-waiting { font-size: 12px; }
-.tour-actions .button { padding: 6px 14px; font-size: 12.5px; }
+.tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.tour-hint { flex: 1; font-size: 11.5px; line-height: 1.5; }
+.tour-actions .button { flex-shrink: 0; padding: 6px 14px; font-size: 12.5px; }
+/* 收起后的胶囊：贴在输入框上方，只留一行，不遮内容。
+   8 秒没动作就自动缩成这样，用户继续看答案、自己操作，不会觉得被卡住。 */
+.tour-pill { position: fixed; z-index: 91; left: 50%; transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 86px); display: inline-flex; align-items: center;
+  max-width: calc(100vw - 32px); padding: 4px 4px 4px 14px; font-size: 12.5px;
+  background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border);
+  border-radius: 999px; box-shadow: var(--tour-shadow); pointer-events: auto; }
+.tour-pill-main { display: flex; align-items: center; min-width: 0; padding: 4px 0; border: 0;
+  background: transparent; color: inherit; font-size: inherit; text-align: left; }
+.tour-pill-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tour-pill-close { display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--text-muted); }
 @media (prefers-reduced-motion: no-preference) {
   .tour-ring { transition: left .18s var(--motion-ease), top .18s var(--motion-ease),
     width .18s var(--motion-ease), height .18s var(--motion-ease); }

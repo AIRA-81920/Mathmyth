@@ -1207,7 +1207,7 @@
       "routes": [
         {
           "id": "r-factor-intersect",
-          "summary": "先解二次不等式得到 N，再与 M 取交集",
+          "summary": "先解二次不等式，再与 M 取交集",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1248,7 +1248,7 @@
         },
         {
           "id": "r-sign-error",
-          "summary": "把二次不等式“小于取中间”误记成“小于取两边”",
+          "summary": "把二次不等式“小于取中间”记成“小于取两边”",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1359,11 +1359,11 @@
         },
         {
           "id": "r-sign-error",
-          "name": "把二次不等式“小于取中间”误记成“小于取两边”"
+          "name": "把二次不等式“小于取中间”记成“小于取两边”"
         },
         {
           "id": "r-factor-intersect",
-          "name": "先解二次不等式得到 N，再与 M 取交集"
+          "name": "先解二次不等式，再与 M 取交集"
         }
       ],
       "questionKey": "40324771f2ca29a53122c11a1f31db8b59f4d6b3d775903c36713e1e6ac68005",
@@ -1453,7 +1453,7 @@
         },
         {
           "id": "r-period-two",
-          "summary": "把两条对称关系误当成周期 2，并把解析式外推到区间外",
+          "summary": "把两条对称关系当成周期 2，并把解析式外推到区间外",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -1572,7 +1572,7 @@
         },
         {
           "id": "r-period-two",
-          "name": "把两条对称关系误当成周期 2，并把解析式外推到区间外"
+          "name": "把两条对称关系当成周期 2，并把解析式外推到区间外"
         },
         {
           "id": "r-symmetry-period",
@@ -1638,7 +1638,7 @@
         },
         {
           "id": "r-difference-sign",
-          "summary": "作差时把方向算反，误得 $f(a)>f(2b)$",
+          "summary": "作差时把方向算反",
           "steps": [
             {
               "scenarioId": "S.hs_func.exp_log_compare",
@@ -1757,7 +1757,7 @@
         },
         {
           "id": "r-difference-sign",
-          "name": "作差时把方向算反，误得 $f(a)>f(2b)$"
+          "name": "作差时把方向算反"
         },
         {
           "id": "r-construct-monotone",
@@ -1816,7 +1816,7 @@
         },
         {
           "id": "r-factor-sign-error",
-          "summary": "把一次项系数符号看反，误分解为 $(x+2)(x+3)>0$",
+          "summary": "把一次项系数符号取反，分解为 $(x+2)(x+3)>0$",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -1934,7 +1934,7 @@
         },
         {
           "id": "r-factor-sign-error",
-          "name": "把一次项系数符号看反，误分解为 $(x+2)(x+3)>0$"
+          "name": "把一次项系数符号取反，分解为 $(x+2)(x+3)>0$"
         },
         {
           "id": "r-factor-intersect",
@@ -2007,7 +2007,7 @@
         },
         {
           "id": "r-exponent-opposite",
-          "summary": "误记“偶函数则分子分母指数系数互为相反数”，直接取 $a=-1$",
+          "summary": "记作“偶函数则分子分母指数系数互为相反数”，直接取 $a=-1$",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -2122,7 +2122,7 @@
         },
         {
           "id": "r-exponent-opposite",
-          "name": "误记“偶函数则分子分母指数系数互为相反数”，直接取 $a=-1$"
+          "name": "记作“偶函数则分子分母指数系数互为相反数”，直接取 $a=-1$"
         }
       ],
       "questionKey": "9ca8e870ad6e83d750e14efdc05b060377cfdb73869693f7903aec4d65074315",
@@ -2380,7 +2380,7 @@
         },
         {
           "id": "r-strict-inequality",
-          "summary": "把 $y\\ge x$ 误读为 $y>x$，丢掉 $x=y=4$",
+          "summary": "把 $y\\ge x$ 读作为 $y>x$，丢掉 $x=y=4$",
           "steps": [
             {
               "scenarioId": "S.hs_func.set_operation",
@@ -2496,7 +2496,7 @@
         },
         {
           "id": "r-strict-inequality",
-          "name": "把 $y\\ge x$ 误读为 $y>x$，丢掉 $x=y=4$"
+          "name": "把 $y\\ge x$ 读作为 $y>x$，丢掉 $x=y=4$"
         }
       ],
       "questionKey": "d58e4fa1e5cc6f976e486fd15aee062788125cca106d0f58b279497fb3bef2fc",
@@ -2565,7 +2565,7 @@
         },
         {
           "id": "r-domain-misuse",
-          "summary": "忽略 $\\ln2>0$，直接把 $\\ln2$ 代入负半轴解析式并漏掉负号",
+          "summary": "直接把 $\\ln2$ 代入负半轴解析式，符号取正",
           "steps": [
             {
               "scenarioId": "S.hs_func.parity_period",
@@ -2676,7 +2676,7 @@
         },
         {
           "id": "r-domain-misuse",
-          "name": "忽略 $\\ln2>0$，直接把 $\\ln2$ 代入负半轴解析式并漏掉负号"
+          "name": "直接把 $\\ln2$ 代入负半轴解析式，符号取正"
         },
         {
           "id": "r-odd-transform",
@@ -2742,7 +2742,7 @@
         },
         {
           "id": "r-ignore-negative",
-          "summary": "忽略指数上的负号，误认为函数随 x 增大而增大",
+          "summary": "忽略指数上的负号，认为函数随 x 增大而增大",
           "steps": [
             {
               "scenarioId": "S.hs_func.exp_log_compare",
@@ -2860,7 +2860,7 @@
         },
         {
           "id": "r-ignore-negative",
-          "name": "忽略指数上的负号，误认为函数随 x 增大而增大"
+          "name": "忽略指数上的负号，认为函数随 x 增大而增大"
         }
       ],
       "questionKey": "39ccd5dab55b45781721c375f149d7991e458093622f27de541da2064a582ff3",

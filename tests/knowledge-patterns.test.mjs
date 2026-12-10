@@ -15,7 +15,12 @@ const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), '
 const directory = new URL('../src/assets/skeleton/', import.meta.url);
 const skeleton = createSkeleton(Object.fromEntries(readdirSync(directory).filter((name) => name.endsWith('.json')).map((name) => [name, read(`../src/assets/skeleton/${name}`)])));
 const source = read('../../database/knowledge/patterns.json'), runtime = read('../src/assets/knowledge/advanced/patterns.json');
-const banks = [read('../src/assets/practice/question-banks/bank402.json'), read('../src/assets/practice/question-banks/bank2027a.json')];
+// 链接编译必须对照运行时实际可用的全部高数题库，不能只取两道：
+// 否则新增的已核对步骤会因测试数据源缺失而被判成"找不到题目"
+const bankDirectory = new URL('../src/assets/practice/question-banks/', import.meta.url);
+const banks = readdirSync(bankDirectory)
+  .filter((name) => name.endsWith('.json') && name !== 'index.json' && !name.startsWith('bankhs'))
+  .map((name) => read(`../src/assets/practice/question-banks/${name}`));
 const questions = banks.flatMap((bank) => bank.questions);
 const question = questions.find((q) => q.metadata.motherId === 'candidate.bank402.30');
 const patternId = 'P.limit.product.half_angle', methodId = 'M.product_telescoping';
@@ -30,9 +35,9 @@ test('optional structures cover the first twelve scenarios and share content rat
     'S.multivar.binary_limit', 'S.ode.reducible_higher_order', 'S.ode.second_order_nonhomogeneous', 'S.series.positive_term_test'];
   const index = createPatternIndex(skeleton, runtime);
   for (const id of priority) assert.ok(index.byScenario.get(id)?.length >= 2, id);
-  assert.equal(index.byId.size, 49);
-  assert.deepEqual(patternsForScenario(skeleton, 'S.ode.second_order_homogeneous'), []);
-  assert.deepEqual(patternsForScenario(skeleton, 'S.deriv.composite_derivative'), []);
+  assert.equal(index.byId.size, 259);
+  // 全量覆盖后，真实情景都已有识别规则；用不存在的情景验证空返回分支
+  assert.deepEqual(patternsForScenario(skeleton, 'S.nonexistent.scenario'), []);
   const cycle = patternsForScenario(skeleton, 'S.indefint.by_parts_product').find((entry) => entry.id === 'P.integral.parts.cycle');
   assert.equal(cycle, patternsForScenario(skeleton, 'S.indefint.recurrence').find((entry) => entry.id === cycle.id));
   assert.equal(getKnowledgeNode(skeleton, { kind: 'scenario', id: 'S.limit.n_term_sum' }).patterns.length, 7);
@@ -133,15 +138,14 @@ test('AI assessment passes literal pattern evidence and drops invented labels wi
   } finally { globalThis.fetch = previous; }
 });
 
-test('SQLite derives pattern evidence without migrating broad mastery and survives export/import', async () => {
+test('SQLite derives pattern evidence from graded practice and survives export/import', async () => {
   const SQL = await initSqlJs(), schemaSql = readFileSync(new URL('../src/core/db/schema.sql', import.meta.url), 'utf8');
   const db = new DatabaseEngine({ SQL, schemaSql, storage: { load: async () => null, commit: async (_bytes, revision) => revision+1 } });
   const { learnerId } = await db.initializeDatabase();
   const now = new Date().toISOString();
   try {
+    // 掌握度系统已废除：不再需要伪造 mastery 行，pattern 进度只来自做题记录。
     await db.transaction((engine) => {
-      engine.run('INSERT INTO mastery(id,learner_id,target_type,target_id,state,success_count,faces,updated_at) VALUES(?,?,?,?,?,?,?,?)',
-        ['broad', learnerId, 'method', methodId, 'mastered', 5, '[]', now]);
       engine.run('INSERT INTO practice_run(id,learner_id,scenario_id,method_ids,started_at,generation_status) VALUES(?,?,?,?,?,?)',
         ['pattern-run', learnerId, question.entranceScenarioId, JSON.stringify([methodId]), now, 'complete']);
       engine.run('INSERT INTO practice_item(id,run_id,seq,step,question,created_at) VALUES(?,?,?,?,?,?)',

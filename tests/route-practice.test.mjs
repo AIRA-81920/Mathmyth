@@ -15,7 +15,7 @@ const files = await Promise.all((await readdir(directory)).filter((name) => name
 const skeleton = createSkeleton(Object.fromEntries(files));
 const SQL = await initSqlJs(), schemaSql = await readFile(new URL('../src/core/db/schema.sql', import.meta.url), 'utf8');
 const target = preparedRouteTargets[0];
-async function setup(level = 'single') {
+async function setup(level = 'multi') {
   const engine = new DatabaseEngine({ SQL, schemaSql, storage: { load: async () => null, commit: async (_bytes, revision) => revision + 1 } });
   await engine.initializeDatabase();
   const items = await prepareLocalRound(target, skeleton, level);
@@ -53,35 +53,49 @@ test('all prepared questions resolve real paired edges and render formulae, with
   assert.equal(questions, 27); assert.ok(transitions > 10);
 });
 
-test('single-route grading accepts each valid alternative but rejects selecting every option', async () => {
+test('选路线判定：选一条可行路线就算对，选中失效路线才判错', async () => {
   const q = (await prepareLocalRound(target, skeleton))[1];
-  for (const route of q.routes.filter((r) => r.valid)) assert.equal(routeAssessment(q, [route.id]).outcome, 'right');
+  const valid = q.routes.filter((r) => r.valid);
+  for (const route of valid) {
+    const result = routeAssessment(q, [route.id]);
+    assert.equal(result.outcome, 'right');
+    if (valid.length > 1) assert.match(result.feedback, new RegExp(`还有 ${valid.length - 1} 条`));
+  }
   assert.equal(routeAssessment(q, q.routes.map((r) => r.id)).outcome, 'wrong');
-  assert.match(routeAssessment(q, [q.routes.find((r) => !r.valid).id]).feedback, /转折失效/);
+  const invalid = q.routes.find((r) => !r.valid);
+  const rejected = routeAssessment(q, [invalid.id]);
+  assert.equal(rejected.outcome, 'wrong');
+  assert.match(rejected.feedback, new RegExp(`第 ${invalid.failedStep + 1} 个转折失效`));
 });
 
-test('multi-route grading requires exactly the supplied valid set; a viable nonpreferred comparison is no math error', async () => {
+test('三种历史模式统一按多选判定：漏选只提示，不再判错', async () => {
   const multi = (await prepareLocalRound(target, skeleton, 'multi'))[1];
-  assert.equal(routeAssessment(multi, multi.routes.filter((r) => r.valid).map((r) => r.id)).outcome, 'right');
-  assert.equal(routeAssessment(multi, [multi.routes.find((r) => r.valid).id]).outcome, 'wrong');
+  const valid = multi.routes.filter((r) => r.valid);
+  assert.equal(routeAssessment(multi, valid.map((r) => r.id)).outcome, 'right');
+  const partial = routeAssessment(multi, [valid[0].id]);
+  assert.equal(partial.outcome, 'right');
+  assert.match(partial.feedback, /还有 \d+ 条/);
+  // 历史 best / single 模式走同一套判定，不再有额外分支。
   const best = (await prepareLocalRound(target, skeleton, 'best'))[1];
-  const result = routeAssessment(best, [best.routes.find((r) => r.valid && !r.preferred).id]);
-  assert.equal(result.outcome, 'uncertain'); assert.equal(result.mathematicallyValid, true);
+  const alternative = best.routes.find((r) => r.valid && !r.preferred);
+  assert.equal(routeAssessment(best, [alternative.id]).outcome, 'right');
+  assert.equal(routeAssessment(best, [best.routes.find((r) => r.preferred).id]).outcome, 'right');
 });
 
-test('choosing a route credits only entrance recognition; repeated mother across levels cannot farm mastery', async () => {
+test('重复练同一道母题仍保留做题记录，但不再累计任何掌握凭证', async () => {
   const { engine, run } = await setup();
   try {
     const item = run.items[1];
     await engine.gradePracticeItem(run.id, item.id, attempt(item.question.routes.find((r) => r.valid && !r.preferred).id));
-    let mastery = engine.loadTrail().mastery;
-    assert.equal(mastery.find((m) => m.targetType === 'scenario').successCount, 1);
-    assert.ok(mastery.filter((m) => m.targetType === 'method').every((m) => m.successCount === 0));
+    assert.deepEqual(engine.loadTrail().mastery, []);
+    assert.equal(engine.db.exec('SELECT count(*) FROM practice_credit')[0].values[0][0], 0);
     const items = await prepareLocalRound(target, skeleton, 'multi');
     assert.equal(items[1].questionKey, item.question.questionKey);
     const again = await engine.createPracticeRun({ scenarioId: target.scenarioId, methodId: target.methodId, items, localPrepared: true, preparedTarget: target });
     await engine.gradePracticeItem(again.id, again.items[1].id, { mode: 'selection', selectedIds: items[1].routes.filter((r) => r.valid).map((r) => r.id) });
-    assert.equal(engine.loadTrail().mastery.find((m) => m.targetType === 'scenario').successCount, 1);
+    assert.deepEqual(engine.loadTrail().mastery, []);
+    assert.equal(engine.db.exec('SELECT count(*) FROM practice_credit')[0].values[0][0], 0);
+    assert.equal(engine.listPracticeHistory().items.filter((entry) => entry.question.questionKey === item.question.questionKey).length, 2);
   } finally { engine.close(); }
 });
 
@@ -101,7 +115,7 @@ test('route snapshots and feedback survive backup, and unrelated chat deletion l
   } finally { engine.close(); }
 });
 
-test('unreviewed AI route drafts neither credit mastery nor expose unverified edges when revealed', async () => {
+test('unreviewed AI route drafts leave no mastery or unverified trail entries when revealed', async () => {
   const { engine, items } = await setup();
   try {
     await engine.transaction((db) => {
@@ -117,17 +131,23 @@ test('unreviewed AI route drafts neither credit mastery nor expose unverified ed
   } finally { engine.close(); }
 });
 
-test('execution credit requires an exact excerpt and a valid paired edge; revealed work cannot count again', async () => {
+test('execution evidence requires an exact excerpt and a valid paired edge; a revealed retry is marked non-independent', async () => {
   const { engine, run } = await setup();
   try {
     const item = run.items[1], steps = 'e^x=1+x+x^2/2+o(x^2)，消去一次项。';
     const assessment = { outcome: 'right', methodIds: ['M.taylor_expansion'], feedback: '二阶展开和抵消正确。', executedEdges: [{ methodId: 'M.taylor_expansion', scenarioId: target.scenarioId, studentExcerpt: steps }] };
     assert.throws(() => engine.gradePracticeItem(run.id, item.id, { mode: 'steps', steps, assessment: { ...assessment, executedEdges: [{ ...assessment.executedEdges[0], studentExcerpt: '学生没有写过的操作' }] } }));
-    await engine.gradePracticeItem(run.id, item.id, { mode: 'steps', steps, assessment });
-    assert.equal(engine.loadTrail().mastery.find((m) => m.targetType === 'method' && m.targetId === 'M.taylor_expansion').successCount, 1);
+    const graded = await engine.gradePracticeItem(run.id, item.id, { mode: 'steps', steps, assessment });
+    // 执行证据仍随作答保存，但不再折算成掌握次数。
+    assert.equal(graded.items[1].answer.executedEdges[0].methodId, 'M.taylor_expansion');
+    assert.equal(graded.items[1].answer.attemptHistory.length, 1);
+    assert.equal(graded.items[1].answer.independent, true);
     await engine.revealPracticeItem(run.id, run.items[2].id);
-    await engine.gradePracticeItem(run.id, run.items[2].id, { mode: 'steps', steps, assessment });
-    assert.equal(engine.loadTrail().mastery.find((m) => m.targetType === 'method' && m.targetId === 'M.taylor_expansion').successCount, 1);
+    const retried = await engine.gradePracticeItem(run.id, run.items[2].id, { mode: 'steps', steps, assessment });
+    assert.equal(retried.items[2].answer.attemptHistory.length, 1);
+    assert.equal(retried.items[2].answer.independent, false);
+    assert.equal(retried.items[2].answer.revealed, true);
+    assert.deepEqual(engine.loadTrail().mastery, []);
   } finally { engine.close(); }
 });
 

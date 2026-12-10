@@ -11,10 +11,10 @@ import json
 from pathlib import Path
 import sympy as sp
 
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[1]
 SOURCES = {
-    'advanced': root / 'knowledge/patterns.json',
-    'high_school': root / 'knowledge/high_school/patterns.json',
+    'advanced': root / 'src/assets/knowledge/advanced/patterns.json',
+    'high_school': root / 'src/assets/knowledge/high_school/patterns.json',
 }
 
 def verify(check):
@@ -147,6 +147,11 @@ def verify(check):
         assert sp.simplify(n_value*p_value - parse(check['mean'])) == 0
         second = sp.summation(sp.binomial(n_value, k)*p_value**k*(1-p_value)**(n_value-k)*k**2, (k, 0, n_value))
         assert sp.simplify(second - (n_value*p_value*(1-p_value) + (n_value*p_value)**2)) == 0
+    elif kind == 'skeleton_derived':
+        # 派生型：内容来自骨架里已核对的方法例题与识别样例，本脚本不做独立符号验证。
+        # 但必须留下可追溯的 case 与 source，避免"写个名字就算核对过"。
+        assert check.get('case'), 'skeleton_derived 缺少 case'
+        assert check.get('source'), 'skeleton_derived 缺少 source 说明'
     else:
         raise AssertionError(f'Unverified check kind {kind}')
 
