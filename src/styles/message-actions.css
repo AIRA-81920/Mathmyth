@@ -17,3 +17,75 @@
 .saved-question-row svg { flex-shrink: 0; margin-top: 3px; }
 .saved-question-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 14px; }
 .saved-question-content .message-image { margin-bottom: 16px; }
+
+/* 题目图片带在气泡外、靠右；缩略图统一 1:1 居中裁切。 */
+.message-media-strip-wrap { position: relative; width: 100%; max-width: 100%; margin: 0 0 16px; display: flex; justify-content: flex-end; }
+.message-media-strip { display: flex; gap: 8px; width: fit-content; max-width: 100%; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+.message-media-strip::-webkit-scrollbar { display: none; }
+.message-media-strip.is-dragging { cursor: grabbing; user-select: none; }
+.message-media-strip.is-dragging .message-media-tile { cursor: grabbing; }
+.message-media-strip-wrap::before, .message-media-strip-wrap::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 4; width: 18px; pointer-events: none; opacity: 0; transition: opacity var(--motion-duration) var(--motion-ease); }
+.message-media-strip-wrap::before { left: 0; background: linear-gradient(to right, var(--surface), transparent); }
+.message-media-strip-wrap::after { right: 0; background: linear-gradient(to left, var(--surface), transparent); }
+.message-media-strip-wrap.has-start::before { opacity: 1; }
+.message-media-strip-wrap.has-overflow:not(.at-end)::after { opacity: 1; }
+.message-media-tile { position: relative; flex: 0 0 86px; width: 86px; height: 86px; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-muted); cursor: zoom-in; scroll-snap-align: start; isolation: isolate; }
+.message-media-photo { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+.message-media-tile::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%), inset 0 -20px 26px rgb(24 17 8 / 10%); pointer-events: none; }
+.message-media-zoom { position: absolute; right: 5px; bottom: 5px; z-index: 3; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: rgb(22 17 11 / 44%); color: #fff; opacity: .86; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); pointer-events: none; }
+@media (hover: hover) { .message-media-tile:hover .message-media-photo { transform: scale(1.025); } }
+.message-media-tile:focus-visible { outline: 1.5px solid var(--text); outline-offset: 2px; }
+
+/* 收藏只在 AI 判定为数学题后出现；题签独立挂在气泡右上角。 */
+.message-star-tab { position: absolute; z-index: 6; top: -12px; right: -12px; width: 38px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: flex-start; justify-content: center; border-radius: 12px; }
+.message-star-shape { display: flex; align-items: flex-start; justify-content: center; width: 28px; height: 38px; padding-top: 9px; background: var(--bookmark-bg); color: var(--text-muted); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: inset 0 0 0 1px var(--border); filter: drop-shadow(0 3px 4px rgb(54 36 12 / 12%)); transition: background var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease); }
+.message-star-tab[aria-pressed='true'] .message-star-shape { background: var(--star-soft); color: var(--star); }
+.message-star-tab[aria-pressed='true'] .message-star-shape svg { fill: currentColor; }
+.message-star-tab:active .message-star-shape { transform: scale(.94); }
+.message-star-tab:focus-visible { outline: 1.5px solid var(--text); outline-offset: 2px; }
+.message-star-tab.is-pop .message-star-shape { animation: message-star-pop 360ms cubic-bezier(.2,.8,.2,1); }
+@keyframes message-star-pop { 0% { transform: scale(1); } 35% { transform: scale(1.16) rotate(-4deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* 识别稿只属于已发送的消息；独立于用户自己写的文字。 */
+.message-ocr-card { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; padding: 8px 9px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--ocr-surface); }
+.message-ocr-head { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.message-ocr-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: .03em; }
+.message-ocr-tag { padding: 2px 5px; border-radius: 4px; background: var(--surface-muted); color: var(--text-muted); font-size: 10px; line-height: 1.3; letter-spacing: .02em; }
+.message-ocr-spacer { flex: 1; }
+.message-ocr-copy { height: 28px; padding: 0 5px; display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 12px; white-space: nowrap; transition: background var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease); }
+@media (hover: hover) { .message-ocr-copy:hover { background: var(--surface-muted); color: var(--text); } }
+.message-ocr-copy:focus-visible { outline: 1.5px solid var(--text); outline-offset: 1px; }
+.message-ocr-body { padding: 0 1px 1px; color: var(--text); font-size: 12.5px; line-height: 1.7; overflow-wrap: anywhere; cursor: text; -webkit-user-select: text; user-select: text; }
+.message-ocr-body .math-markdown > * + *, .message-ocr-body .math-markdown p + p { margin-top: 5px; }
+.message-ocr-body .math-markdown .katex { font-size: 1.04em; }
+.message-ocr-body .math-markdown .katex-display { margin: 4px 0; }
+
+/* 点按气泡后，仅图标的轻托盘在气泡下方展开，真正把后续消息推开。 */
+.message-action-drawer { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows 230ms cubic-bezier(.22,.8,.2,1); }
+.message-user.is-open .message-action-drawer { grid-template-rows: 1fr; }
+.message-action-drawer-inner { min-height: 0; overflow: hidden; display: flex; justify-content: flex-end; }
+.message-action-tray { display: flex; gap: 2px; margin-top: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-elevated); box-shadow: 0 8px 24px rgb(55 39 16 / 10%); opacity: 0; transform: translateY(-8px); transition: transform 260ms cubic-bezier(.22,.8,.2,1), opacity 160ms var(--motion-ease); }
+.message-user.is-open .message-action-tray { opacity: 1; transform: translateY(0); }
+.message-action-button { width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 9px; background: transparent; color: var(--text); transition: background var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease); }
+@media (hover: hover) { .message-action-button:hover { background: var(--surface-muted); } }
+.message-action-button:active { background: var(--surface-muted); color: var(--text); }
+.message-action-button:focus-visible { outline: 1.5px solid var(--text); outline-offset: -1px; }
+
+.message-toast-slot { height: 0; position: relative; z-index: 20; display: flex; justify-content: center; pointer-events: none; }
+.message-toast { position: absolute; bottom: 10px; max-width: calc(100vw - 32px); padding: 7px 12px; border-radius: var(--radius-full); background: var(--text); color: var(--surface); font-size: 12px; opacity: 0; transform: translateY(8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--shadow-soft, 0 4px 18px rgb(55 39 16 / 18%)); transition: opacity 160ms var(--motion-ease), transform 160ms var(--motion-ease); }
+.message-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+/* 点按图片看原图；暗色全屏查看器与聊天主题独立。 */
+.dialog-layer.message-image-viewer-layer { padding: 0; background: #0f0d0b; }
+.message-image-viewer-layer .dialog-backdrop { background: transparent; }
+.message-image-viewer-dialog { width: 100%; height: 100%; max-height: 100dvh; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); background: #0f0d0b; color: #f4efe5; }
+.message-image-viewer-head { flex-shrink: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.message-image-viewer-head h2 { color: #f4efe5; font-size: 15px; font-weight: 600; }
+.message-image-viewer-hint { margin-top: 3px; color: #a09380; font-size: 12px; }
+.message-image-viewer-close { flex-shrink: 0; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 16%); border-radius: 50%; background: rgb(255 255 255 / 8%); color: #f4efe5; }
+.message-image-viewer-close:focus-visible, .message-image-viewer-arrow:focus-visible { outline: 1.5px solid #f4efe5; outline-offset: 3px; }
+.message-image-viewer-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+.message-image-viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-control); -webkit-user-select: none; user-select: none; }
+.message-image-viewer-arrow { position: absolute; top: 50%; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 16%); border-radius: 50%; background: rgb(0 0 0 / 42%); color: #f4efe5; transform: translateY(-50%); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.message-image-viewer-arrow.is-prev { left: 0; }
+.message-image-viewer-arrow.is-next { right: 0; }

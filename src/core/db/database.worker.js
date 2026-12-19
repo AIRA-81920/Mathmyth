@@ -20,7 +20,7 @@ function engine() {
 
 const methods = new Set(['initializeDatabase','loadConversation','loadImage','saveChanges','exportBackup','prepareImport','commitImport','cancelImport','clearDatabase','listConversations',
   'claimNextJob','checkpointJob','completeJob','failJob','loadTrail','unlockAllTrail','clearDevTrail','queueStats','loadQuestionRoutes','loadAnswerQuestionRoutes','retryQuestionRoutes','requeueFailedLocations','loadPatternProgress','listPersonalNotes','savePersonalNote','deletePersonalNote',
-  'listStarredQuestions','loadStarredQuestion','setQuestionStar','removeStarredQuestion','getMessageQuestionClassification','requestMessageQuestionClassification',
+  'listStarredQuestions','loadStarredQuestion','setQuestionStar','removeStarredQuestion','getMessageQuestionClassification','getMessageQuestionClassifications','requestMessageQuestionClassification',
   'createPracticeRun','appendPracticeItems','updateConversation','deleteConversation','loadActivePractice','loadPracticeItem','findExistingChatPractice','listChatPracticeQuestionKeys','listChatPracticeOrigins','listPracticeHistory','loadPracticeUsage','gradePracticeItem','revealPracticeItem','advancePracticeItem','recordPracticeHint','savePracticeDraft','finishChatPractice','setPracticeReview','listPracticeReviews','disputePracticeItem','searchConversations']);
 let serial = Promise.resolve();
 let generation = 0;

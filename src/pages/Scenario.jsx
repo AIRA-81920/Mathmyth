@@ -48,7 +48,7 @@ export default function Scenario({ nodeRef, onBack, onMethod, onScenario }) {
     <header className="page-header"><button className="icon-button" type="button" aria-label="返回上一页" onClick={onBack ?? (() => useAppStore.getState().closeScenario())}><ArrowLeft size={20} /></button>
       <h1 className="page-title">{node?.name || kindLabel(node, nodeRef?.kind)}</h1><span className="header-spacer" /></header>
     <main ref={body} className="knowledge-content" onScroll={(event) => { if (node?.id === nodeRef?.id && node?.kind === nodeRef?.kind && event.currentTarget.clientHeight > 0) saveKnowledgeView(viewKey, viewEpoch, { scroll: event.currentTarget.scrollTop }); }}>
-      {error ? <p className="muted" role="status">{error}</p> : !node ? <p className="muted" role="status">正在读取…</p> : <>
+      {error ? <p className="muted">{error}</p> : !node ? <p className="muted">正在读取…</p> : <>
         {(node.parent || node.group) && <nav className="knowledge-path" aria-label="知识层级">
           {node.parent && <button type="button" onClick={() => openScenario(node.parent)}>{node.parent.name}</button>}
           {node.group && <button type="button" onClick={() => openScenario(node.group)}>{node.group.name}</button>}

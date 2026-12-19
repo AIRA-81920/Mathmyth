@@ -65,20 +65,20 @@ export default function SavedQuestions({ showTitle = true }) {
   }
   return <section className="saved-questions" aria-label="收藏的题">
     {showTitle && <h2>收藏的题</h2>}
-    {!questions.length && <p className="muted saved-questions-empty">{loading ? '正在读取…' : '长按问答中的数学题，点 Star 收藏。'}</p>}
+    {!questions.length && <p className="muted saved-questions-empty">{loading ? '正在读取…' : 'AI 认出数学题后，点消息右上角的星标收藏。'}</p>}
     {questions.map((question) => <button type="button" className="saved-question-row" key={question.id} onClick={() => openQuestion(question)}>
       <Star size={16} strokeWidth={1.5} aria-hidden="true" /><div className="saved-question-preview"><MathMarkdown staticLinks>{(question.recognizedQuestion || question.content || '图片题目').split(/\n\s*\n/)[0]}</MathMarkdown></div>
     </button>)}
-    {error && <p className="muted field-hint" role="status">{error}</p>}
+    {error && <p className="muted field-hint">{error}</p>}
     {selected && <ModalFrame open titleId="saved-question-title" className="saved-question-dialog" onClose={closeSelected}>
       <header className="message-revisions-header"><h2 id="saved-question-title">收藏的题</h2>
         <button type="button" className="icon-button" aria-label="关闭收藏题目" onClick={closeSelected}><X size={18} /></button></header>
       <div className="saved-question-content">{selected.images?.map((image) => <img className="message-image" key={image.id} src={image.dataUrl} alt="收藏的题目图片" />)}
-        {detailLoading && <p className="muted field-hint" role="status">正在读取题目…</p>}
+        {detailLoading && <p className="muted field-hint">正在读取题目…</p>}
         <MathMarkdown>{selected.recognizedQuestion || selected.content || ''}</MathMarkdown>
         {selected.recognizedQuestion && selected.content && selected.content !== selected.recognizedQuestion && <MathMarkdown>{selected.content}</MathMarkdown>}
       </div>
-      {error && <p className="muted field-hint" role="status">{error}</p>}
+      {error && <p className="muted field-hint">{error}</p>}
       {!selected.sourceConversationId && <p className="muted field-hint">原对话已删除，收藏的题面仍保留。</p>}
       <div className="dialog-actions"><button type="button" className="button button-secondary" disabled={busy || Boolean(dataOperation)} onClick={() => remove(selected)}>取消 Star 收藏</button>
         {selected.sourceConversationId && <button type="button" className="button button-primary" disabled={busy || Boolean(dataOperation)} onClick={openSource}>查看原解答</button>}</div>

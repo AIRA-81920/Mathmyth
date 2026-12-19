@@ -88,7 +88,7 @@ export default function Method({ onScenario }) {
       <h1 className="page-title">{content?.method.name || '方法'}</h1>
       {content?.method.scope === 'extension' ? <span className="muted">高中拓展</span> : <span className="header-spacer" />}</header>
     <main ref={body} className="method-content" onScroll={(event) => { if (content?.method.id === methodId && event.currentTarget.clientHeight > 0 && route === 'method') saveKnowledgeView(viewKey, viewEpoch, { scroll: event.currentTarget.scrollTop }); }}>
-      {error ? <p className="muted" role="status">{error}</p> : !content ? <p className="muted">正在读取…</p> : <>
+      {error ? <p className="muted">{error}</p> : !content ? <p className="muted">正在读取…</p> : <>
         <section className="method-section method-learning"><h2>它做什么</h2><MathMarkdown>{knowledgeMarkdown(learning.definition)}</MathMarkdown></section>
 
         {/* 判断该不该用它：认得出来（特征）+ 用得住（先决条件），合成一块。

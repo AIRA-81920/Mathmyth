@@ -113,7 +113,9 @@ test('method context, title status and theme survive real SQLite backup; concept
 
 test('local search matches unloaded message and attachment text with literal parameterized terms',async()=>{
   const db=engine();await db.initializeDatabase();const item=history('search');item.messages[0].attachments=[{id:'doc-search',kind:'document',name:'题目.txt',mime:'text/plain',text:'夹逼准则',bytes:new TextEncoder().encode('夹逼准则')}];
+  item.messages[0].ocrText='二次函数顶点坐标';
   await db.saveChanges({conversations:[item]});assert.equal(db.searchConversations('有理化')[0].id,'search');assert.equal(db.searchConversations('夹逼')[0].id,'search');
+  const ocrHit=db.searchConversations('顶点')[0];assert.equal(ocrHit.id,'search');assert.ok(ocrHit.snippet.includes('顶点'));
   assert.deepEqual(db.searchConversations("%' OR 1=1 --"),[]);assert.deepEqual(db.searchConversations('不存在'),[]);db.close();
 });
 

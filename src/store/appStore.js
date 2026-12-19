@@ -17,6 +17,8 @@ import { wantsChatPractice, chatRouteLetters, parseChatRouteAnswer } from '../co
 import { startRelatedPractice, cancelRelatedPractice } from './relatedPracticeActions.js';
 import { flushPracticeDrafts } from '../core/learning/draftFlush.js';
 import { cancelPracticeRequests, flushIndependentPracticeDrafts } from '../core/learning/practiceExit.js';
+import { compressPendingAttachments } from '../core/images/pending.js';
+import { messageText } from '../core/chat/messageText.js';
 
 let nextId = 0;
 const activeRequests = new Map();
@@ -119,7 +121,7 @@ async function requestConversationTitle(id) {
   const conversation = state.conversations.find((entry) => entry.id === id);
   if (!conversation || conversation.loaded === false || conversation.titleStatus !== 'pending') return;
   const first = conversation.messages.find((message) => message.role === 'user' && !message.superseded);
-  const question = [first?.content, ...(first?.attachments ?? []).filter((item) => item.kind === 'document').map((item) => item.text)].filter(Boolean).join('\n\n');
+  const question = [messageText(first), ...(first?.attachments ?? []).filter((item) => item.kind === 'document').map((item) => item.text)].filter(Boolean).join('\n\n');
   const image = !question.trim() && state.modelConfig.supportsImage ? first?.image : undefined;
   if (!question.trim() && !image) return;
   const controller = new AbortController(); titleRequests.set(id, controller);
@@ -139,14 +141,15 @@ function buildModelMessages(history, config) {
     && !entry.superseded
     && entry.status !== 'error'
     && entry.status !== 'streaming'
-    && (String(entry.content ?? '').trim() || entry.attachments?.length || (entry.role === 'user' && validImage(entry.image)))
+    && (String(entry.content ?? '').trim() || String(entry.ocrText ?? '').trim() || entry.attachments?.length || (entry.role === 'user' && validImage(entry.image)))
   )).map((entry) => {
     const target = entry.role === 'user' && entry.recheckOf
       ? history.find((answer) => answer.id === entry.recheckOf && answer.role === 'assistant')
       : null;
+    const text = messageText(entry);
     let content = target
-      ? `${entry.content}\n\n需要核查的回答：\n\n${target.content}`
-      : entry.content;
+      ? `${text}\n\n需要核查的回答：\n\n${target.content}`
+      : text;
     const documents = (entry.attachments ?? []).filter((attachment) => attachment.kind === 'document');
     if (documents.length) content = `${content || '请解答附件中的题目。'}\n\n${documents.map((document) => `附件《${document.name}》的本地提取内容：\n${document.text || '扫描页或图形见图片。'}`).join('\n\n')}`;
     if (!String(content ?? '').trim()) content = config.supportsImage ? '请解答图片中的题目。' : '之前发送了一张题目图片。';
@@ -445,7 +448,8 @@ export const useAppStore = create((set, get) => ({
     }
     const loaded = get().conversations.find((entry) => entry.id === id);
     const first = loaded?.messages.find((message) => message.role === 'user');
-    if (loaded?.titleStatus === 'legacy' && first && loaded.title === Array.from(first.content.replace(/\s+/g,' ')).slice(0,32).join('')) {
+    const firstText = first ? messageText(first) : '';
+    if (loaded?.titleStatus === 'legacy' && first && loaded.title === Array.from(firstText.replace(/\s+/g,' ')).slice(0,32).join('')) {
       set((state) => ({ conversations: state.conversations.map((entry) => entry.id === id ? { ...entry, title: '新对话', titleStatus: 'pending' } : entry) }));
     }
     requestConversationTitle(id);
@@ -471,12 +475,17 @@ export const useAppStore = create((set, get) => ({
     if (get().currentConversationId === id) get().newConversation();
   },
 
-  sendMessage: async (content, { recheckOf, image, attachments, correctedImage = false, conversationId, revisionOf, revisionAction, useBank = false } = {}) => {
+  sendMessage: async (content, { recheckOf, image, attachments, correctedImage = false, conversationId, revisionOf, revisionAction, useBank = false, ocrText } = {}) => {
     const text = String(content ?? '').trim();
-    if (!text && image === undefined && !attachments?.length) return null;
+    const seededOcr = typeof ocrText === 'string' ? ocrText.trim() : '';
+    if (!text && image === undefined && !attachments?.length && !seededOcr) return null;
     if (get().dataOperation || get().conversationLoading || (get().storageStatus === 'loading' && !get().storageInitialized)) return null;
     if (image !== undefined && (!get().modelConfig.supportsImage || !validImage(image))) return null;
     if (attachments?.some((item) => item.kind === 'image' && (!get().modelConfig.supportsImage || !validImage(item)))) return null;
+    // 选图时只出预览，压缩在“发送”这一拍启动。这里先摘掉触发标记，让上传立即可用；
+    // 入库副本的压缩结果随后在后台回填，绝不阻塞模型请求。
+    const pendingCompression = attachments?.filter((item) => item?.pendingCompress) ?? [];
+    if (pendingCompression.length) attachments = attachments.map(({ pendingCompress, ...item }) => item);
     if (attachments) image = attachments.find((item) => item.kind === 'image');
 
     const selectedConversation = get().conversations.find((entry) => entry.id === (conversationId ?? get().currentConversationId));
@@ -501,6 +510,7 @@ export const useAppStore = create((set, get) => ({
       id: makeId('message'),
       role: 'user',
       content: text,
+      ...(seededOcr ? { ocrText: seededOcr } : {}),
       ...(recheckOf !== undefined ? { recheckOf } : {}),
       ...(revisionOf ? { revisionOf, revisionAction } : {}),
       ...(image !== undefined ? { image, imageCorrected: Boolean(correctedImage) } : {}),
@@ -520,12 +530,12 @@ export const useAppStore = create((set, get) => ({
     activeRequests.set(currentId, request);
 
     let messages = buildModelMessages([...(branched ?? conversation.messages), message], config);
-    const transcribeImage = image && !correctedImage;
+    const transcribeImage = image && !correctedImage && !seededOcr;
     // D6：纯文本追问 + 可见历史里有有效图 → 启用"尽力而为"的增量转写：
     // 模型若读了图里的新题，就把题面落字到这条追问消息正文；不输出标签也绝不报错。
     const historyHasImage = [...(branched ?? conversation.messages)].some((entry) =>
       validImage(entry.image) || (entry.attachments ?? []).some((item) => validImage(item)));
-    const followupTranscript = !transcribeImage && Boolean(config.supportsImage && historyHasImage);
+    const followupTranscript = !transcribeImage && !seededOcr && Boolean(config.supportsImage && historyHasImage);
 
     const updateAnswer = (patch) => {
       if (activeRequests.get(currentId) !== request) return;
@@ -582,6 +592,14 @@ export const useAppStore = create((set, get) => ({
       }),
     }));
 
+    // 压缩仍然由“发送”触发（不是选图、不是裁切），但改成与模型请求并行的后台任务：
+    // 原图 dataUrl 已经开始上传，本地入库副本稍后替换，发送等待里没有解码/编码。
+    // 连打包 Blob、启动 Worker 也不放在发送这一拍同步做：延到下一轮事件循环，
+    // 先让消息上屏、请求发出去。
+    if (pendingCompression.length) {
+      const job = { conversationId: currentId, messageId: message.id, pending: pendingCompression };
+      globalThis.setTimeout(() => { compactSentAttachmentCopies(job); }, 0);
+    }
     if (!image) requestConversationTitle(currentId);
 
     try {
@@ -644,13 +662,19 @@ export const useAppStore = create((set, get) => ({
           if (parsed.question && parsed.question !== transcript && activeRequests.get(currentId) === request) {
             transcript = parsed.question;
             set((state) => ({ conversations: state.conversations.map((entry) => entry.id === currentId ? { ...entry,
-              messages: entry.messages.map((item) => item.id === message.id ? { ...item, content: text ? `${transcript}\n\n${text}` : transcript } : item) } : entry) }));
+              messages: entry.messages.map((item) => item.id === message.id ? { ...item, ocrText: transcript } : item) } : entry) }));
             requestConversationTitle(currentId);
           }
           publish(parsed.answer);
         },
       }) });
       const parsed = (transcribeImage || followupTranscript) ? splitImageTranscript(content) : { answer: content };
+      if ((transcribeImage || followupTranscript) && parsed.question && parsed.question !== transcript) {
+        transcript = parsed.question;
+        set((state) => ({ conversations: state.conversations.map((entry) => entry.id === currentId ? { ...entry,
+          messages: entry.messages.map((item) => item.id === message.id ? { ...item, ocrText: transcript } : item) } : entry) }));
+        requestConversationTitle(currentId);
+      }
       // 严格模式（首题带图）没有完整标签才报错可重试。追问的尽力而为模式永不在此
       // 报错：标签缺失或未闭合时整段按正常回答保留，只去掉裸露的开标签。
       if (transcribeImage && parsed.pending) throw Object.assign(new Error(), { userMessage: '模型只返回了部分题面，没有完成回答，请重试。' });
@@ -686,11 +710,12 @@ export const useAppStore = create((set, get) => ({
     const message = visibleMessages(conversation.messages).find((entry) => entry.id === messageId);
     if (message?.role !== 'user') return null;
     const text = action === 'retry' ? message.content : String(content ?? '').trim();
-    if (!text && !message.image && !message.attachments?.length) return null;
+    if (!text && !message.image && !message.attachments?.length && !message.ocrText) return null;
     return get().sendMessage(text, {
       conversationId: conversation.id, revisionOf: message.id, revisionAction: action,
       image: message.image, attachments: message.attachments,
       correctedImage: Boolean(message.image && text.trim()),
+      ocrText: message.ocrText,
       ...(message.recheckOf ? { recheckOf: message.recheckOf } : {}),
     });
   },
@@ -948,6 +973,52 @@ export const useAppStore = create((set, get) => ({
   confirmImport: (token) => persistence ? persistence.confirmImport(token) : Promise.reject(new Error('本地存储尚未准备好。')),
   cancelImport: (token) => persistence ? persistence.cancelImport(token) : Promise.resolve(),
 }));
+
+// 发送后压缩本地入库副本。这是“后台”而不是“不压缩”：仍然只在发送这一拍启动，
+// 仍然只压最终要发送的那张图，只替换 bytes/mime/name，上传所用的 dataUrl 永远保持
+// 原图。结果随下一次普通保存一起落库；数据库靠 replaceImage 更新已有 image 行，
+// 不需要为替换图片单独再发起一次整库导出，也不会把旧副本写回去。
+async function compactSentAttachmentCopies({ conversationId, messageId, pending }) {
+  try {
+    const compacted = await compressPendingAttachments(pending);
+    const originals = new Map(pending.map((item) => [item.id, item]));
+    const replacements = new Map();
+    for (const item of compacted) {
+      const original = originals.get(item.id);
+      // 压缩器返回 null 时 pending 会原样交回同一份 bytes，引用相等就是“没省到”，
+      // 不触碰数据库，也不给消息加替换标记。
+      if (original && item.bytes !== original.bytes) replacements.set(item.id, item);
+    }
+    if (!replacements.size) return;
+    useAppStore.setState((state) => {
+      const conversation = state.conversations.find((entry) => entry.id === conversationId);
+      const message = conversation?.messages?.find((entry) => entry.id === messageId);
+      if (!message) return state;
+      const rewritten = new Map();
+      const rewrite = (item) => {
+        if (!item || !(item.bytes instanceof Uint8Array) || !replacements.has(item.id)) return item;
+        if (rewritten.has(item.id)) return rewritten.get(item.id);
+        const copy = replacements.get(item.id);
+        const next = { ...item, bytes: copy.bytes, mime: copy.mime, name: copy.name, replaceImage: true };
+        rewritten.set(item.id, next);
+        return next;
+      };
+      const attachments = message.attachments?.map(rewrite);
+      const image = rewrite(message.image);
+      const changed = (attachments && attachments.some((item, index) => item !== message.attachments[index]))
+        || image !== message.image;
+      if (!changed) return state;
+      return {
+        conversations: state.conversations.map((entry) => (entry.id === conversationId ? {
+          ...entry,
+          messages: entry.messages.map((item) => (item.id === messageId
+            ? { ...item, ...(attachments ? { attachments } : {}), ...(message.image ? { image } : {}) }
+            : item)),
+        } : entry)),
+      };
+    });
+  } catch { /* 压缩或登记失败都保留原始副本；发送和回答不受影响。 */ }
+}
 
 useAppStore.subscribe((state, previous) => {
   if ((state.learnerId !== previous.learnerId || state.dataRevision !== previous.dataRevision)

@@ -86,7 +86,7 @@ export default function ImageCrop({ attachment, onApply, onRestore, onClose }) {
     <div className="image-crop-header"><h2 id="image-crop-title">裁切图片</h2><button type="button" className="icon-button" aria-label="取消裁切" onClick={onClose}><X size={18} /></button></div>
     <p id="image-crop-description" className="muted">拖动选框或四角，只保留需要提问的部分。</p>
     <div ref={viewport} className="image-crop-viewport">
-      {!image ? <p className="muted" role="status">{error || '正在打开原图…'}</p> : <div ref={stage} className="image-crop-stage" style={{ width: size.width, height: size.height }}
+      {!image ? <p className="muted">{error || '正在打开原图…'}</p> : <div ref={stage} className="image-crop-stage" style={{ width: size.width, height: size.height }}
         onPointerDown={(event) => start(event, 'new')} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={() => { drag.current = null; }}>
         <img src={source.dataUrl} alt="待裁切原图" draggable={false} />
         <div className="image-crop-selection" style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.width * 100}%`, height: `${rect.height * 100}%` }}>
@@ -97,10 +97,10 @@ export default function ImageCrop({ attachment, onApply, onRestore, onClose }) {
       </div>}
     </div>
     <div className="image-crop-information">
-      {bounds && <p className="muted">选区 {bounds.width} × {bounds.height} 像素，按原始清晰度保存。</p>}
-      {bounds && (bounds.width < 64 || bounds.height < 64) && <p role="status">选区较小，题目可能难以识别，请确认文字完整清楚。</p>}
+      {bounds && <p className="muted">选区 {bounds.width} × {bounds.height} 像素，仅保留选中的区域。</p>}
+      {bounds && (bounds.width < 64 || bounds.height < 64) && <p>选区较小，题目可能难以识别，请确认文字完整清楚。</p>}
       {source.mime === 'image/gif' && <p className="muted">动图裁切后保存为静态图片。</p>}
-      {error && image && <p role="status">{error}</p>}
+      {error && image && <p>{error}</p>}
     </div>
     <div className="image-crop-tools"><button type="button" disabled={!image || working} onClick={() => setRect({ x: 0, y: 0, width: 1, height: 1 })}>选择全图</button>
       {attachment.cropSource && <button type="button" disabled={working} onClick={() => onRestore(source)}>恢复原图</button>}

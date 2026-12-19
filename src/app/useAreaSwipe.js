@@ -11,20 +11,25 @@ export default function useAreaSwipe({ viewportRef, trackRef, drawerRef, index, 
   useLayoutEffect(() => {
     const viewport = viewportRef.current, track = trackRef.current;
     if (!viewport || !track) return;
-    let gesture = null, settling = null, peekTimer = null, width = viewport.clientWidth;
+    let gesture = null, settling = null, peekTimer = null, width = viewport.clientWidth, drawerWidth = 0;
     const layer = drawerRef.current;
     // 抽屉手势的实时进度以抽屉自身宽度为分母，与 CSS 里的 --drawer-w 保持一致。
-    function drawerWidth() { return layer?.querySelector?.('.history-drawer')?.clientWidth || layer?.clientWidth || 1; }
-    function clearPeek() { clearTimeout(peekTimer); layer?.classList.remove('is-peeking', 'is-dragging'); }
+    // 宽度在一次手势里不变：第一次拖到抽屉时量一次，之后不再每帧读 clientWidth。
+    // 清理/重新开始手势或 ResizeObserver 发现宽度变化时清空这个缓存。
+    function clearPeek() {
+      clearTimeout(peekTimer);
+      drawerWidth = 0;
+      layer?.classList.remove('is-peeking');
+    }
     // 拉出抽屉时只推进 --p：卡片缩放、抽屉滑出、遮罩变暗全部由 CSS 里的 --p 驱动，
     // 内容轨道（.area-swipe-track）一点都不位移 —— 这是「两个图层、只遮住不挤压」的关键，
     // 也是旧实现把轨道一起拖走造成「顶栏与内容撕裂」的根因所在。
     function peek(dx, dragging = true) {
       if (!layer) return;
       clearTimeout(peekTimer);
-      layer.classList.add('is-peeking');
-      layer.classList.toggle('is-dragging', dragging);
-      config.current.onProgress?.(Math.max(0, Math.min(1, dx / drawerWidth())), dragging);
+      if (!layer.classList.contains('is-peeking')) layer.classList.add('is-peeking');
+      if (!drawerWidth) drawerWidth = layer.querySelector?.('.history-drawer')?.clientWidth || layer.clientWidth || 1;
+      config.current.onProgress?.(Math.max(0, Math.min(1, dx / drawerWidth)), dragging);
     }
     function position(next, dx = 0) { track.style.transform = `translate3d(${-next * width + dx}px, 0, 0)`; }
     function settled() { clearTimeout(settling); pendingIndex.current = null; viewport.classList.remove('is-swiping', 'is-settling'); }
@@ -37,7 +42,7 @@ export default function useAreaSwipe({ viewportRef, trackRef, drawerRef, index, 
     reset.current = () => { gesture = null; clearPeek(); settled(); width = viewport.clientWidth; position(config.current.index); };
     animate.current = () => { clearPeek(); width = viewport.clientWidth; settle(config.current.index); };
     function start(event) {
-      if (config.current.disabled || event.touches.length !== 1 || document.getElementById('root')?.inert || blocksAreaSwipe(event.target, viewport)) return;
+      if (config.current.disabled || event.touches.length !== 1 || document.getElementById('root')?.inert || document.querySelector('.dialog-layer') || blocksAreaSwipe(event.target, viewport)) return;
       const touch = event.touches[0];
       clearPeek(); settled(); width = viewport.clientWidth;
       gesture = { x: touch.clientX, y: touch.clientY, dx: 0, index: config.current.index, mode: 'waiting' };
@@ -71,9 +76,8 @@ export default function useAreaSwipe({ viewportRef, trackRef, drawerRef, index, 
       const dx = touch ? touch.clientX - current.x : current.dx;
       if (current.mode === 'drawer') {
         gesture = null;
-        // 顺序很重要：先把 is-dragging 摘掉（恢复过渡），再设目标值；
-        // 过渡中途绝不改类，落定动画才不会被浏览器撤销（旧实现抬手闪现的另一半原因）。
-        layer?.classList.remove('is-dragging');
+        // 先把目标进度交给补间，再让 App 进入 open 状态；两者共用同一段落定动画。
+        // 不再额外改手势层 class（is-dragging 没有对应的样式，改它只会多一次无效失效）。
         if (commitsHistory(dx, width)) { config.current.onProgress?.(1, false); config.current.onDrawer(); }
         else { config.current.onProgress?.(0, false); peekTimer = setTimeout(clearPeek, SWIPE_SETTLE_MS + 30); }
         return;

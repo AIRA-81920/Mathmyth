@@ -59,7 +59,7 @@ export default function PracticeContinuations({ active = true }) {
         <button type="button" className="practice-text-button" disabled={Boolean(busy || dataOperation)} onClick={() => cancel(entry)}>取消安排</button>
       </div>
     </div>)}
-    {error && <p className="muted" role="status">{error}</p>}
+    {error && <p className="muted">{error}</p>}
     {viewing && <PracticeReview itemId={viewing} onClose={closeReview} />}
   </section>;
 }

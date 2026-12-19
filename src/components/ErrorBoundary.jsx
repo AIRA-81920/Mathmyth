@@ -50,7 +50,7 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     const scope = this.props.scope ? `（${this.props.scope}）` : '';
-    return <section className="error-fallback" role="alert" aria-live="assertive">
+    return <section className="error-fallback">
       <h2>这一页没能正常显示{scope}</h2>
       <p>已经收到的消息和学习记录仍在本机。可以先重试这一页；如果不放心，先导出一份备份。</p>
       <div className="error-fallback-actions">
@@ -58,7 +58,7 @@ export default class ErrorBoundary extends Component {
         <button type="button" className="button button-secondary" disabled={this.state.busy} onClick={this.backup}>{this.state.busy ? '正在导出…' : '导出备份'}</button>
         <button type="button" className="button button-secondary" onClick={this.reload}>重新加载</button>
       </div>
-      {this.state.status && <p className="error-fallback-status" role="status">{this.state.status}</p>}
+      {this.state.status && <p className="error-fallback-status">{this.state.status}</p>}
     </section>;
   }
 }

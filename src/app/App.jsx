@@ -16,6 +16,7 @@ import { readPendingGuide } from '../core/onboarding/questionPool.js'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { usePracticeStore } from '../store/practiceStore.js'
 import useAreaSwipe from './useAreaSwipe.js'
+import useFocusableInert from './useFocusableInert.js'
 import { applyLightTemperature } from '../core/ui/lightTemperature.js'
 import { useWideLayout } from '../core/ui/layout.js'
 
@@ -28,6 +29,20 @@ const areas = [
 const DRAWER_SETTLE_MS = 180
 // 与旧 CSS 过渡的 ease-out 对齐：换实现不改手感。
 const DRAWER_EASING = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
+
+// 三个区域始终挂载以保留滚动位置，但只有激活区域的控件可聚焦。
+// 不能对整页设 inert：长会话的正文有上万节点，切标签时会同步重算整棵子树。
+function AreaPage({ id, active, label, onRetry, children }) {
+  const pageRef = useRef(null)
+  useFocusableInert(pageRef, !active)
+  return (
+    <section ref={pageRef} className="area-swipe-page" data-area={id} aria-hidden={!active || undefined}>
+      <ErrorBoundary scope={label} onRetry={onRetry}>
+        {children}
+      </ErrorBoundary>
+    </section>
+  )
+}
 
 function prefersReducedMotion() {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
@@ -186,16 +201,19 @@ function MainShell({ onSettings }) {
     const card = mainRef.current
     const shell = card?.parentElement
     const layer = drawerRef.current
-    const scrim = layer?.querySelector?.('.drawer-scrim')
-    const drawer = layer?.querySelector?.('.history-drawer')
-    if (!shell || !layer || !scrim || !drawer) return
+    if (!shell || !layer) return
     // 常驻侧栏模式：几何由 CSS 决定，这里只记录进度，不动任何元素。
     if (dockedRef.current) { progressRef.current = value; return }
     let els = drawerElsRef.current
-    if (!els || els.shell !== shell || els.card !== card || els.scrim !== scrim || els.drawer !== drawer) {
+    if (!els || els.layer !== layer || els.shell !== shell || els.card !== card) {
+      // 拖拽期间每帧都会走到这里：只在这一步查一次子节点，不能在 touchmove
+      // 里反复 querySelector。抽屉消失时 layer 会变，缓存会自然失效。
+      const scrim = layer.querySelector('.drawer-scrim')
+      const drawer = layer.querySelector('.history-drawer')
+      if (!scrim || !drawer) return
       // --drawer-scale 只在元素集合建立时读一次：逐帧 getComputedStyle 会强制一次样式重算。
       const scale = Number.parseFloat(getComputedStyle(shell).getPropertyValue('--drawer-scale')) || 0.05
-      drawerElsRef.current = els = { shell, card, scrim, drawer, scale }
+      drawerElsRef.current = els = { layer, shell, card, scrim, drawer, scale }
     }
     if (dragging) {
       shell.classList.add('is-drawer-dragging')
@@ -220,8 +238,7 @@ function MainShell({ onSettings }) {
       // 毛玻璃只在「已落定且全开」时挂上：静止时背景不变，模糊只栅格化一次；
       // 一旦开始补间，卡片在缩放、背景每帧都变，模糊只能逐帧重算（实测 67ms vs 5ms）。
       shell.classList.toggle('is-drawer-settled', value >= 1)
-      // 落定后才挂 inert（见上方注释）：动画帧里不再有整棵子树的交互重算。
-      if (mainRef.current) mainRef.current.inert = value >= 1
+      // 落定时切换整页 inert 会让长会话在动画结束后仍有明显开销。
       writeDrawerProgress(els, value)
       afterSettleRef.current?.(value)
     }
@@ -287,12 +304,6 @@ function MainShell({ onSettings }) {
     onChange: (index) => setActiveArea(areas[index].id), onDrawer: () => setDrawerOpen(true), onProgress: setDrawerProgress,
     onAreaProgress })
 
-  // inert 已从「drawerOpen 变化时立刻执行」挪到 setDrawerProgress 的落定回调：
-  // 切换 inert 要对整棵子树重算可聚焦性与无障碍树（实测 40 节点 1.8ms → 1200 节点 5.3ms，
-  // 真实长会话可达几十毫秒），绝不能落在动画第一帧。动画期间由 aria-hidden（实测 ~0ms）
-  // 和遮罩隔离，落定后再挂 inert。
-  useEffect(() => () => { if (mainRef.current) mainRef.current.inert = false }, [])
-
   function handleTabKey(event, index) {
     const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (!offset && event.key !== 'Home' && event.key !== 'End') return
@@ -305,7 +316,8 @@ function MainShell({ onSettings }) {
 
   return (
     <div className="app-shell">
-      <div ref={mainRef} className="main-frame base-card flex min-h-0 flex-1 flex-col" aria-hidden={drawerOpen || undefined}>
+      {/* 长会话在 Android WebView 上收起抽屉时，切换整页 aria-hidden 会打断动画。 */}
+      <div ref={mainRef} className="main-frame base-card flex min-h-0 flex-1 flex-col">
         {!focusedPractice && <header className="top-bar">
           <button className="icon-button" aria-label="历史与设置" aria-expanded={drawerOpen} aria-controls="history-drawer" onClick={() => setDrawerOpen(true)}>
             <Menu size={21} strokeWidth={1.6} aria-hidden="true" />
@@ -327,12 +339,14 @@ function MainShell({ onSettings }) {
         </header>}
         <main ref={viewportRef} id="area-panel" role="tabpanel" aria-labelledby={focusedPractice ? 'practice-active-title' : `tab-${activeArea}`} className="area-panel area-swipe-viewport flex min-h-0 flex-1 flex-col">
           <div ref={trackRef} className="area-swipe-track">
-            {areas.map(({ id, Component }) => <section key={id} className="area-swipe-page" data-area={id} aria-hidden={id !== activeArea || undefined}
-              ref={(node) => { if (node) node.inert = id !== activeArea }}>
-              <ErrorBoundary scope={areas.find((area) => area.id === id)?.label} onRetry={() => setActiveArea(id)}>
-                <Component active={id === activeArea} onMethod={id === 'trail' ? openMethod : undefined} onScenario={id === 'trail' ? openScenario : undefined} />
-              </ErrorBoundary>
-            </section>)}
+            {areas.map(({ id, label, Component }) => {
+              const active = id === activeArea
+              return (
+                <AreaPage key={id} id={id} active={active} label={label} onRetry={() => setActiveArea(id)}>
+                  <Component active={active} onMethod={id === 'trail' ? openMethod : undefined} onScenario={id === 'trail' ? openScenario : undefined} />
+                </AreaPage>
+              )
+            })}
           </div>
         </main>
       </div>
@@ -478,14 +492,14 @@ export default function App() {
   const methodBehindScenario = route === 'scenario' && knowledgeBack.at(-1)?.route === 'method'
   return (
     <div className="app-canvas">
-      {(route === 'method' || methodBehindScenario) && <div key={methodId} style={{ display: route === 'method' ? 'contents' : 'none' }} aria-hidden={route !== 'method' || undefined}>
+      {(route === 'method' || methodBehindScenario) && <div key={methodId} style={{ display: route === 'method' ? 'contents' : 'none' }}>
         <Method onScenario={openScenario} />
       </div>}
       {route === 'method' ? null : route === 'scenario' ? <Scenario nodeRef={scenarioRef} onBack={closeScenario} onMethod={openMethod} /> : reading ? (
-        <main className="storage-page"><p className="muted" role="status">正在读取本地数据…</p></main>
+        <main className="storage-page"><p className="muted">正在读取本地数据…</p></main>
       ) : failed ? (
         <main className="storage-page">
-          <p role="status">{storageError || '本地数据暂时打不开。'}</p>
+          <p>{storageError || '本地数据暂时打不开。'}</p>
           <div className="storage-actions">
             <button type="button" className="button button-secondary" onClick={() => Promise.resolve(retryStorage()).catch(() => {})}>重试</button>
             <button type="button" className="button button-secondary" onClick={openSettings}>设置与数据恢复</button>
@@ -494,7 +508,7 @@ export default function App() {
       ) : route === 'onboarding' ? <ErrorBoundary scope="首次设置"><Onboarding /></ErrorBoundary> : (route === 'main' || leaving) ? <MainShell onSettings={startSettingsMorph} /> : null}
       {(route === 'settings' || morphing) && <div className="settings-layer" ref={settingsLayerRef} style={morphing ? { opacity: 0 } : undefined}><ErrorBoundary scope="设置"><Settings onClose={requestCloseSettings} /></ErrorBoundary></div>}
       {tourOpen && <AppTour startAt={tourStart} onDone={() => setTourOpen(false)} />}
-      {exitError && createPortal(<section className="confirm-dialog storage-close-error" role="alert">
+      {exitError && createPortal(<section className="confirm-dialog storage-close-error">
         <p>{exitError}</p>
         <div className="dialog-actions"><button type="button" className="button button-secondary" onClick={() => useAppStore.getState().prepareForExit().catch(() => {})}>重试保存</button></div>
       </section>, document.body)}

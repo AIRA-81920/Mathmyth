@@ -127,12 +127,14 @@ export async function readImageFile(file, { maxBytes = DEFAULT_MAX_BYTES, signal
   const id = imageId();
   const givenName = typeof file.name === 'string' ? file.name.trim().split(/[\\/]/).pop() : '';
 
-  // 入库前压缩（D1）：长边 >1600px 时降采样并重新编码为真实 JPEG q0.85。
-  // 环境不支持、解码失败或长边已达标时 compressImage 返回 null，此处保持原图
-  // 原格式入库——上传/裁切/文档取图三条路径都经过本函数，压缩点唯一。
+  // 入库前压缩（D1）：长边 >MAX_IMAGE_SIDE 时降采样并重新编码为真实 JPEG q0.9；
+  // 不满足条件（JPEG 已达标、≤500KB 的小无损图、GIF）或编码失败时 compressImage
+  // 返回 null，此处保持原图原格式入库——上传/裁切/文档取图三条路径都经过本函数，
+  // 压缩点唯一。
+  // bytes 传给压缩器，让它先读字节头判断是否需要解码（小 JPEG / PDF 页可直接跳过）。
   let storedBytes = bytes, storedMime = mime, storedBlob = file;
   const encoded = compress && typeof Blob === 'function'
-    ? await compress(file instanceof Blob ? file : new Blob([bytes], { type: mime }), { signal, mime })
+    ? await compress(file instanceof Blob ? file : new Blob([bytes], { type: mime }), { signal, mime, bytes })
     : null;
   if (encoded?.blob) {
     const replaced = new Uint8Array(await encoded.blob.arrayBuffer());

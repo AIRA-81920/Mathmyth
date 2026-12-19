@@ -1,6 +1,6 @@
 export const APPLICATION_ID = 0x4d4d5954;
-// v12：会话与练习轮次带上学科；旧数据默认属于高等数学。
-export const SCHEMA_VERSION = 12;
+// v12：会话与练习轮次带上学科；v13：图片题面自动转写单独落库。
+export const SCHEMA_VERSION = 13;
 
 export const V1_REQUIRED_COLUMNS = {
   learner: ['id', 'display_name', 'created_at'],
@@ -54,7 +54,11 @@ export const V12_REQUIRED_COLUMNS = {
   conversation: [...V11_REQUIRED_COLUMNS.conversation, 'subject'],
   practice_run: [...V11_REQUIRED_COLUMNS.practice_run, 'subject'],
 };
-export const REQUIRED_COLUMNS = V12_REQUIRED_COLUMNS;
+export const V13_REQUIRED_COLUMNS = {
+  ...V12_REQUIRED_COLUMNS,
+  message: [...V12_REQUIRED_COLUMNS.message, 'ocr_text'],
+};
+export const REQUIRED_COLUMNS = V13_REQUIRED_COLUMNS;
 
 export const LEGACY_CORE_COLUMNS = Object.fromEntries(
   Object.entries(V1_REQUIRED_COLUMNS).filter(([table]) => ['learner', 'setting', 'conversation', 'message', 'image'].includes(table))

@@ -64,6 +64,6 @@ export default function KnowledgePatterns({ patterns, skeleton, viewKey, viewEpo
         </div>
       </article>;
     })}
-    {progress.failed && <p className="knowledge-note" role="status">具体结构已显示，练习记录暂时没能读出来。</p>}
+    {progress.failed && <p className="knowledge-note">具体结构已显示，练习记录暂时没能读出来。</p>}
   </section>;
 }

@@ -258,7 +258,7 @@ export default function ModelForm({ onStart, startDisabled = false }) {
           {feedback?.status === 'testing' ? '正在测试…' : '测试一下'}
         </button>
       </div>
-      <div className="form-feedback" role="status" aria-live="polite" aria-atomic="true">
+      <div className="form-feedback">
         {feedback && <p>{feedback.message}</p>}
       </div>
     </form>

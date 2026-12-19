@@ -47,7 +47,10 @@ svg { flex-shrink: 0; }
 .placeholder-page p { max-width: 290px; font-size: 13px; }
 .conversation-flow { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 24px 24px 28px; display: flex; flex-direction: column; gap: 22px; scrollbar-width: thin; }
 .message { width: fit-content; min-width: 0; max-width: 100%; font-size: 15px; line-height: 1.8; animation: appear var(--motion-duration) var(--motion-ease); overflow-wrap: anywhere; }
-.message-user { align-self: flex-end; max-width: 88%; padding: 10px 14px; border-radius: var(--radius-card); background: var(--surface-muted); }
+.message-user { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; width: fit-content; max-width: 88%; padding: 0; border-radius: 0; background: transparent; }
+.message-user-bubble { position: relative; width: fit-content; min-width: 36px; max-width: 100%; padding: 10px 14px; border-radius: var(--radius-card); background: var(--surface-muted); color: var(--text); font-size: 15px; line-height: 1.75; cursor: pointer; -webkit-user-select: text; user-select: text; }
+.message-user-bubble:active { background: color-mix(in srgb, var(--surface-muted) 88%, var(--text) 12%); }
+.message-user:focus-visible .message-user-bubble { outline: 1.5px solid var(--text); outline-offset: 3px; }
 .message-image { display: block; max-width: 100%; max-height: 220px; object-fit: contain; border-radius: var(--radius-control); margin-bottom: 10px; }
 .message-assistant { align-self: stretch; }
 .message-status { margin-top: 10px; font-size: 12px; }
@@ -72,7 +75,7 @@ svg { flex-shrink: 0; }
 .composer { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; margin: 0 16px calc(16px + env(safe-area-inset-bottom)); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--input-surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .composer-row { width: 100%; display: flex; align-items: flex-end; gap: 8px; }
 .composer-attachment { position: relative; align-self: flex-start; margin: 4px 4px 0; min-width: 86px; min-height: 72px; padding-right: 28px; display: flex; align-items: center; font-size: 12px; }
-.composer-attachment img { width: 86px; height: 86px; object-fit: contain; background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-control); }
+.composer-attachment img { width: 86px; height: 86px; object-fit: cover; object-position: center; background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-control); }
 .attachment-remove { position: absolute; right: -4px; top: -4px; width: 28px; height: 28px; min-height: 28px; }
 /* 思考模式下的断连提醒：只在"正在回答 + 开了思考"时出现一行，其它时候不占位。 */
 .composer-hint { padding: 0 2px 4px; font-size: 11.5px; color: var(--text-muted); }

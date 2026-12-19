@@ -41,3 +41,30 @@ export function evidenceMarkdown(content = '') {
   if (/[\u4e00-\u9fa5]/.test(value)) return value
   return `$$${value.trim()}$$`
 }
+
+const BARE_MATH_FUNCTIONS = new Set([
+  'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'arcsin', 'arccos', 'arctan',
+  'sinh', 'cosh', 'tanh', 'coth', 'sech', 'csch',
+  'log', 'ln', 'lim', 'max', 'min', 'sup', 'inf', 'det', 'gcd', 'mod',
+  'exp', 'arg', 'deg', 'dim', 'ker', 'hom', 'Pr', 'Re', 'Im',
+])
+
+// 用户从助手那里复制到的是裸 LaTeX。整条用户消息如果就是一条公式，补成
+// 块级公式；带中文、代码、Markdown 结构或英文句子的消息一律原样保留。
+// 这样「复制 → 粘贴 → 发送」不会因为少了定界符而显示成源码。
+export function bareFormulaMarkdown(content = '') {
+  const value = String(content ?? '')
+  const trimmed = value.trim()
+  if (!trimmed) return value
+  if (/\$|\\\[|\\\(/.test(trimmed)) return value
+  if (/[\u3400-\u9fff]/.test(trimmed)) return value
+  if (/```|~~~|`/.test(trimmed)) return value
+  if (/^\s{0,3}(?:#{1,6}\s|>\s|[-*+]\s|\d+[.)]\s)/m.test(trimmed)) return value
+  if (!/\\[a-zA-Z]/.test(trimmed) && !/[=^_{}]/.test(trimmed)) return value
+  const words = trimmed
+    .replace(/\\[a-zA-Z@]+\*?/g, ' ')
+    .replace(/\{[^{}]*\}/g, ' ')
+    .match(/[A-Za-z]{3,}/g) ?? []
+  if (!words.every((word) => BARE_MATH_FUNCTIONS.has(word))) return value
+  return `$$\n${trimmed}\n$$`
+}

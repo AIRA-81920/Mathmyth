@@ -3,6 +3,7 @@ import { auxiliaryRequest } from '../ai/auxiliary.js';
 import { localTargets } from '../practice/bank.js';
 import { prepareRouteQuestion } from '../practice/routes.js';
 import { visibleMessages } from './revisions.js';
+import { messageText } from './messageText.js';
 import { wantsChatPractice, chatRouteLetters } from './practiceIntent.js';
 import { getActiveSubject } from '../config/subject.js';
 export { wantsChatPractice } from './practiceIntent.js';
@@ -31,8 +32,8 @@ export async function pickChatPractice({ config, conversation, text, skeleton, t
   const history = visibleMessages(conversation.messages ?? []).filter(m => m.status !== 'streaming' && m.status !== 'error');
   const lastAnswer = [...history].reverse().find(m => m.role === 'assistant' && !m.practiceItemId);
   const relevant = new Set(trail.encounters.filter(e => e.conversationId === conversation.id && (!lastAnswer || e.messageId === lastAnswer.id)).map(e => e.scenarioId));
-  const source = [...history].reverse().find(m => m.role === 'user' && !wantsChatPractice(m.content) && !chatRouteLetters(m.content) && m.isMathQuestion !== false);
-  const context = history.slice(-8).map(m => ({ role: m.role, content: m.content.slice(0, 3000) }));
+  const source = [...history].reverse().find(m => m.role === 'user' && !wantsChatPractice(messageText(m)) && !chatRouteLetters(messageText(m)) && m.isMathQuestion !== false);
+  const context = history.slice(-8).map(m => ({ role: m.role, content: messageText(m).slice(0, 3000) }));
   const auxiliary = auxiliaryRequest(config);
   const request = payload => streamAnswer({ ...auxiliary, systemPrompt: instruction, signal,
     messages: [{ role: 'user', content: JSON.stringify({ request: text, context, ...payload }) }] });

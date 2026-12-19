@@ -1,5 +1,6 @@
 import { visibleMessages } from '../core/chat/revisions.js';
 import { routePaths } from '../core/chat/questionRoutes.js';
+import { messageText } from '../core/chat/messageText.js';
 
 const requests = new Map();
 const id = prefix => `${prefix}-${globalThis.crypto.randomUUID()}`;
@@ -85,7 +86,7 @@ export async function startRelatedPractice(store, options = {}, dependencies = {
       if (!path?.steps?.length) return failure('所选思路已变化，请重新选择。');
       const source = conversation.messages.find(message => message.id === userMessageId && message.role === 'user' && !message.superseded);
       if (!source) return failure('原题已变化，请从当前题目重新进入。');
-      sourceQuestion = [source.content || source.recognizedQuestion,
+      sourceQuestion = [messageText(source) || source.recognizedQuestion,
         ...(source.attachments ?? []).filter(entry => entry.kind === 'document').map(entry => entry.text)].filter(Boolean).join('\n\n');
       sourceAnswer = answer.content;
       sourceRoute = { steps: path.steps };

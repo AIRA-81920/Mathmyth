@@ -1,0 +1,142 @@
+/* 公式作为一个选区原子：拖选、长按、手柄范围都以整个公式为单位。
+   native ::selection 在 KaTeX 的分片 span 上会变成碎块，因此由 JS 给
+   整个 .katex 加选中类，这里只负责整块高亮。 */
+.math-markdown .katex {
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.math-markdown .katex::selection,
+.math-markdown .katex *::selection,
+.math-markdown .katex-html::selection,
+.math-markdown .katex-html *::selection,
+.math-markdown .katex-mathml::selection,
+.math-markdown .katex-mathml *::selection {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
+.math-markdown .katex.is-formula-selected {
+  background-color: var(--text) !important;
+  color: var(--surface) !important;
+  border-radius: 5px;
+  box-shadow: 0 0 0 3px var(--text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 长按/双击公式后的浮窗。固定在 body 上，不参与消息流布局；
+   位置由脚本按公式的视口矩形放置，选项数量随输入框是否可用而变化。 */
+.formula-selection-menu {
+  position: fixed;
+  z-index: 80;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 148px;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+  background: var(--surface-elevated);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 16%), 0 2px 6px rgb(0 0 0 / 8%);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.formula-selection-menu[hidden] {
+  display: none;
+}
+
+.formula-selection-menu:not([hidden]) {
+  animation: formula-selection-menu-in var(--motion-duration, 180ms) var(--motion-ease, ease-out);
+}
+
+.formula-selection-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms var(--motion-ease, ease-out);
+}
+
+.formula-selection-action[hidden] {
+  display: none;
+}
+
+.formula-selection-action:hover {
+  background: var(--surface-muted);
+}
+
+.formula-selection-action:active {
+  background: var(--surface-muted);
+}
+
+.formula-selection-action:focus-visible {
+  outline: 1.5px solid var(--text);
+  outline-offset: -1.5px;
+}
+
+.formula-selection-action[aria-busy='true'] {
+  cursor: progress;
+}
+
+.formula-selection-action + .formula-selection-action {
+  position: relative;
+}
+
+.formula-selection-action + .formula-selection-action::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+.formula-selection-action-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.formula-selection-action-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes formula-selection-menu-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formula-selection-menu:not([hidden]) {
+    animation: none;
+  }
+}

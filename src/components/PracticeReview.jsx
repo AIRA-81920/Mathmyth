@@ -45,7 +45,7 @@ export default function PracticeReview({ itemId, onClose }) {
       {isRouteQuestion(item.question) && expanded && <RouteReview question={item.question} revealed />}
       {expanded && <div className="practice-solution"><MathMarkdown>{item.question.solution}</MathMarkdown></div>}
     </div> : !error && <p className="muted">正在读取…</p>}
-    {error && <p className="muted" role="status">{error}</p>}
+    {error && <p className="muted">{error}</p>}
     <div className="dialog-actions">{item && <button type="button" className="button button-secondary" disabled={busy} onClick={reveal} aria-expanded={expanded}>{busy ? '正在读取…' : expanded ? '收起路线与答案' : '查看路线与答案'}</button>}
       <button type="button" className="button button-primary" onClick={onClose}>关闭</button></div>
   </ModalFrame>;

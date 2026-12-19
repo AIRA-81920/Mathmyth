@@ -41,6 +41,35 @@ export function getMessageQuestionClassification(engine, id) {
     status: message.is_math_question === null ? 'pending' : 'complete' };
 }
 
+// 一次取回当前窗口用户消息的题目标记和收藏状态，避免每条消息各跑一次 RPC。
+export function getMessageQuestionClassifications(engine, ids = []) {
+  const db = engine.ensureOpen();
+  const unique = [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id))];
+  if (!unique.length) return [];
+  const placeholders = unique.map(() => '?').join(',');
+  const messages = new Map(rows(db, `SELECT id,is_math_question,recognized_question,question_key FROM message
+    WHERE id IN (${placeholders}) AND role='user'`, unique).map((row) => [row.id, row]));
+  if (!messages.size) return [];
+  const messageKeys = [...new Set([...messages.values()].map((row) => row.question_key).filter(Boolean))];
+  const starFilter = messageKeys.length
+    ? `source_message_id IN (${placeholders}) OR question_key IN (${messageKeys.map(() => '?').join(',')})`
+    : `source_message_id IN (${placeholders})`;
+  const stars = rows(db, `SELECT id,source_message_id,question_key FROM starred_question WHERE learner_id=? AND (${starFilter})`,
+    [learner(db), ...unique, ...messageKeys]);
+  const byMessage = new Map(), byKey = new Map();
+  for (const star of stars) {
+    if (star.source_message_id) byMessage.set(star.source_message_id, star);
+    if (star.question_key) byKey.set(star.question_key, star);
+  }
+  return unique.map((id) => messages.get(id)).filter(Boolean).map((row) => {
+    const star = byMessage.get(row.id) ?? byKey.get(row.question_key);
+    return { messageId: row.id, isMathQuestion: row.is_math_question === null ? null : Boolean(row.is_math_question),
+      recognizedQuestion: row.recognized_question, questionKey: row.question_key,
+      starred: Boolean(star), starId: star?.id ?? null,
+      status: row.is_math_question === null ? 'pending' : 'complete' };
+  });
+}
+
 export async function requestMessageQuestionClassification(engine, id) {
   await engine.transaction((db) => requestClassification(db, id));
   return getMessageQuestionClassification(engine, id);

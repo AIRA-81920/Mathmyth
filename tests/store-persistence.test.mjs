@@ -91,13 +91,17 @@ function mockDatabase(seed = {}) {
   return api;
 }
 
-async function createHarness(database, { allowBootFailure = false } = {}) {
+async function createHarness(database, { allowBootFailure = false, imageCompactor } = {}) {
   const jobs = [];
   const key = randomUUID();
   const mocks = globalThis.__persistenceTestStreams ??= new Map();
   const stream = (kind) => (options) => new Promise((resolve, reject) => jobs.push({ kind, ...options, resolve, reject }));
-  mocks.set(key, { text: stream('text') });
+  mocks.set(key, { text: stream('text'), imageCompactor });
   let source = await readFile(storeUrl, 'utf8');
+  if (imageCompactor) {
+    source = source.replace("import { compressPendingAttachments } from '../core/images/pending.js';",
+      `const compressPendingAttachments = globalThis.__persistenceTestStreams.get('${key}').imageCompactor;`);
+  }
   source = source.replace("import { streamAnswer } from '../core/ai/client.js';", `const streamAnswer = globalThis.__persistenceTestStreams.get('${key}').text;`)
     .replace("from 'zustand'", `from '${import.meta.resolve('zustand')}'`)
     .replace(/from '(\.\.?\/[^']+)'/g, (_, relative) => `from '${new URL(relative, storeUrl).href}'`);
@@ -517,4 +521,63 @@ test('方法讨论只在内存里，点过存进历史才整条落库', async ()
   assert.ok((stored.messages ?? []).length >= 1, '存进历史必须带上已有消息');
   assert.equal(saved.length, 0);
   assert.equal(await app.state().saveMethodConversation(id), false, '已经存过的不再重复写');
+});
+
+test('发送不等待入库压缩；模型请求先用原图跑起来，后台再替换本地副本', async (t) => {
+  const database = mockDatabase();
+  const started = deferred();
+  let deliver;
+  let calls = 0;
+  const app = await createHarness(database, {
+    imageCompactor: (items) => {
+      calls += 1;
+      assert.equal(items.length, 1);
+      started.resolve();
+      return new Promise((resolve) => { deliver = resolve; });
+    },
+  });
+  t.after(() => app.persistence.dispose());
+  app.onboard();
+  const original = Uint8Array.from([1, 2, 3]);
+  const compressed = Uint8Array.from([4, 5, 6, 7]);
+  const dataUrl = 'data:image/png;base64,AQID';
+  const attachment = { id: 'image-compact-one', kind: 'image', name: '题目.png', mime: 'image/png',
+    bytes: original, dataUrl, pendingCompress: true };
+
+  const solving = app.state().sendMessage('', { attachments: [attachment] });
+  const deadline = Date.now() + 2000;
+  while (!app.jobs.length && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(app.jobs.length, 1, '压缩还没完成，模型请求就必须已经发出去');
+  await started.promise;
+
+  const before = app.conversation().messages.find((item) => item.role === 'user');
+  assert.equal(before.attachments[0].pendingCompress, undefined, '压缩标记属于选图阶段，不能留在已发送消息里');
+  assert.equal(before.attachments[0].dataUrl, dataUrl, '上传打开之前一直是原图');
+  assert.equal(before.attachments[0].bytes, original);
+  const forwardedImages = app.jobs[0].messages
+    .flatMap((item) => Array.isArray(item.content) ? item.content : [])
+    .filter((part) => part.type === 'image_url');
+  assert.deepEqual(forwardedImages.map((part) => part.image_url.url), [dataUrl], '真正发给模型的是原图');
+
+  deliver([{ id: attachment.id, kind: 'image', name: '题目.jpg', mime: 'image/jpeg', bytes: compressed, dataUrl }]);
+  const poll = Date.now() + 2000;
+  while (app.conversation().messages.find((item) => item.role === 'user').attachments[0].bytes !== compressed && Date.now() < poll) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  const after = app.conversation().messages.find((item) => item.role === 'user');
+  assert.equal(calls, 1);
+  assert.equal(after.attachments[0].bytes, compressed, '后台把入库副本换成压缩结果');
+  assert.equal(after.attachments[0].mime, 'image/jpeg');
+  assert.equal(after.attachments[0].name, '题目.jpg');
+  assert.equal(after.attachments[0].dataUrl, dataUrl, '后台压缩不能改模型要读的 dataUrl');
+  assert.equal(after.image.bytes, compressed, 'message.image 与附件共用同一份入库副本');
+  assert.equal(after.image.dataUrl, dataUrl);
+
+  app.jobs[0].resolve('回答');
+  await solving;
+  await app.state().flushStorage();
+  const stored = database.disk.conversations.get(app.conversation().id).messages[0];
+  assert.deepEqual(stored.attachments[0].bytes, compressed);
+  assert.equal(stored.attachments[0].dataUrl, dataUrl);
+  assert.equal(stored.attachments[0].replaceImage, true, '下一次普通保存要能替换数据库里的旧副本');
 });

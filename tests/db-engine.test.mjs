@@ -364,3 +364,55 @@ test('foreign keys remain enabled after exports and prevent invalid recheck refe
   assert.deepEqual(await engine.exportDatabase(), before);
   engine.close();
 });
+
+test('a send-time storage replacement updates an existing image; a plain duplicate reference cannot overwrite it', async () => {
+  const { engine } = await populated();
+  // 附加两个字节仍是一张有效的 PNG；用来模拟“压缩后的入库副本”与原始副本不同。
+  const compacted = Uint8Array.from([...imageBytes, 0, 0]);
+  const replacement = conversation('conversation-one');
+  replacement.messages[0].image = { id: image.id, name: '题目-入库.png', mime: 'image/png', bytes: compacted, replaceImage: true };
+  await engine.saveChanges({ conversations: [replacement] });
+  assert.deepEqual(engine.loadImage(image.id).bytes, compacted);
+  assert.equal(engine.loadImage(image.id).name, '题目-入库.png');
+
+  const plainDuplicate = conversation('conversation-one');
+  plainDuplicate.messages[0].image = { id: image.id, name: '题目.png', mime: 'image/png', bytes: imageBytes };
+  await engine.saveChanges({ conversations: [plainDuplicate] });
+  assert.deepEqual(engine.loadImage(image.id).bytes, compacted, '重试/版本引用的原图不能把压缩副本写回去');
+  engine.close();
+});
+
+test('OCR text round-trips separately and a version 12 backup gains the nullable column on import', async () => {
+  const storage = new MemoryStorage();
+  const engine = createEngine(storage);
+  try {
+    await engine.initializeDatabase();
+    const chat = conversation();
+    const ocrText = String.raw`求 $\int_0^1 x^2\,dx$。`;
+    chat.messages[0].ocrText = ocrText;
+    await engine.saveChanges({ conversations: [chat] });
+    const loaded = engine.loadConversation(chat.id).messages[0];
+    assert.equal(loaded.content, chat.messages[0].content, '用户正文不被 OCR 污染');
+    assert.equal(loaded.ocrText, ocrText);
+
+    const oldBytes = await altered(await engine.exportDatabase(), (db) => {
+      db.run('ALTER TABLE message DROP COLUMN ocr_text');
+      db.run('PRAGMA user_version=12');
+    });
+    const target = createEngine(new MemoryStorage());
+    try {
+      await target.initializeDatabase();
+      const candidate = await target.prepareImport(oldBytes);
+      await target.commitImport(candidate.token);
+      const db = new SQL.Database(await target.exportDatabase());
+      assert.equal(db.exec('PRAGMA user_version')[0].values[0][0], SCHEMA_VERSION);
+      db.close();
+      const restored = target.loadConversation(chat.id).messages[0];
+      assert.equal(restored.content, chat.messages[0].content);
+      assert.equal(restored.ocrText, undefined);
+      // A v13 write after migration still round-trips.
+      await target.saveChanges({ conversations: [{ ...chat, messages: chat.messages.map((message, index) => index ? message : { ...message, ocrText }) }] });
+      assert.equal(target.loadConversation(chat.id).messages[0].ocrText, ocrText);
+    } finally { target.close(); }
+  } finally { engine.close(); }
+});

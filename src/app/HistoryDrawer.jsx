@@ -4,6 +4,7 @@ import { useAppStore } from '../store/appStore.js'
 import MessageMenu from '../components/MessageMenu.jsx'
 import ModalFrame from '../components/ModalFrame.jsx'
 import { bindHistorySwipe } from '../core/ui/historySwipe.js'
+import { canRestoreFocus, isTouchCompatibilityMouseDown, isUsableFocusTarget } from '../core/ui/focusRestore.js'
 import { useWideLayout } from '../core/ui/layout.js'
 import { createHistorySelector } from '../core/chat/historySummary.js'
 
@@ -58,6 +59,8 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
   // 本次打开是否已经复位过滚动位置：同一次打开内只复位一次，不打断用户自己的滚动。
   const resetScrollRef = useRef(false)
   const restoreFocusRef = useRef(true)
+  const openRef = useRef(open)
+  openRef.current = open
   const pressRef = useRef(null)
   const suppressRef = useRef(false)
   const [menu, setMenu] = useState(null)
@@ -145,10 +148,27 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
         first.focus()
       }
     }
+    // 主界面不再挂 inert（那会同步遍历整棵会话子树）。抽屉打开期间用 focusin
+    // 守卫兜住键盘/程序化聚焦；抽屉自己的菜单与确认弹窗在 document.body 的
+    // 独立层里，不能误抢走焦点。
+    function handleFocusIn(event) {
+      if (drawer.contains(event.target)) return
+      if (event.target.closest?.('.message-menu-layer, .dialog-layer, .formula-selection-menu')) return
+      drawer.querySelector('button')?.focus()
+    }
     document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('focusin', handleFocusIn)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      if (restoreFocusRef.current && previous?.isConnected) requestAnimationFrame(() => previous.focus())
+      document.removeEventListener('focusin', handleFocusIn)
+      // Unmounting the whole shell is not a close; don't steal focus from
+      // whatever the next screen owns. A normal close renders open=false first.
+      if (openRef.current) return
+      if (!restoreFocusRef.current || !isUsableFocusTarget(previous)) return
+      requestAnimationFrame(() => {
+        if (!canRestoreFocus(previous)) return
+        previous.focus()
+      })
     }
   }, [open, setDrawerOpen])
 
@@ -199,6 +219,13 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
   }
 
   function clearPress() { clearTimeout(pressRef.current?.timer); pressRef.current = null }
+  function handleCloseMouseDown(event) {
+    // 只拦截触摸产生的兼容 mousedown：它会让关闭按钮在点击时抢焦点，
+    // 在长页面上触发一次昂贵的焦点切换。鼠标、键盘、程序化 click 和
+    // 来源不明的事件都保持浏览器默认行为。
+    if (!isTouchCompatibilityMouseDown(event.nativeEvent)) return
+    event.preventDefault()
+  }
   function animateRowOut(id) {
     const row = drawerRef.current?.querySelector('.history-item[data-conversation-id="' + id + '"]')
     if (!row) return Promise.resolve()
@@ -241,14 +268,14 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
         aria-label="会话历史与设置" aria-hidden={!visible || undefined}>
         <div className="drawer-header">
           <button className="drawer-new" onClick={() => navigate(newConversation)}><Plus size={18} strokeWidth={1.6} aria-hidden="true" />新对话</button>
-          <button className="icon-button" aria-label="关闭抽屉" onClick={() => setDrawerOpen(false)}><X size={18} strokeWidth={1.6} aria-hidden="true" /></button>
+          <button className="icon-button" aria-label="关闭抽屉" onMouseDown={handleCloseMouseDown} onClick={() => setDrawerOpen(false)}><X size={18} strokeWidth={1.6} aria-hidden="true" /></button>
         </div>
         <div className="history-search"><Search size={16} aria-hidden="true" /><input aria-label="搜索历史会话" type="search" placeholder="搜索标题和聊天内容" value={query} maxLength={120} onChange={(event) => setQuery(event.target.value)} />
           {query && <button className="icon-button" type="button" aria-label="清除搜索" onClick={() => setQuery('')}><X size={15} /></button>}
         </div>
         <div className="history-list" ref={listRef}>
           {listReady && <>
-          {needle && (searching || searchError) && <p className="history-empty muted" role="status">{searchError || '正在搜索…'}</p>}
+          {needle && (searching || searchError) && <p className="history-empty muted">{searchError || '正在搜索…'}</p>}
           {groups.length === 0 && !searching && <p className="history-empty muted">{needle ? '没有找到相关会话。' : '还没有会话。'}</p>}
           {groups.map((group) => (
             <section key={group.key} className="history-group" aria-label={group.label}>
@@ -263,6 +290,9 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
                     // 现在由父组件在动画 finished 之后回调，并用 startTransition 做可中断重渲染。
                     const select = () => navigate(() => selectConversation(conversation.id))
                     if (!open) { select(); return }
+                    // 切会话是导航而不是普通关闭：在排队时就让清理逻辑知道不要把
+                    // 焦点还给旧页面。等 pending 执行时再改 restoreFocusRef 已经太晚。
+                    restoreFocusRef.current = false
                     if (onCloseThenSwitch) onCloseThenSwitch(select)
                     else { setDrawerOpen(false); select() }
                   }}
@@ -300,7 +330,7 @@ export default function HistoryDrawer({ layerRef, onProgress, onCloseThenSwitch,
       <h2 id="history-operation-title">{dialog?.kind === 'rename' ? '重命名对话' : '删除对话'}</h2>
       {dialog?.kind === 'rename' ? <input className="field-control" aria-label="对话名称" value={title} maxLength={80} disabled={working} onChange={(event) => setTitle(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && title.trim()) confirm() }} />
         : <><p>删除「{dialog?.conversation.title}」？</p><label className="history-delete-choice"><input type="checkbox" checked={includeLearning} disabled={working} onChange={(event) => setIncludeLearning(event.target.checked)} />同时删除这段对话产生的学习记录</label><p className="field-hint">{includeLearning ? '同时删除足迹，其它对话的学习记录保留。' : '保留足迹、题面摘要和学习记录。'}</p></>}
-      {error && <p className="field-hint" role="status">{error}</p>}
+      {error && <p className="field-hint">{error}</p>}
       <div className="dialog-actions"><button className="button button-secondary" disabled={working} onClick={() => setDialog(null)}>取消</button><button className="button button-primary" disabled={working || (dialog?.kind === 'rename' && !title.trim())} onClick={confirm}>{working ? '正在保存…' : dialog?.kind === 'rename' ? '保存' : '删除'}</button></div>
     </ModalFrame></>
   )

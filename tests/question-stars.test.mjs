@@ -150,3 +150,34 @@ test('metadata-only star lists do not read image bytes, and one detail loads a r
   assert.throws(() => engine.loadStarredQuestion('missing'), (error) => error.code === 'question_star_not_found');
   engine.close();
 });
+
+test('batch classification returns question and star state for the rendered user messages in one call', async () => {
+  const { engine } = await setup();
+  await engine.saveChanges({ conversations: [conversation('batch-a'), conversation('batch-b')] });
+  const pending = engine.getMessageQuestionClassifications(['batch-a-u', 'batch-b-u', 'missing']);
+  assert.equal(pending.length, 2);
+  assert.equal(pending.every((item) => item.isMathQuestion === null), true);
+  await classify(engine, true);
+  await classify(engine, true);
+  await engine.setQuestionStar({ messageId: 'batch-a-u' });
+  const result = engine.getMessageQuestionClassifications(['batch-a-u', 'batch-b-u', 'missing']);
+  assert.equal(result.length, 2);
+  const first = result.find((item) => item.messageId === 'batch-a-u');
+  assert.equal(first.isMathQuestion, true);
+  assert.equal(first.starred, true);
+  assert.ok(first.starId);
+  assert.equal(result.find((item) => item.messageId === 'batch-b-u').starred, false);
+  engine.close();
+});
+
+test('background classification reads the separate OCR text as the user question', async () => {
+  const { engine } = await setup();
+  const chat = conversation('ocr-source');
+  chat.messages[0].content = '';
+  chat.messages[0].ocrText = String.raw`求 $\lim_{x\to0}\sin x/x$。`;
+  await engine.saveChanges({ conversations: [chat] });
+  const claim = await engine.claimNextJob();
+  const payload = typeof claim.payload === 'string' ? JSON.parse(claim.payload) : claim.payload;
+  assert.equal(payload.source.userQuestion, String.raw`求 $\lim_{x\to0}\sin x/x$。`);
+  engine.close();
+});

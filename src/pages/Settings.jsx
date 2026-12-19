@@ -155,7 +155,7 @@ export default function Settings({ onClose }) {
             </button>
           </div>
           <p className="field-hint muted">备份含会话、题图、学习记录、收藏和个人易错点，不含 API Key。导入时保留本机已有配置，新设备需填写 Key。</p>
-          <p className="field-hint muted" role="status" aria-live="polite">
+          <p className="field-hint muted storage-feedback">
             {busy && !feedback ? '正在处理本地数据…' : feedback || storageError || (storageStatus === 'saving' ? '正在保存…' : '')}
           </p>
           {storageStatus === 'error' && <button className="button button-secondary storage-retry" type="button" disabled={busy} onClick={() => runOperation(retryStorage, '本地数据已重新读取或保存。')}>重试</button>}

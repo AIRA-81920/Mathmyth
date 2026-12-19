@@ -1,8 +1,11 @@
-import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from 'react'
-import { ArrowUp, Camera, Plus, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Image as ImageIcon, Paperclip, Square, X, FileText } from 'lucide-react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from 'react'
+import { ArrowUp, Camera, Plus, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Copy, Image as ImageIcon, Paperclip, Pencil, RotateCcw, Square, Star, X, FileText } from 'lucide-react'
 import { useAppStore } from '../store/appStore.js'
 import MathMarkdown from '../components/MathMarkdown.jsx'
-import MessageMenu from '../components/MessageMenu.jsx'
+import { bareFormulaMarkdown } from '../components/mathContent.js'
+import MessageImageStrip from '../components/MessageImageStrip.jsx'
+import MessageImageViewer from '../components/MessageImageViewer.jsx'
+import UserOcrCard from '../components/UserOcrCard.jsx'
 import ThinkingIndicator from '../components/ThinkingIndicator.jsx'
 import ChatPracticeCard from '../components/ChatPracticeCard.jsx'
 import AnimatedDisclosure from '../components/AnimatedDisclosure.jsx'
@@ -14,8 +17,11 @@ import { thinkingCapability } from '../core/ai/answerThinking.js'
 import { loadSkeleton } from '../core/skeleton/load.js'
 import { useChatPracticeStore } from '../store/chatPracticeStore.js'
 import { visibleMessages, revisionIndex } from '../core/chat/revisions.js'
+import { messageText } from '../core/chat/messageText.js'
 import { wantsChatPractice } from '../core/chat/practiceIntent.js'
-import { getMessageQuestionClassification, requestMessageQuestionClassification, setQuestionStar, onDatabaseChange, loadAnswerQuestionRoutes, listChatPracticeOrigins } from '../core/db/database.js'
+import { getMessageQuestionClassification, getMessageQuestionClassifications, requestMessageQuestionClassification, setQuestionStar, onDatabaseChange, loadAnswerQuestionRoutes, listChatPracticeOrigins } from '../core/db/database.js'
+import { copyPlainText } from '../core/ui/clipboard.js'
+import { registerFormulaComposer } from '../core/ui/formulaSelection.js'
 import '../styles/message-actions.css'
 import { readAttachment, FILE_ACCEPT } from '../core/files/input.js'
 import { isNative, pickNativePhoto, photoToFile, onRestoredPhoto } from '../core/platform/photos.js'
@@ -41,6 +47,7 @@ function Ask({ active = true }) {
   const reviseUserMessage = useAppStore((state) => state.reviseUserMessage)
   const conversationLoading = useAppStore((state) => state.conversationLoading)
   const dataOperation = useAppStore((state) => state.dataOperation)
+  const storageInitialized = useAppStore((state) => state.storageInitialized)
   const storageError = useAppStore((state) => state.storageError)
   // 学科切换后，用于知识点对照的骨架索引需要整体重读。
   const subjectEpoch = useAppStore((state) => state.subjectEpoch)
@@ -50,7 +57,9 @@ function Ask({ active = true }) {
   const guidedComposer = useAppStore((state) => state.guidedComposer)
   const lockedComposer = Boolean(guidedComposer && guidedComposer.conversationId === currentId)
   const updateDraft = (text) => { setDraft(text); useAppStore.getState().setChatDraft(currentId, text) }
-  const [menu, setMenu] = useState(null)
+  const [openActionsId, setOpenActionsId] = useState(null)
+  const [viewer, setViewer] = useState(null)
+  const [toast, setToast] = useState('')
   const [editing, setEditing] = useState(null)
   const [answering, setAnswering] = useState(null)
   const practiceBusy = useChatPracticeStore((state) => Boolean(state.busy[answering?.id]))
@@ -68,6 +77,17 @@ function Ask({ active = true }) {
   const [readProgress, setReadProgress] = useState('')
   const [readingImage, setReadingImage] = useState(false)
   const [inputError, setInputError] = useState('')
+  const toastTimer = useRef(0)
+  const notify = useCallback((text) => {
+    setToast(text)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(''), 2200)
+  }, [])
+  const openImage = useCallback((images, index) => {
+    setOpenActionsId(null)
+    setViewer({ images, index })
+  }, [])
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
   const inputRef = useRef(null)
   const classificationEpoch = useRef(0)
   const flowRef = useRef(null)
@@ -76,7 +96,6 @@ function Ask({ active = true }) {
   const cameraRef = useRef(null)
   const fileRef = useRef(null)
   const imageTaskRef = useRef({ version: 0, controller: null })
-  const longPressRef = useRef(null)
   const restoredHandler = useRef(null)
   const allMessages = conversation?.messages ?? []
   // P5：会话内容没变时消息列表保持同一引用，下面的 userIds / 定位签名才不会每次都重建。
@@ -88,7 +107,7 @@ function Ask({ active = true }) {
   const editingMessage = editing && messages.find((message) => message.id === editing.id)
   const writing = editing || answering
   const composerText = writing ? writing.text : draft
-  const canSubmit = editing ? Boolean(editingMessage && (editing.text.trim() || editingMessage.image || editingMessage.attachments?.length)) : answering ? Boolean(answering.text.trim()) : Boolean(draft.trim() || attachments.length)
+  const canSubmit = editing ? Boolean(editingMessage && (editing.text.trim() || editingMessage.image || editingMessage.attachments?.length || editingMessage.ocrText)) : answering ? Boolean(answering.text.trim()) : Boolean(draft.trim() || attachments.length)
   const busy = messages.some((message) => message.status === 'streaming') || practiceBusy
   // 一题一槽：同一对话里只有最新一张练习卡默认展开。
   const latestPracticeMessageId = [...messages].reverse().find((message) => message.practiceItemId)?.id
@@ -132,6 +151,33 @@ function Ask({ active = true }) {
     return () => clearTimeout(timer)
   }, [questionFocus?.messageId, questionFocus?.nonce])
   const blocked = Boolean(conversationLoading || conversation?.loaded === false || dataOperation)
+  // 公式浮窗的「有问题…」把公式作为 Markdown 数学块带入当前输入框，不清空已有草稿。
+  // 只登记真正可编辑的正常输入框；编辑旧消息、写关键步骤或引导锁定时不提供该动作。
+  useEffect(() => {
+    if (!active || writing || blocked || lockedComposer) return undefined;
+    return registerFormulaComposer((text) => {
+      const input = inputRef.current;
+      const addition = String(text ?? '');
+      if (!input || input.disabled || input.readOnly || !addition.trim()) return false;
+      if (input.getAttribute('aria-label') !== '输入题目') return false;
+      if (useAppStore.getState().currentConversationId !== currentId) return false;
+      input.focus();
+      const existing = input.value;
+      const next = existing.trim() ? existing.replace(/\s+$/, '') + '\n\n' + addition : addition;
+      setDraft(next);
+      useAppStore.getState().setChatDraft(currentId, next);
+      setInputError('');
+      requestAnimationFrame(() => {
+        const target = inputRef.current;
+        if (!target) return;
+        target.focus();
+        const end = target.value.length;
+        target.setSelectionRange(end, end);
+        target.scrollTop = target.scrollHeight;
+      });
+      return true;
+    });
+  }, [active, blocked, currentId, lockedComposer, writing]);
   // 出题分流：措辞像出题时，在输入框上方给一个「用题库」的显式入口；
   // 直接发送则交给模型随手出题（不再由关键词劫持）。
   const bankOffer = !writing && !blocked && !readingImage && attachments.length === 0 && Boolean(draft.trim()) && wantsChatPractice(draft)
@@ -142,6 +188,50 @@ function Ask({ active = true }) {
   const messageWindow = useMessageWindow({ flowRef, messages, currentId, focus: questionFocus })
   const renderedMessages = useMemo(() => messages.slice(messageWindow.start), [messages, messageWindow.start])
   const renderedIds = useMemo(() => new Set(renderedMessages.map((message) => message.id)), [renderedMessages])
+  // 题签只认 AI 的分类结果。这里一次取回当前消息窗口的标记和收藏状态，
+  // 替代过去“每条消息打开菜单才查一次”的往返；分类任务完成时只补一次。
+  const classificationIds = useMemo(() => renderedMessages
+    .filter((message) => message.role === 'user' && !message.superseded && message.isMathQuestion !== false)
+    .map((message) => message.id).join('|'), [renderedMessages])
+  useEffect(() => {
+    if (!storageInitialized || blocked || !classificationIds) return
+    const ids = classificationIds.split('|');
+    const owner = classificationEpoch.current;
+    let live = true, sequence = 0;
+    async function load() {
+      const current = ++sequence;
+      try {
+        const list = await getMessageQuestionClassifications(ids);
+        if (!live || current !== sequence || classificationEpoch.current !== owner) return;
+        setClassifications(Object.fromEntries(list.map((item) => [item.messageId, item])));
+      } catch { /* 分类读取失败不阻塞对话；后台任务会继续尝试。 */ }
+    }
+    load();
+    const unsubscribe = onDatabaseChange(({ method }) => {
+      if (!['checkpointJob', 'completeJob', 'setQuestionStar', 'removeStarredQuestion', 'commitImport', 'clearDatabase'].includes(method)) return;
+      load();
+    });
+    return () => { live = false; unsubscribe(); };
+  }, [classificationIds, currentId, storageInitialized, blocked])
+  useEffect(() => {
+    if (!openActionsId) return;
+    const close = (event) => {
+      if (event.target.closest?.('.message-user')?.dataset.messageId === openActionsId) return;
+      setOpenActionsId(null);
+    };
+    document.addEventListener('pointerdown', close, true);
+    return () => document.removeEventListener('pointerdown', close, true);
+  }, [openActionsId])
+  useEffect(() => {
+    if (!openActionsId) return;
+    const timer = setTimeout(() => {
+      const tray = document.querySelector(`.message-user[data-message-id="${openActionsId}"] .message-action-tray`);
+      const bounds = flowRef.current?.getBoundingClientRect();
+      if (!tray || !bounds) return;
+      if (tray.getBoundingClientRect().bottom > bounds.bottom - 8) tray.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [openActionsId])
   const [pendingNav, setPendingNav] = useState(0)
   // 补全窗口的那一帧渲染完成后才定位，避免在只有后几轮的 DOM 上算出"没有上一个输入"。
   useLayoutEffect(() => {
@@ -163,7 +253,9 @@ function Ask({ active = true }) {
   useLayoutEffect(() => {
     const store = useAppStore.getState()
     setDraft(store.guidedComposer?.conversationId === currentId ? store.guidedComposer.text : (store.chatDrafts[currentId] ?? ''))
-    setMenu(null)
+    setOpenActionsId(null)
+    setViewer(null)
+    setToast('')
     setEditing(null)
     setAnswering(null)
     setClassifications({})
@@ -222,28 +314,15 @@ function Ask({ active = true }) {
     return () => { live = false; stopTimer(); unsubscribe() };
   }, [currentId])
 
-  useEffect(() => () => clearTimeout(longPressRef.current?.timer), [])
-
   useEffect(() => {
     if (active) return
-    setMenu(null); setPickerOpen(false); setCameraOpen(false); setCrop(null)
-    clearLongPress()
+    setOpenActionsId(null); setViewer(null); setPickerOpen(false); setCameraOpen(false); setCrop(null)
   }, [active])
   useEffect(() => {
     if (!writing || !active) return
     const frame = requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
     return () => cancelAnimationFrame(frame)
   }, [writing?.id, active])
-  useEffect(() => {
-    if (menu?.kind !== 'question') return
-    const message = messages.find((item) => item.id === menu.messageId)
-    if (!message) return
-    refreshClassification(message, true)
-    return onDatabaseChange(({ method }) => {
-      if (['checkpointJob', 'completeJob', 'setQuestionStar', 'removeStarredQuestion'].includes(method)) refreshClassification(message)
-    })
-  }, [menu?.messageId, currentId])
-
   // 这里原本还有一条「blocked/currentId 变化就把焦点塞进输入框」的 layout effect，
   // 已删除：它会让每次切换会话或解除阻塞时都弹出键盘。
 
@@ -269,24 +348,13 @@ function Ask({ active = true }) {
       return
     }
     setInputError('')
-    // 压缩推迟到这一刻：选图与拍照只出预览，真正要上传前才把还没压过的图片压成 JPEG。
-    // 裁切过的图在裁切那一步已经压好，这里不会重复压第二次。
-    let finalAttachments = attachments
-    if (attachments.some((item) => item.pendingCompress)) {
-      const ownerId = useAppStore.getState().currentConversationId
-      setReadingImage(true)
-      setReadProgress('正在准备图片…')
-      try { finalAttachments = await compressPending(attachments) }
-      catch { setReadingImage(false); setReadProgress(''); setInputError('图片暂时没能准备好，请重试。'); return }
-      setReadingImage(false)
-      setReadProgress('')
-      if (!active || useAppStore.getState().currentConversationId !== ownerId) return
-    }
+    // 压缩在“发送”这一拍由 sendMessage 启动，并放到后台与模型请求并行。这里不再等它：
+    // 选图仍只出预览，裁切过的图仍只在裁切时压一次，上传用的始终是原图 dataUrl。
     // 显式的 /练习 仍然直达题库；其余一律交给模型。
     const explicitBank = /^(?:\/练习|\/practice)(?:\s|$)/i.test(draft.trim())
     sendMessage(draft, {
       ...(explicitBank ? { useBank: true } : {}),
-      ...(finalAttachments.length ? { attachments: finalAttachments.map(submissionAttachment) } : {}),
+      ...(attachments.length ? { attachments: attachments.map(submissionAttachment) } : {}),
     })
     // 题已经发出去了，预置的那道题就该解锁：否则下次回到这个会话，
     // 输入框里还挂着同一道题，看起来像"它又要我问一遍"。
@@ -297,32 +365,15 @@ function Ask({ active = true }) {
     inputRef.current.focus({ preventScroll: true })
   }
 
-  // 把「选图时跳过压缩」的图片在发送前统一压一次。环境不支持或无需压缩时保持原图，
-  // 绝不因为压缩失败而让消息发不出去。
-  async function compressPending(items) {
-    const { compressImage } = await import('../core/images/resize.js')
-    const done = []
-    for (const item of items) {
-      const { pendingCompress, ...rest } = item
-      if (!pendingCompress) { done.push(item); continue }
-      let encoded = null
-      try { encoded = await compressImage(new File([item.bytes], item.name, { type: item.mime }), { mime: item.mime }) }
-      catch { encoded = null }
-      if (!encoded?.blob?.size) { done.push(rest); continue }
-      const name = encoded.mime === 'image/jpeg' ? item.name.replace(/\.[^.]+$/, '.jpg') : item.name
-      done.push({ ...rest, bytes: new Uint8Array(await encoded.blob.arrayBuffer()), mime: encoded.mime, name })
-    }
-    return done
-  }
-
-  function openMenu(event, message) {
-    if (!active || message.role !== 'user' || message.superseded || message.status === 'streaming') return
-    if (event.target.closest('button,a,input,textarea,select')) return
-    if (message.role === 'assistant' && !message.content) return
-    event.preventDefault()
-    const rect = event.currentTarget.getBoundingClientRect()
-    setMenu({ kind: message.role === 'user' ? 'question' : 'answer', messageId: message.id,
-      anchor: { x: event.clientX || rect.left + 16, y: event.clientY || rect.top + 24 }, trigger: event.currentTarget })
+  function ensureClassification(message) {
+    if (!storageInitialized || blocked) return;
+    const known = classifications[message.id];
+    if (known?.status === 'complete' || (message.isMathQuestion !== null && message.isMathQuestion !== undefined)) return;
+    const owner = classificationEpoch.current, id = currentId;
+    Promise.resolve(requestMessageQuestionClassification(message.id)).then((result) => {
+      if (!result || classificationEpoch.current !== owner || useAppStore.getState().currentConversationId !== id) return;
+      setClassifications((items) => ({ ...items, [message.id]: result }));
+    }).catch(() => { /* 分类失败不打断消息操作。 */ });
   }
 
   async function refreshClassification(message, request = false) {
@@ -360,18 +411,32 @@ function Ask({ active = true }) {
     if (pending) { setEditing(null); Promise.resolve(pending).catch(() => setInputError('暂时无法重新发送，请重试。')) }
   }
 
-  const menuMessage = menu && messages.find((item) => item.id === menu.messageId)
-  const menuItems = menu?.kind === 'question' && menuMessage ? [
-    { label: '重试', disabled: busy || blocked, onSelect: () => retryOrEdit(menuMessage, undefined, 'retry') },
-    { label: '编辑', disabled: busy || blocked, onSelect: () => { setPickerOpen(false); setAnswering(null); setEditing({ id: menuMessage.id, text: menuMessage.content || '' }) } },
-    ...((classifications[menuMessage.id]?.isMathQuestion === true || menuMessage.isMathQuestion === true) ? [
-      { label: classifications[menuMessage.id]?.starred ? '取消 Star 收藏' : 'Star 收藏', disabled: starring || blocked, onSelect: () => starMessage(menuMessage) },
-    ] : []),
-  ] : undefined
+  function toggleActions(message, viaKeyboard = false) {
+    const next = openActionsId === message.id ? null : message.id;
+    setOpenActionsId(next);
+    if (!next) return;
+    ensureClassification(message);
+    if (viaKeyboard) requestAnimationFrame(() => {
+      document.querySelector(`.message-user[data-message-id="${message.id}"] .message-action-button:not(:disabled)`)?.focus({ preventScroll: true });
+    });
+  }
 
-  function clearLongPress() {
-    clearTimeout(longPressRef.current?.timer)
-    longPressRef.current = null
+  async function copyMessage(message) {
+    const value = messageText(message);
+    setOpenActionsId(null);
+    if (!value) { notify('这条消息没有可复制的文字'); return; }
+    const copied = await copyPlainText(value);
+    notify(copied ? '消息已复制（LaTeX 源码）' : '复制失败，请手动选择文字');
+  }
+
+  function editMessage(message) {
+    setOpenActionsId(null); setPickerOpen(false); setAnswering(null);
+    setEditing({ id: message.id, text: message.content || '' });
+  }
+
+  function retryMessage(message) {
+    setOpenActionsId(null);
+    retryOrEdit(message, undefined, 'retry');
   }
 
   function removeAttachment(id) {
@@ -406,12 +471,12 @@ function Ask({ active = true }) {
     imageTaskRef.current.controller?.abort()
     imageTaskRef.current.controller = controller
     setInputError('')
-    setMenu(null)
+    setOpenActionsId(null)
     setReadingImage(true)
     setReadProgress('正在读取附件…')
     try {
-      // 选图/拍照只做解码与预览，压缩推迟到点发送之后（见 submit）：图片能立刻出现，
-      // 用户若再裁切也不会白压一次大图，且全程只压最终要用的那一块。
+      // 选图/拍照只做解码与预览；压缩仍由“发送”触发，但由 sendMessage 放到后台执行，
+      // 不再挡住发送。用户若再裁切也不会白压一次大图，且全程只压最终要用的那一块。
       const result = await readAttachment(file, { signal: controller.signal, supportsImage, compress: null, onProgress: (progress) => {
         if (imageTaskRef.current.version === version) setReadProgress(progress)
       } })
@@ -476,12 +541,12 @@ function Ask({ active = true }) {
     onAnother={anotherPractice} onWrite={writePractice} />
   return (
     <div className="ask-page flex min-h-0 flex-1 flex-col">
-      <div ref={flowRef} className="conversation-flow" role="log" aria-label="对话" aria-live="polite" aria-relevant="additions"
+      <div ref={flowRef} className="conversation-flow"
         onScroll={questionScroll.onScroll}>
         <div ref={contentRef} className="conversation-content">
         {/* P1 哨兵：贴住内容区顶部，-22 抵消 .conversation-content 的 gap，渲染窗口外消息时不留空白 */}
         <div ref={messageWindow.sentinelRef} aria-hidden="true" style={{ height: 1, marginBottom: -22 }} />
-        {conversationLoading && <p className="muted message-status" role="status">正在读取会话…</p>}
+        {conversationLoading && <p className="muted message-status">正在读取会话…</p>}
         {renderedMessages.map((message) => {
           // 这张练习卡已经有来源回答，并且来源回答就在当前渲染窗口里：
           // 它会在来源回答下面渲染，这里跳过，避免同一张卡出现两次。
@@ -490,35 +555,65 @@ function Ask({ active = true }) {
           const anchoredCards = message.role === 'assistant' ? practiceByAnswer.get(message.id) : null
           const versions = message.role === 'user' ? revisionLookup.versionsOf(message.id) : []
           const versionIndex = versions.findIndex(item => item.id === message.id)
-          const switchVersion = (offset) => { if (selectMessageRevision(versions[versionIndex + offset]?.id)) { setMenu(null); setEditing(null); setAnswering(null) } }
-          return <Fragment key={message.id}><article className={`message message-${message.role}`} aria-label={message.role === 'user' ? '你的消息' : '助手的消息'}
+          const switchVersion = (offset) => { if (selectMessageRevision(versions[versionIndex + offset]?.id)) { setOpenActionsId(null); setEditing(null); setAnswering(null) } }
+          const classification = classifications[message.id]
+          const isQuestion = message.role === 'user' && (classification ? classification.isMathQuestion === true : message.isMathQuestion === true)
+          const actionsOpen = message.role === 'user' && openActionsId === message.id
+          const actionsId = `message-actions-${message.id}`
+          const documents = (message.attachments ?? []).filter((attachment) => attachment.kind === 'document')
+          const documentMarkup = documents.map((attachment) => <div key={attachment.id} className="message-document"><FileText size={20} /><span>{attachment.name}</span></div>)
+          const copyMessageLabel = '复制消息（含 LaTeX 源码）'
+          return <Fragment key={message.id}><article className={`message message-${message.role}${actionsOpen ? ' is-open' : ''}`} aria-label={message.role === 'user' ? '你的消息' : '助手的消息'}
             data-message-id={message.id}
             data-user-message-id={message.role === 'user' ? message.id : undefined}
-            aria-busy={message.status === 'streaming' || undefined} tabIndex={message.role === 'user' ? 0 : undefined}
-            aria-haspopup={message.role === 'user' ? 'menu' : undefined}
-            onContextMenu={message.role === 'user' ? (event) => openMenu(event, message) : undefined}
-            onKeyDown={(event) => { if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openMenu(event, message) }}
-            onPointerDown={(event) => {
-              if (message.role !== 'user' || event.button > 0 || event.target.closest('button,a,input,textarea,select')) return
-              const trigger = event.currentTarget
-              const anchor = { x: event.clientX, y: event.clientY }
-              clearLongPress()
-              longPressRef.current = { ...anchor, timer: setTimeout(() => {
-                if (message.status !== 'streaming') setMenu({ kind: 'question', messageId: message.id, anchor, trigger })
-              }, 500) }
-            }}
-            onPointerMove={(event) => { if (longPressRef.current && (Math.abs(event.clientX - longPressRef.current.x) > 10 || Math.abs(event.clientY - longPressRef.current.y) > 10)) clearLongPress() }}
-            onPointerUp={clearLongPress} onPointerCancel={clearLongPress}>
-            {(message.attachments ?? (message.image ? [{ ...message.image, kind: 'image' }] : [])).map((attachment) => attachment.kind === 'image'
-              ? <img key={attachment.id} className="message-image" src={attachment.dataUrl} alt="题目原图" loading="lazy" decoding="async" />
-              : <div key={attachment.id} className="message-document"><FileText size={20} /><span>{attachment.name}</span></div>)}
-            {message.practiceItemId ? renderPracticeCard(message)
-              : message.partial
-                // 题面还在流里（JSON 未收尾）：纯文本显示，半截 $…$ 不进 KaTeX
-                ? <p className="message-partial">{message.content}{message.pendingDetail && <span className="muted field-hint"> · {message.pendingDetail}</span>}</p>
-                : message.content && <MathMarkdown streaming={message.status === 'streaming'}>{message.content}</MathMarkdown>}
-            {!message.content && message.status === 'streaming' && <ThinkingIndicator />}
-            {message.error && <p className="muted message-status" role="status">{message.error}</p>}
+            tabIndex={message.role === 'user' && active ? 0 : undefined}
+            aria-expanded={message.role === 'user' ? actionsOpen : undefined} aria-controls={message.role === 'user' ? actionsId : undefined}
+            onContextMenu={message.role === 'user' ? (event) => {
+              if (event.target.closest('button,a,input,textarea,select')) return
+              event.preventDefault(); setOpenActionsId(message.id); ensureClassification(message)
+            } : undefined}
+            onKeyDown={(event) => {
+              if (message.role !== 'user') return
+              if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) { event.preventDefault(); setOpenActionsId(message.id); ensureClassification(message); return }
+              if (event.key === 'Escape' && actionsOpen) { event.preventDefault(); setOpenActionsId(null); event.currentTarget.focus(); return }
+              if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggleActions(message, true) }
+            }}>
+            <MessageImageStrip message={message} onOpen={openImage} />
+            {message.role === 'user' ? <>
+              <div className="message-user-bubble" onClick={(event) => {
+                if (event.target.closest('button,a,input,textarea,select')) return
+                if ((window.getSelection?.()?.toString() ?? '').trim()) return
+                toggleActions(message)
+              }}>
+                {isQuestion && <button className="message-star-tab" type="button" aria-label={classification?.starred ? '取消收藏这道题' : '收藏这道题'} aria-pressed={Boolean(classification?.starred)} title={classification?.starred ? '取消收藏' : '收藏这道题'} disabled={starring || blocked}
+                  onClick={(event) => { event.stopPropagation(); starMessage(message); }}>
+                  <span className="message-star-shape"><Star size={15} strokeWidth={1.7} aria-hidden="true" /></span>
+                </button>}
+                {documentMarkup}
+                {message.ocrText && <UserOcrCard text={message.ocrText} onNotify={notify} />}
+                {message.content && (message.partial
+                  ? <p className="message-partial">{message.content}{message.pendingDetail && <span className="muted field-hint"> · {message.pendingDetail}</span>}</p>
+                  : <MathMarkdown streaming={message.status === 'streaming'}>{bareFormulaMarkdown(message.content)}</MathMarkdown>)}
+              </div>
+              <div className="message-action-drawer" id={actionsId}>
+                <div className="message-action-drawer-inner">
+                  <div className="message-action-tray" role="group" aria-label="消息操作">
+                    <button className="message-action-button" type="button" data-action="copy" tabIndex={actionsOpen ? undefined : -1} aria-label={copyMessageLabel} title={copyMessageLabel} disabled={!messageText(message)} onClick={() => copyMessage(message)}><Copy size={18} strokeWidth={1.7} aria-hidden="true" /></button>
+                    <button className="message-action-button" type="button" data-action="edit" tabIndex={actionsOpen ? undefined : -1} aria-label="编辑" title="编辑" disabled={busy || blocked} onClick={() => editMessage(message)}><Pencil size={18} strokeWidth={1.7} aria-hidden="true" /></button>
+                    <button className="message-action-button" type="button" data-action="retry" tabIndex={actionsOpen ? undefined : -1} aria-label="重试" title="重试" disabled={busy || blocked} onClick={() => retryMessage(message)}><RotateCcw size={18} strokeWidth={1.7} aria-hidden="true" /></button>
+                  </div>
+                </div>
+              </div>
+            </> : <>
+              {documentMarkup}
+              {message.practiceItemId ? renderPracticeCard(message)
+                : message.partial
+                  // 题面还在流里（JSON 未收尾）：纯文本显示，半截 $…$ 不进 KaTeX
+                  ? <p className="message-partial">{message.content}{message.pendingDetail && <span className="muted field-hint"> · {message.pendingDetail}</span>}</p>
+                  : message.content && <MathMarkdown streaming={message.status === 'streaming'}>{message.content}</MathMarkdown>}
+              {!message.content && message.status === 'streaming' && <ThinkingIndicator />}
+            </>}
+            {message.error && <p className="muted message-status">{message.error}</p>}
             {message.repaired && !message.error && <p className="muted message-status">已从上次中断处继续</p>}
             {message.canRepair && !busy && <div className="message-repair-actions">
               <button type="button" className="practice-text-button" disabled={blocked} onClick={() => repairAnswer(currentId, message.id, { manual: true })}>继续</button>
@@ -533,12 +628,15 @@ function Ask({ active = true }) {
           </article>
           {versions.length > 1 && <nav className="message-version-controls" aria-label="消息版本" data-no-area-swipe>
             <button type="button" className="icon-button" aria-label="上一版问答" disabled={busy || blocked || versionIndex <= 0} onClick={() => switchVersion(-1)}><ChevronLeft size={17} /></button>
-            <span aria-live="polite">{versionIndex + 1} / {versions.length}</span>
+            <span>{versionIndex + 1} / {versions.length}</span>
             <button type="button" className="icon-button" aria-label="下一版问答" disabled={busy || blocked || versionIndex >= versions.length - 1} onClick={() => switchVersion(1)}><ChevronRight size={17} /></button>
           </nav>}</Fragment>
         })}
         </div>
         <div className="conversation-tail" aria-hidden="true" style={{ height: questionScroll.space }} />
+      </div>
+      <div className="message-toast-slot">
+        <span className={`message-toast${toast ? ' is-visible' : ''}`}>{toast}</span>
       </div>
       <form className="composer" onSubmit={submit} aria-label={editing ? '编辑消息' : answering ? '聊天练习作答' : '题目输入'}>
         {busy && thinkingOn && <div className="composer-hint">切后台可能会中断，稍等它说完</div>}
@@ -558,7 +656,7 @@ function Ask({ active = true }) {
               : <button type="button" className="composer-crop-preview" aria-label={`裁切图片 ${attachment.name}`} disabled={readingImage || busy || blocked} onClick={() => openCrop(attachment)}><img src={attachment.dataUrl} alt="待发送的图片" /><span>{attachment.cropSource ? '已裁切 · 编辑' : '裁切'}</span></button>) : <span className="attachment-filename"><FileText size={18} />{attachment.name}</span>}
             <button type="button" className="icon-button attachment-remove" aria-label={`移除${attachment.kind === 'image' ? '图片' : '文件'}`} onClick={() => removeAttachment(attachment.id)}><X size={16} /></button>
           </div>)}
-          {readingImage && <span className="muted" role="status">{readProgress}</span>}
+          {readingImage && <span className="muted">{readProgress}</span>}
         </div>}
         <div className="composer-row">
         <span className="attachment-action">
@@ -598,7 +696,7 @@ function Ask({ active = true }) {
         <button type="button" className="icon-button" aria-label="下一个输入" disabled={!questionScroll.navigation.next} onClick={() => goToQuestion(1)}><ChevronDown size={17} /></button>
       </nav>}
         </div>
-        {(inputError || (conversation?.loaded === false && !conversationLoading && storageError)) && <p className="composer-feedback muted" role="status">{inputError || storageError}</p>}
+        {(inputError || (conversation?.loaded === false && !conversationLoading && storageError)) && <p className="composer-feedback muted">{inputError || storageError}</p>}
         <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = '' }} />
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = '' }} />
         <input ref={fileRef} type="file" accept={FILE_ACCEPT} hidden onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = '' }} />
@@ -624,7 +722,7 @@ function Ask({ active = true }) {
           <button type="button" disabled={readingImage} onClick={() => fileRef.current?.click()}><Paperclip size={24} />文件</button>
         </div>
       </section></AnimatedDisclosure>
-      {active && menu && <MessageMenu {...menu} items={menuItems} disabled={busy || blocked} onClose={() => setMenu(null)} />}
+      {viewer && <MessageImageViewer images={viewer.images} index={viewer.index} onClose={() => setViewer(null)} />}
       {cameraOpen && <Suspense fallback={null}><CameraCapture onClose={() => setCameraOpen(false)} onPhoto={(file) => { setCameraOpen(false);chooseFile(file) }} /></Suspense>}
       {crop && <Suspense fallback={null}><ImageCrop attachment={crop.attachment} onClose={() => setCrop(null)} onApply={applyCrop} onRestore={applyCrop} /></Suspense>}
     </div>

@@ -23,7 +23,12 @@ export default function useQuestionScroll({ flowRef, contentRef, currentId, user
   function updateNavigation() {
     const flow = flowRef.current;
     if (!flow || !active || !ready) return;
-    positions.set(currentId, flow.scrollTop);
+    // 切换会话时，refresh() 会在初始定位的 rAF 之前先跑一次 updateNavigation。
+    // 此时 anchor 还是上一场会话，flow.scrollTop 也是上一场的 0；如果照写
+    // positions，会把新会话的“初始位置”记成 0，随后定位效果读到 saved=0，
+    // 直接落在会话顶部，顶部哨兵接着误触发出更早消息的补载。只在当前会话
+    // 已经完成定位（anchor 指向它）之后才记录阅读位置。
+    if (anchor.current?.currentId === currentId) positions.set(currentId, flow.scrollTop);
     const top = flow.scrollTop;
     // P1 的窗口化只把更早的输入移出 DOM，它们必然在视口上方，按"还有上一个输入"计；
     // 用"用户 id 数 - 已量到的节点数"判断，未测量（例如还没拿到几何）不会被误算成隐藏。

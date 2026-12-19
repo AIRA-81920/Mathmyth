@@ -6,10 +6,12 @@ import 'katex/dist/katex.min.css'
 import './styles/tokens.css'
 import './styles/app.css'
 import './styles/question-routes.css'
+import './styles/formula-selection.css'
 import { useAppStore } from './store/appStore.js'
 import { usePracticeStore } from './store/practiceStore.js'
 import { useChatPracticeStore } from './store/chatPracticeStore.js'
 import { createForegroundSignals } from './core/queue/foreground.js'
+import { installFormulaSelection } from './core/ui/formulaSelection.js'
 // 启动链诊断：只记录，不改行为。整个 diagnostics.js 可以直接删除。
 import { record as diagRecord } from './core/queue/diagnostics.js'
 
@@ -17,6 +19,7 @@ import { record as diagRecord } from './core/queue/diagnostics.js'
 let stopQueue;
 let stopNative;
 let disposed = false;
+const stopFormulaSelection = installFormulaSelection();
 const stopDesktop = globalThis.mathmythDesktop?.onBeforeClose(() => useAppStore.getState().prepareForExit());
 Promise.resolve(useAppStore.getState().initializeStorage()).catch((error) => {
   diagRecord('boot:storage:fail', (error?.name || 'Error') + ': ' + (error?.message ?? String(error)))
@@ -71,7 +74,7 @@ import('./core/platform/lifecycle.js')
 if (import.meta.hot) import.meta.hot.dispose(() => {
   disposed = true
   diagRecord('boot:dispose', 'import.meta.hot.dispose 触发，队列与原生监听被停掉')
-  stopQueue?.(); stopNative?.(); stopDesktop?.()
+  stopQueue?.(); stopNative?.(); stopFormulaSelection?.(); stopDesktop?.()
 })
 
 // 更新检查：最多 14 天一次、失败静默、不阻塞启动。没有发布 Release 时 GitHub 回 404，

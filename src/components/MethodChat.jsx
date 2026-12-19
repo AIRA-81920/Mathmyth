@@ -3,6 +3,7 @@ import { ArrowUp, MessageCircle, Square, X } from 'lucide-react';
 import { useAppStore } from '../store/appStore.js';
 import ModalFrame from './ModalFrame.jsx';
 import MathMarkdown from './MathMarkdown.jsx';
+import { bareFormulaMarkdown } from './mathContent.js';
 
 // 只给三个最常用的追问：再多就是把视线交给按钮，而不是回答。
 const QUICK_ASKS = [
@@ -66,13 +67,13 @@ export default function MethodChat({ method }) {
         {conversation?.ephemeral && messages.length > 0 && <button type="button" className="method-chat-save" disabled={blocked || busy || saving}
           onClick={saveDiscussion}>存进历史</button>}
         <button type="button" className="icon-button" aria-label="收起方法讨论" onClick={() => useAppStore.getState().setMethodChatOpen(false)}><X size={18} /></button></header>
-      <div id="method-chat-window" ref={flow} className="conversation-flow method-chat-flow" aria-busy={busy || loading}>
-        {saveError && <p className="muted message-status" role="status">{saveError}</p>}
-        {loading ? <p className="muted" role="status">正在读取讨论…</p> : !messages.length && <p className="muted">可以问这个方法的原理、使用条件，或它在某个情景中怎样用。</p>}
+      <div id="method-chat-window" ref={flow} className="conversation-flow method-chat-flow">
+        {saveError && <p className="muted message-status">{saveError}</p>}
+        {loading ? <p className="muted">正在读取讨论…</p> : !messages.length && <p className="muted">可以问这个方法的原理、使用条件，或它在某个情景中怎样用。</p>}
         {messages.map((message) => <article key={message.id} className={`message message-${message.role}`} data-user-message-id={message.role === 'user' ? message.id : undefined}>
-          <MathMarkdown streaming={message.status === 'streaming'}>{message.content}</MathMarkdown>
-          {message.status === 'streaming' && !message.content && <p className="muted message-status" role="status">正在回答…</p>}
-          {message.error && <p className="muted message-status" role="status">{message.error}</p>}
+          <MathMarkdown streaming={message.status === 'streaming'}>{message.role === 'user' ? bareFormulaMarkdown(message.content) : message.content}</MathMarkdown>
+          {message.status === 'streaming' && !message.content && <p className="muted message-status">正在回答…</p>}
+          {message.error && <p className="muted message-status">{message.error}</p>}
         </article>)}
       </div>
       {!loading && <div className="method-chat-chips">

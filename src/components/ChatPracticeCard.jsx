@@ -27,7 +27,7 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
     state.load(itemId);
     return onDatabaseChange(({ method }) => { if (['gradePracticeItem', 'revealPracticeItem', 'recordPracticeHint', 'finishChatPractice', 'setPracticeReview', 'disputePracticeItem'].includes(method)) state.load(itemId); });
   }, [itemId, state.load, dataOperation, learnerId]);
-  if (!item) return <p className="muted" role="status">{state.errors[itemId] || '正在读取题库练习…'}</p>;
+  if (!item) return <p className="muted">{state.errors[itemId] || '正在读取题库练习…'}</p>;
   const q = item.question, learning = q.metadata?.learning;
   const disabled = Boolean(busy || dataOperation), finished = Boolean(item.finishedAt);
   // 来源标题：三条入口出来的卡不再都叫"试一道类似题"。
@@ -55,7 +55,7 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
         <span className="chat-practice-collapsed-state">{cardState}</span>
         <span className="chat-practice-collapsed-open">展开</span>
       </button>
-      {anotherError && <p className="muted field-hint" role="status">{anotherError}</p>}
+      {anotherError && <p className="muted field-hint">{anotherError}</p>}
     </section>;
   }
   // 只有一条路线时"选路线"没有意义（AI 草稿就是这样）：直接进写关键步骤。
@@ -95,12 +95,12 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
       {showHints && [...new Set(usedHintLevels)].map(level => <div key={level}><p className="muted field-hint">{level === 1 ? '先看一个方向' : '关键操作提示'}</p><MathMarkdown>{typeof learning?.hints?.[level - 1] === 'string' ? learning.hints[level - 1] : learning?.hints?.[level - 1]?.content || ''}</MathMarkdown></div>)}
     </div>}
     {item.answer?.steps && <div className="chat-practice-attempt"><span className="muted">你的关键步骤</span><MathMarkdown>{item.answer.steps}</MathMarkdown></div>}
-    {item.answer?.feedback && <div className="chat-practice-feedback" role="status"><MathMarkdown>{item.answer.feedback}</MathMarkdown></div>}
+    {item.answer?.feedback && <div className="chat-practice-feedback"><MathMarkdown>{item.answer.feedback}</MathMarkdown></div>}
     {item.answer?.assessmentScope === 'result' && item.answer?.resultCorrect && <p className="muted field-hint">已记录结果正确；关键步骤尚未检验。</p>}
     {item.answer?.disputed ? <p className="muted field-hint">已标记判断有异议，相关能力结论已暂停。原作答与反馈会保留。</p>
       : item.answer?.outcome && <button type="button" className="practice-text-button" disabled={disabled} onClick={() => state.dispute(itemId)}>这一步可能判错了</button>}
     {item.answer?.revealed && <p className="muted field-hint">{item.answer.assisted ? '用过答疑帮助' : '已看解答'}；继续作答会保留这次帮助背景。</p>}
-    {state.errors[itemId] && <p className="muted" role="status">{state.errors[itemId]}</p>}
+    {state.errors[itemId] && <p className="muted">{state.errors[itemId]}</p>}
     <div className="chat-practice-actions">
       <button type="button" className="practice-text-button" disabled={disabled} aria-expanded={expanded} onClick={toggleAnswer}>{expanded ? '收起解答' : '查看解答'}</button>
       {(item.source?.sourceMessageId || learning?.provenance?.sourceItemId) && <button type="button" className="practice-text-button" disabled={disabled} onClick={async () => { if (!await state.openSource(itemId)) setRelatedError('原题对话已不可用；本题记录仍保留。'); }}>回看来源</button>}
@@ -108,16 +108,16 @@ export default function ChatPracticeCard({ itemId, messageId, onWrite, onAnother
       {onAnother && <button type="button" className="practice-text-button" disabled={disabled || anotherBusy} onClick={() => another()}>{anotherBusy ? '正在找题…' : finished ? '再练一道' : '再选一道'}</button>}
       {onAnother && <button type="button" className="practice-text-button" disabled={disabled} onClick={() => useAppStore.getState().setActiveArea('practice')}>换个方向</button>}
     </div>
-    {anotherError && <p className="muted field-hint" role="status">{anotherError}{anotherCanAi && <button type="button" className="practice-text-button" disabled={disabled || anotherBusy} onClick={() => another(true)}>让 AI 编一道</button>}</p>}
+    {anotherError && <p className="muted field-hint">{anotherError}{anotherCanAi && <button type="button" className="practice-text-button" disabled={disabled || anotherBusy} onClick={() => another(true)}>让 AI 编一道</button>}</p>}
     {expanded && <><RouteReview question={q} selectedIds={item.answer?.selectedIds} revealed /><MathMarkdown>{q.solution}</MathMarkdown></>}
-    {finished && <div className="chat-practice-summary" role="status"><strong>这次练习</strong><p>{summary.done}</p><p className="muted">{summary.pending}</p>
+    {finished && <div className="chat-practice-summary"><strong>这次练习</strong><p>{summary.done}</p><p className="muted">{summary.pending}</p>
       {learning?.reviewId && (!['right', 'wrong'].includes(item.answer?.outcome) || item.answer?.disputed) && <p className="muted field-hint">这次还没有得到可用的检验结果，原复习安排仍保留，可在练习中继续。</p>}
       <div className="chat-practice-actions">{canReview && item.review?.status !== 'completed' && <button type="button" className="button button-secondary" disabled={disabled} onClick={() => state.scheduleReview(itemId, !reviewPending)}>{reviewPending ? '撤销复习安排' : '下次再试'}</button>}
         <button type="button" className="practice-text-button" disabled={disabled} onClick={() => useAppStore.getState().returnToQuestion()}>继续聊天</button></div>
       {reviewPending && <p className="muted field-hint">已安排，可在练习或足迹中继续。建议 {new Date(item.review.dueAt).toLocaleDateString('zh-CN')} 再试；也可以提前练。</p>}
       {item.review?.status === 'completed' && <p className="muted field-hint">这条安排已完成，练习记录已保留。</p>}
     </div>}
-    {relatedError && <p className="muted" role="status">{relatedError}</p>}
+    {relatedError && <p className="muted">{relatedError}</p>}
     {state.checking[itemId] && <button type="button" className="practice-text-button" onClick={() => state.cancel(itemId)}>停止检查</button>}
   </section>;
 }

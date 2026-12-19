@@ -407,3 +407,56 @@ test('image failure retains the original and exposes only a friendly error', asy
   assert.equal(conversation().messages[1].status, 'error');
   assert.equal(conversation().messages[1].error, '服务商暂时不可用，请稍后重试。');
 });
+
+test('image transcription stays a separate OCR field while model history keeps it in front of the typed text', async () => {
+  const { jobs, state, conversation, start } = await createHarness();
+  start();
+  state().setModelConfig({ supportsImage: true });
+  const image = testImage();
+  const sending = state().sendMessage('请解这道题', { image });
+  const raw = String.raw`<mathmyth_question>求 $\int_0^1 x^2\,dx$。</mathmyth_question>
+
+答案是 $\frac{1}{3}$。`;
+  jobs[0].onDelta(raw);
+  assert.equal(conversation().messages[0].content, '请解这道题', 'OCR 不能混进用户自己写的正文');
+  assert.equal(conversation().messages[0].ocrText, String.raw`求 $\int_0^1 x^2\,dx$。`);
+  assert.equal(conversation().messages[1].content, String.raw`答案是 $\frac{1}{3}$。`);
+  jobs[0].resolve(raw);
+  await sending;
+  const firstId = conversation().messages[0].id;
+  assert.equal(conversation().messages[0].content, '请解这道题');
+  assert.equal(conversation().messages[0].ocrText, String.raw`求 $\int_0^1 x^2\,dx$。`);
+
+  // 后续提问仍要把识别稿带进模型历史，但只带一份，且不混入用户自己的 content。
+  const followup = state().sendMessage('这个积分怎么算？');
+  const historyUser = jobs[1].messages.find((message) => message.role === 'user');
+  assert.equal(historyUser.content[0].text, String.raw`求 $\int_0^1 x^2\,dx$。
+
+请解这道题`);
+  assert.equal(historyUser.content[1].type, 'image_url');
+  jobs[1].resolve('换元即可。');
+  await followup;
+
+  // 重试保留用户正文和已生成的识别稿，不再把 OCR 当作输入草稿。
+  const retried = state().reviseUserMessage(firstId, undefined, { action: 'retry', conversationId: state().currentConversationId });
+  const retriedUser = conversation().messages.find((message) => message.role === 'user' && message.revisionOf === firstId && !message.superseded);
+  assert.equal(retriedUser.content, '请解这道题');
+  assert.equal(retriedUser.ocrText, String.raw`求 $\int_0^1 x^2\,dx$。`);
+  jobs[2].resolve('重试解答');
+  await retried;
+});
+
+test('a final-only image answer still records its OCR without an incremental delta', async () => {
+  const { jobs, state, conversation, start } = await createHarness();
+  start();
+  state().setModelConfig({ supportsImage: true });
+  const sending = state().sendMessage('请解题', { image: testImage() });
+  const raw = String.raw`<mathmyth_question>求 $x^2$ 的导数。</mathmyth_question>
+
+结果是 $2x$。`;
+  jobs[0].resolve(raw);
+  await sending;
+  assert.equal(conversation().messages[0].ocrText, String.raw`求 $x^2$ 的导数。`);
+  assert.equal(conversation().messages[0].content, '请解题');
+  assert.equal(conversation().messages[1].content, String.raw`结果是 $2x$。`);
+});

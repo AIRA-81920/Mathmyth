@@ -6,8 +6,36 @@ let worker;
 let nextRequest = 0;
 let generation = 0;
 const pending = new Map();
-const knownImages = new Set();
+// id → 已经落库的 bytes 的对象指纹。发送后压缩只替换本地 bytes：指纹变化时，
+// 下一次普通保存会把新 BLOB 带上（且只允许显式替换）；没有变化的图片不再重复传。
+const knownImages = new Map();
+const imageTokens = new WeakMap();
+let nextImageToken = 0;
 const listeners = new Set();
+
+function imageToken(bytes) {
+  if (!(bytes instanceof Uint8Array)) return null;
+  let token = imageTokens.get(bytes);
+  if (!token) { token = ++nextImageToken; imageTokens.set(bytes, token); }
+  return token;
+}
+
+// 只有压缩回填会显式要求替换已有 image 行。其它只是“又引用了一次同 id”的
+// 图片不携带 replaceImage，数据库会保持已存副本不变，避免版本/重试消息把
+// 压缩后的副本覆盖回原图。
+function pendingImageBytes(image) {
+  if (!image?.id) return null;
+  if (!knownImages.has(image.id)) {
+    const bytes = image.bytes instanceof Uint8Array ? image.bytes : dataUrlToBytes(image.dataUrl);
+    knownImages.set(image.id, imageToken(bytes));
+    return bytes;
+  }
+  if (!(image.bytes instanceof Uint8Array)) return null;
+  const token = imageToken(image.bytes);
+  if (knownImages.get(image.id) === token || !image.replaceImage) return null;
+  knownImages.set(image.id, token);
+  return image.bytes;
+}
 
 function rejectPending(message) {
   for (const { reject } of pending.values()) reject(new DatabaseError(message, 'worker_failed'));
@@ -92,6 +120,7 @@ export async function removeStarredQuestion(id) {
   return result;
 }
 export const getMessageQuestionClassification = (id) => rpc('getMessageQuestionClassification', id);
+export const getMessageQuestionClassifications = (ids) => rpc('getMessageQuestionClassifications', ids);
 export const requestMessageQuestionClassification = (id) => rpc('requestMessageQuestionClassification', id);
 export const createPracticeRun = (input) => rpc('createPracticeRun', input);
 export const appendPracticeItems = (run, items, status) => rpcAt(run.generation, 'appendPracticeItems', run.id, items, status);
@@ -123,8 +152,14 @@ export const listPracticeReviews = (subject = getActiveSubject()) => rpc('listPr
 export const disputePracticeItem = (run, itemId) => rpcAt(run.generation, 'disputePracticeItem', run.id, itemId);
 
 function rememberImages(conversation) {
-  for (const message of conversation.messages ?? []) if (message.image?.id) knownImages.add(message.image.id);
-  for (const message of conversation.messages ?? []) for (const attachment of message.attachments ?? []) knownImages.add(attachment.id);
+  // 先到先得：如果同一张图已经在当前会话里带着 bytes 等待保存，保留它的对象指纹，
+  // 不要被“从库里读出来、只有 dataUrl”的视图冲掉。
+  for (const message of conversation.messages ?? []) {
+    if (message.image?.id && !knownImages.has(message.image.id)) knownImages.set(message.image.id, null);
+  }
+  for (const message of conversation.messages ?? []) {
+    for (const attachment of message.attachments ?? []) if (!knownImages.has(attachment.id)) knownImages.set(attachment.id, null);
+  }
   return conversation;
 }
 
@@ -146,25 +181,25 @@ function prepareChanges(changes) {
       const result = {
         id: message.id, role: message.role, content: message.content, createdAt: message.createdAt,
         status: message.status, error: message.error, recheckOf: message.recheckOf, imageCorrected: message.imageCorrected,
-        reasoningContent: message.reasoningContent,
+        reasoningContent: message.reasoningContent, ocrText: message.ocrText,
         superseded: message.superseded, revisionOf: message.revisionOf, revisionAction: message.revisionAction,
         ...(Number.isInteger(message.seq) ? { seq: message.seq } : {}),
       };
       if (message.image) {
         const image = message.image;
         result.image = { id: image.id, name: image.name, mime: image.mime };
-        if (!knownImages.has(image.id)) {
-          result.image.bytes = image.bytes instanceof Uint8Array ? image.bytes : dataUrlToBytes(image.dataUrl);
-          // RPCs are serial: a later reference follows this image insertion.
-          // If a save fails, clear this cache so a retry sends original bytes.
-          knownImages.add(image.id);
+        const bytes = pendingImageBytes(image);
+        if (bytes) {
+          result.image.bytes = bytes;
+          if (image.replaceImage) result.image.replaceImage = true;
         }
       }
       if (message.attachments) result.attachments = message.attachments.map((attachment) => {
         const item = { id: attachment.id, kind: attachment.kind, name: attachment.name, mime: attachment.mime, text: attachment.text };
-        if (!knownImages.has(item.id)) {
-          item.bytes = attachment.bytes instanceof Uint8Array ? attachment.bytes : dataUrlToBytes(attachment.dataUrl);
-          knownImages.add(item.id);
+        const bytes = pendingImageBytes(attachment);
+        if (bytes) {
+          item.bytes = bytes;
+          if (attachment.replaceImage) item.replaceImage = true;
         }
         return item;
       });
@@ -178,7 +213,7 @@ export const initializeDatabase = () => rpc('initializeDatabase');
 export async function loadConversation(id) { return rememberImages(await rpc('loadConversation', id)); }
 export async function loadImage(id) {
   const image = await rpc('loadImage', id);
-  knownImages.add(image.id);
+  knownImages.set(image.id, imageToken(image.bytes));
   return image;
 }
 export async function saveChanges(changes = {}) {

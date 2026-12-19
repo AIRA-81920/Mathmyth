@@ -84,7 +84,7 @@ export default function PersonalNotes({ showTitle = true }) {
           <button type="button" className="personal-note-action" disabled={unavailable} onClick={() => setDeleting(note)}>删除</button></div>
       </article>)}
     </>}
-    {error && <p className="muted field-hint" role="status">{error}</p>}
+    {error && <p className="muted field-hint">{error}</p>}
     <ConfirmDialog open={Boolean(deleting)} title="删除这条易错点？" description="只删除这条个人笔记，学习记录和聊天保留。" confirmLabel="删除" danger
       onCancel={() => setDeleting(null)} onConfirm={() => { const note = deleting; setDeleting(null); commit(() => deletePersonalNote(note.id)); }} />
   </section>;

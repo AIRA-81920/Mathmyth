@@ -12,6 +12,7 @@ import { migrateV9 } from './migrations/v9_chat_practice.js';
 import { migrateV10 } from './migrations/v10_classification_results.js';
 import { migrateV11 } from './migrations/v11_learning_reviews.js';
 import { migrateV12 } from './migrations/v12_subject.js';
+import { migrateV13 } from './migrations/v13_message_ocr.js';
 import * as personalNotes from './personalNotes.js';
 import * as questionStars from './questionStars.js';
 import { normalizePreferences } from '../config/preferences.js';
@@ -159,6 +160,7 @@ export class DatabaseEngine {
     migrateV10(db);
     migrateV11(db);
     migrateV12(db);
+    migrateV13(db);
     db.run('INSERT INTO learner(id,display_name,created_at) VALUES(?,?,?)', [`learner-${uuid()}`, null, new Date().toISOString()]);
     setSetting(db, 'onboarded', 'false');
     return db;
@@ -184,6 +186,7 @@ export class DatabaseEngine {
       if (version < 10) migrateV10(db);
       if (version < 11) migrateV11(db);
       if (version < 12) migrateV12(db);
+      if (version < 13) migrateV13(db);
       validateContents(db);
       return db;
     } catch (error) {
@@ -299,6 +302,7 @@ export class DatabaseEngine {
   setQuestionStar(input) { return questionStars.setQuestionStar(this, input); }
   removeStarredQuestion(id) { return questionStars.removeStarredQuestion(this, id); }
   getMessageQuestionClassification(id) { return questionStars.getMessageQuestionClassification(this, id); }
+  getMessageQuestionClassifications(ids) { return questionStars.getMessageQuestionClassifications(this, ids); }
   requestMessageQuestionClassification(id) { return questionStars.requestMessageQuestionClassification(this, id); }
   createPracticeRun(input) { return practice.createPracticeRun(this, input); }
   appendPracticeItems(runId, items, status) { return practice.appendPracticeItems(this, runId, items, status); }
@@ -343,11 +347,16 @@ export class DatabaseEngine {
     const query = String(value ?? '').trim().slice(0, 120);
     if (!query) return [];
     return rows(this.ensureOpen(), `SELECT c.id,
-      COALESCE((SELECT substr(m.content,MAX(1,instr(lower(m.content),lower(?))-24),160) FROM message m WHERE m.conversation_id=c.id AND m.superseded=0 AND instr(lower(m.content),lower(?))>0 ORDER BY m.seq LIMIT 1),'') AS snippet
+      COALESCE(
+        (SELECT substr(m.content,MAX(1,instr(lower(m.content),lower(?))-24),160) FROM message m WHERE m.conversation_id=c.id AND m.superseded=0 AND instr(lower(m.content),lower(?))>0 ORDER BY m.seq LIMIT 1),
+        (SELECT substr(m.ocr_text,MAX(1,instr(lower(m.ocr_text),lower(?))-24),160) FROM message m WHERE m.conversation_id=c.id AND m.superseded=0 AND instr(lower(m.ocr_text),lower(?))>0 ORDER BY m.seq LIMIT 1),
+        ''
+      ) AS snippet
       FROM conversation c WHERE c.subject = ? AND (instr(lower(c.title),lower(?))>0
       OR EXISTS(SELECT 1 FROM message m WHERE m.conversation_id=c.id AND m.superseded=0 AND instr(lower(m.content),lower(?))>0)
+      OR EXISTS(SELECT 1 FROM message m WHERE m.conversation_id=c.id AND m.superseded=0 AND instr(lower(m.ocr_text),lower(?))>0)
       OR EXISTS(SELECT 1 FROM message m JOIN message_attachment a ON a.message_id=m.id JOIN document d ON d.id=a.document_ref WHERE m.conversation_id=c.id AND m.superseded=0 AND instr(lower(d.text),lower(?))>0))
-      ORDER BY c.pinned DESC,c.updated_at DESC,c.id LIMIT 50`, [query,query,normalizeSubject(subject),query,query,query]);
+      ORDER BY c.pinned DESC,c.updated_at DESC,c.id LIMIT 50`, [query,query,query,query,normalizeSubject(subject),query,query,query,query]);
   }
 
   updateConversation(id, patch) {
@@ -415,6 +424,7 @@ export class DatabaseEngine {
     }
     const messages = rows(db, 'SELECT * FROM message WHERE conversation_id=? ORDER BY seq,id', [id]).map((row) => {
       const item = { id: row.id, role: row.role, content: row.content, status: row.status, createdAt: row.created_at };
+      if (row.ocr_text !== null) item.ocrText = row.ocr_text;
       const card = cards.get(row.id);
       if (card) item.practiceItemId = card;
       item.isMathQuestion = row.is_math_question === null ? null : Boolean(row.is_math_question);
@@ -446,12 +456,19 @@ export class DatabaseEngine {
   saveImage(image, createdAt) {
     const db = this.ensureOpen();
     if (!image?.id) throw new DatabaseError('图片记录不完整，请重新选择图片。', 'invalid_image');
-    if (rows(db, 'SELECT id FROM image WHERE id=?', [image.id]).length) return;
+    const stored = rows(db, 'SELECT id FROM image WHERE id=?', [image.id]).length > 0;
+    // 同一张图被再次引用（重试、版本、附件镜像）时保持已存 BLOB，不重复传输，
+    // 也不允许后到的原图把发送后压好的入库副本覆盖回去。只有显式替换请求才更新。
+    if (stored && !image.replaceImage) return;
     if (!(image.bytes instanceof Uint8Array) || !image.bytes.length) {
       throw new DatabaseError('图片尚未保存，请重新选择图片后重试。', 'missing_image');
     }
     const mime = inferImageMime(image.bytes);
     if (image.mime !== mime) throw new DatabaseError('图片类型与内容不一致，请重新选择图片。', 'invalid_image');
+    if (stored) {
+      db.run('UPDATE image SET blob=?,mime=?,name=? WHERE id=?', [image.bytes, mime, image.name || '图片', image.id]);
+      return;
+    }
     db.run('INSERT INTO image(id,blob,created_at,name,mime) VALUES(?,?,?,?,?)', [image.id, image.bytes, createdAt, image.name || '图片', mime]);
   }
 
@@ -459,12 +476,12 @@ export class DatabaseEngine {
   // 带的下标，兼容路径用它在完整消息数组里的下标。
   writeMessage(db, conversationId, message, seq) {
     if (message.image) this.saveImage(message.image, message.createdAt);
-    db.run(`INSERT INTO message(id,conversation_id,role,content,image_ref,created_at,seq,status,error,recheck_of,image_corrected,reasoning_content,superseded,revision_of,revision_action)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
-      content=excluded.content,image_ref=excluded.image_ref,seq=excluded.seq,status=excluded.status,
+    db.run(`INSERT INTO message(id,conversation_id,role,content,ocr_text,image_ref,created_at,seq,status,error,recheck_of,image_corrected,reasoning_content,superseded,revision_of,revision_action)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+      content=excluded.content,ocr_text=excluded.ocr_text,image_ref=excluded.image_ref,seq=excluded.seq,status=excluded.status,
       error=excluded.error,recheck_of=excluded.recheck_of,image_corrected=excluded.image_corrected,reasoning_content=excluded.reasoning_content,
       superseded=excluded.superseded,revision_of=excluded.revision_of,revision_action=excluded.revision_action`,
-    [message.id, conversationId, message.role, message.content ?? '', message.image?.id ?? null, message.createdAt,
+    [message.id, conversationId, message.role, message.content ?? '', message.ocrText ?? null, message.image?.id ?? null, message.createdAt,
       seq, message.status ?? 'complete', message.error ?? null, message.recheckOf ?? null, message.imageCorrected ? 1 : 0, message.reasoningContent ?? null,
       message.superseded ? 1 : 0, message.revisionOf ?? null, message.revisionAction ?? null]);
     if (Array.isArray(message.attachments)) {

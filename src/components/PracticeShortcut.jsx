@@ -27,6 +27,6 @@ export default function PracticeShortcut({ scenarioId, methodId, scenarioIds, ch
   }
   return <div className="knowledge-practice-shortcut">
     <button type="button" className="knowledge-link" disabled={busy} onClick={open}><span>{busy ? '正在准备…' : children}</span><ArrowUpRight size={15} aria-hidden="true" /></button>
-    {error && <p className="muted field-hint" role="status">{error}</p>}
+    {error && <p className="muted field-hint">{error}</p>}
   </div>;
 }

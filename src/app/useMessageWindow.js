@@ -68,16 +68,27 @@ export default function useMessageWindow({ flowRef, messages, currentId, focus }
   useLayoutEffect(() => {
     const sentinel = sentinelRef.current, flow = flowRef.current;
     if (!sentinel || !flow || start === 0) return;
-    let observer = null;
-    // 等定位那一帧把 scrollTop 落定后再观察：挂载时内容还在顶部，立即观察会误判成"滚到了上沿"。
-    const frame = requestAnimationFrame(() => {
+    let observer = null, cancelled = false, frame = 0, attempts = 0;
+    const arm = () => {
+      if (cancelled) return;
+      // 会话刚挂载时 scrollTop 还是 0，初始定位由 useQuestionScroll 的 rAF
+      // 稍后写进去。此时就观察顶部哨兵，会把"还没滚到底"误判成"用户滚到了
+      // 上沿"，立刻多补 STEP 条；而且补出来的 start 会被记住，之后每次回到
+      // 这场会话都从更早的位置起渲，越切越重。先等定位落地再开始观察；
+      // 若最后几轮本身短到不需要滚动条，几帧后照常观察，让内容继续补齐。
+      if (Math.abs(flow.scrollTop) < 1 && attempts < 6) {
+        attempts += 1;
+        frame = requestAnimationFrame(arm);
+        return;
+      }
       // 哨兵是内容区顶部的 1px 节点：它进入顶部外扩 400px 的视口，就说明用户滚到了窗口上沿。
       observer = new IntersectionObserver((entries) => {
         if (entries.some((entry) => entry.isIntersecting)) reveal(STEP);
       }, { root: flow, rootMargin: '400px 0px 0px 0px' });
       observer.observe(sentinel);
-    });
-    return () => { cancelAnimationFrame(frame); observer?.disconnect(); };
+    };
+    frame = requestAnimationFrame(arm);
+    return () => { cancelled = true; cancelAnimationFrame(frame); observer?.disconnect(); };
   }, [start, currentId]);
 
   return { start, sentinelRef, revealAll: () => reveal(start) };

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeMathContent, evidenceMarkdown } from '../src/components/mathContent.js'
+import { normalizeMathContent, evidenceMarkdown, bareFormulaMarkdown } from '../src/components/mathContent.js'
 
 test('common model delimiters render as inline and block math without changing LaTeX', () => {
   const value = normalizeMathContent(String.raw`因为 \(x\ne0\)，有 \[\frac{x}{x}=1\]。`)
@@ -46,4 +46,25 @@ test('摘录的裸 LaTeX 补上定界符，混排文本和已有定界符原样�
   assert.equal(evidenceMarkdown(String.raw`令 u=x^2，其中 \alpha 是常数`),
     String.raw`令 u=x^2，其中 \alpha 是常数`)
   assert.equal(evidenceMarkdown(''), '')
+})
+
+// 用户从助手那里复制到的是裸 LaTeX。只有整条消息看起来就是公式时才补块级
+// 定界符；混排、代码、Markdown 结构和已有定界符都不能猜。
+test('用户气泡整条裸 LaTeX 补成块级公式，混排与代码不猜', () => {
+  const raw = String.raw`\frac13(1+x^2)^{3/2}-(1+x^2)^{1/2}+C.`
+  assert.equal(bareFormulaMarkdown(raw), '$$\n' + raw + '\n$$')
+  assert.equal(bareFormulaMarkdown(String.raw`\alpha+\beta`), '$$\n\\alpha+\\beta\n$$')
+  assert.equal(bareFormulaMarkdown('x^2+1'), '$$\nx^2+1\n$$')
+
+  // 已有 $ / \[ / \( 定界符：原样交给后续渲染。
+  assert.equal(bareFormulaMarkdown('$$x^2$$'), '$$x^2$$')
+  assert.equal(bareFormulaMarkdown(String.raw`令 \[x=1\]`), String.raw`令 \[x=1\]`)
+  // 中文、英文句子、标题列表结构、行内代码和代码块：不猜。
+  assert.equal(bareFormulaMarkdown(String.raw`这个 \frac13 + C. 对吗`),
+    String.raw`这个 \frac13 + C. 对吗`)
+  assert.equal(bareFormulaMarkdown(String.raw`Use \frac{1}{2} here`), String.raw`Use \frac{1}{2} here`)
+  assert.equal(bareFormulaMarkdown('### x^2'), '### x^2')
+  assert.equal(bareFormulaMarkdown('`\\frac12`'), '`\\frac12`')
+  assert.equal(bareFormulaMarkdown('普通文字'), '普通文字')
+  assert.equal(bareFormulaMarkdown(''), '')
 })

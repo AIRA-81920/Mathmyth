@@ -30,7 +30,7 @@ export default function TrailBottomShelf({ items, active = true }) {
     {openKey && <button type="button" className="trail-shelf-backdrop" aria-label="收起足迹下方的浮窗" onClick={hide} data-no-area-swipe />}
     <aside ref={shelfRef} className={`trail-bottom-shelf${openKey ? ' is-open' : ''}`} data-no-area-swipe aria-label="个人题目与笔记">
       <div className="trail-shelf-panel-frame">
-        {items.map((item) => <section key={item.key} id={`${id}-${item.key}`} className={`trail-shelf-panel${displayedKey === item.key && !openKey ? ' is-closing' : ''}`} hidden={displayedKey !== item.key} aria-hidden={openKey !== item.key || undefined}
+        {items.map((item) => <section key={item.key} id={`${id}-${item.key}`} className={`trail-shelf-panel${displayedKey === item.key && !openKey ? ' is-closing' : ''}`} hidden={displayedKey !== item.key}
           ref={(node) => { if (node) node.inert = openKey !== item.key }} aria-labelledby={`${id}-${item.key}-title`}>
           <div className="trail-shelf-heading"><h2 id={`${id}-${item.key}-title`}>{item.title}</h2>
             <button type="button" className="icon-button" aria-label={`收起${item.title}`} onClick={hide}><X size={18} aria-hidden="true" /></button></div>

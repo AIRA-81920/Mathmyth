@@ -25,7 +25,7 @@ export default function CameraCapture({ onPhoto, onClose }) {
   }
   return <ModalFrame open titleId="camera-title" className="confirm-dialog camera-capture" onClose={onClose}>
     <h2 id="camera-title">拍照</h2><video ref={video} muted playsInline className="camera-preview" />
-    {error && <p role="status">{error}</p>}
+    {error && <p>{error}</p>}
     <div className="dialog-actions"><button className="button button-secondary" onClick={onClose}>取消</button><button className="button button-primary" disabled={!ready} onClick={capture}>拍照</button></div>
   </ModalFrame>;
 }

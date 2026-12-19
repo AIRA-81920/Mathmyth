@@ -19,7 +19,7 @@ export default function QuestionRoutePanel({ result, skeleton }) {
       try { await retryQuestionRoutes(result.messageId) } catch { setError('暂时无法重新整理，请稍后再试。') }
       finally { setRetrying(false) }
     }}>{retrying ? '正在重新整理…' : '重新整理本题路径'}</button> : <span>{result.status === 'done' ? '尚未匹配本题路径' : '本题路径整理中…'}</span>}
-    {error && <span role="status">{error}</span>}
+    {error && <span>{error}</span>}
   </div>;
   const ordered = result.ordered;
   const presentations = result.routes.map(route => routePresentation(route, skeleton, ordered));
@@ -55,7 +55,7 @@ export default function QuestionRoutePanel({ result, skeleton }) {
             catch { setError('暂时无法定位，请重试。') }
           }}>在足迹中定位<ArrowUpRight size={14} aria-hidden="true" /></button>
         </section>)}
-        {error && <p role="status" className="muted">{error}</p>}
+        {error && <p className="muted">{error}</p>}
       </div>
     </AnimatedDisclosure>
   </div>;

@@ -1,6 +1,7 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { readImageFile } from '../images/input.js';
+import { MAX_IMAGE_SIDE, COMPRESS_QUALITY } from '../images/resize.js';
 GlobalWorkerOptions.workerSrc = workerUrl;
 
 export async function extractPdf(bytes, { signal, supportsImage, onProgress }) {
@@ -24,12 +25,12 @@ export async function extractPdf(bytes, { signal, supportsImage, onProgress }) {
       // reorder fractions and drop diagrams, even when a text layer exists.
       if (supportsImage) {
         const base = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: Math.min(2, 1600 / Math.max(base.width, base.height)) });
+        const viewport = page.getViewport({ scale: Math.min(2, MAX_IMAGE_SIDE / Math.max(base.width, base.height)) });
         const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
         const render = page.render({ canvasContext: canvas.getContext('2d'), viewport });
         const cancelRender = () => render.cancel(); signal?.addEventListener('abort', cancelRender, { once: true });
         try { await render.promise; } finally { signal?.removeEventListener('abort', cancelRender); }
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .88));
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', COMPRESS_QUALITY));
         images.push({ ...await readImageFile(new File([blob], `PDF-${number}.jpg`), { signal }), kind: 'image' });
         canvas.width = canvas.height = 0;
       }

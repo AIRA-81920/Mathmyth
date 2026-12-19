@@ -1,4 +1,4 @@
-import { APPLICATION_ID, LEGACY_CORE_COLUMNS, REQUIRED_COLUMNS, V1_REQUIRED_COLUMNS, V2_REQUIRED_COLUMNS, V3_REQUIRED_COLUMNS, V4_REQUIRED_COLUMNS, V5_REQUIRED_COLUMNS, V6_REQUIRED_COLUMNS, V7_REQUIRED_COLUMNS, V8_REQUIRED_COLUMNS, V9_REQUIRED_COLUMNS, V10_REQUIRED_COLUMNS, V11_REQUIRED_COLUMNS, SCHEMA_VERSION } from './constants.js';
+import { APPLICATION_ID, LEGACY_CORE_COLUMNS, REQUIRED_COLUMNS, V1_REQUIRED_COLUMNS, V2_REQUIRED_COLUMNS, V3_REQUIRED_COLUMNS, V4_REQUIRED_COLUMNS, V5_REQUIRED_COLUMNS, V6_REQUIRED_COLUMNS, V7_REQUIRED_COLUMNS, V8_REQUIRED_COLUMNS, V9_REQUIRED_COLUMNS, V10_REQUIRED_COLUMNS, V11_REQUIRED_COLUMNS, V12_REQUIRED_COLUMNS, SCHEMA_VERSION } from './constants.js';
 import { DatabaseError } from './errors.js';
 
 export function rows(db, sql, params = []) {
@@ -38,7 +38,7 @@ const EXPECTED_COLUMNS = {
   true: LEGACY_CORE_COLUMNS, 0: LEGACY_CORE_COLUMNS, 1: V1_REQUIRED_COLUMNS, 2: V2_REQUIRED_COLUMNS,
   3: V3_REQUIRED_COLUMNS, 4: V4_REQUIRED_COLUMNS, 5: V5_REQUIRED_COLUMNS, 6: V6_REQUIRED_COLUMNS,
   7: V7_REQUIRED_COLUMNS, 8: V8_REQUIRED_COLUMNS, 9: V9_REQUIRED_COLUMNS, 10: V10_REQUIRED_COLUMNS,
-  11: V11_REQUIRED_COLUMNS,
+  11: V11_REQUIRED_COLUMNS, 12: V12_REQUIRED_COLUMNS,
 };
 export function validateColumns(db, legacy = false) {
   const expected = EXPECTED_COLUMNS[legacy] ?? REQUIRED_COLUMNS;
@@ -100,7 +100,7 @@ const INVALID_ROW_QUERIES = [
   'SELECT 1 FROM starred_question_image x LEFT JOIN starred_question s ON x.starred_question_id=s.id LEFT JOIN image i ON x.image_ref=i.id WHERE s.id IS NULL OR i.id IS NULL LIMIT 1',
   "SELECT 1 FROM personal_note WHERE typeof(id)<>'text' OR trim(id)='' OR typeof(content)<>'text' OR length(trim(content))=0 OR length(content)>5000 OR NOT ((target_type IS NULL AND target_id IS NULL) OR (target_type IN ('scenario','method') AND typeof(target_id)='text' AND length(target_id)>0 AND length(target_id)<180)) LIMIT 1",
   "SELECT 1 FROM conversation WHERE title_status NOT IN ('legacy','pending','auto','manual','failed') OR typeof(method_id) NOT IN ('text','null') LIMIT 1",
-  "SELECT 1 FROM message WHERE typeof(reasoning_content) NOT IN ('text','null') LIMIT 1",
+  "SELECT 1 FROM message WHERE typeof(reasoning_content) NOT IN ('text','null') OR typeof(ocr_text) NOT IN ('text','null') LIMIT 1",
   "SELECT 1 FROM conversation WHERE pinned NOT IN (0,1) OR typeof(pinned)<>'integer' LIMIT 1",
   "SELECT 1 FROM practice_run WHERE generation_status NOT IN ('preparing','complete','failed') LIMIT 1",
   "SELECT 1 FROM document WHERE typeof(blob)<>'blob' OR length(blob)=0 OR typeof(text)<>'text' OR typeof(name)<>'text' OR trim(name)='' OR typeof(mime)<>'text' LIMIT 1",

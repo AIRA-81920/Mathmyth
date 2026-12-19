@@ -1,4 +1,5 @@
 import { rows } from '../db/validation.js';
+import { composeMessageText } from '../chat/messageText.js';
 import { DatabaseError } from '../db/errors.js';
 import { wantsChatPractice, chatRouteLetters } from '../chat/practiceIntent.js';
 import { validateQuestionRoutes, mergeQuestionRoute } from '../chat/questionRoutes.js';
@@ -9,7 +10,8 @@ export const MAX_ATTEMPTS = 3;
 export function sourceQuestion(db, message) {
   if (!message) return '';
   const documents = rows(db, `SELECT d.name,d.text FROM message_attachment a JOIN document d ON a.document_ref=d.id WHERE a.message_id=? ORDER BY a.seq`, [message.id]);
-  return [message.content, ...documents.filter((item) => item.text.trim()).map((item) => `附件《${item.name}》：\n${item.text}`)].filter(Boolean).join('\n\n');
+  return [composeMessageText(message.ocr_text, message.content),
+    ...documents.filter((item) => item.text.trim()).map((item) => `附件《${item.name}》：\n${item.text}`)].filter(Boolean).join('\n\n');
 }
 
 export function enqueueAnswers(db, conversationIds, { retryAnswerIds = [] } = {}) {
@@ -59,7 +61,7 @@ export function enqueueAnswers(db, conversationIds, { retryAnswerIds = [] } = {}
         // 也让"删图"与后台任务互相牵制。这里不再附加 imageId。
         ...(selectedAnswer ? { selectedAnswer } : {}),
         context: history.filter((message) => message.status !== 'error' && message.status !== 'streaming')
-          .slice(-6).map(({ id, role, content }) => ({ messageId: id, role, content })),
+          .slice(-6).map(({ id, role, content, ocr_text }) => ({ messageId: id, role, content: role === 'user' ? composeMessageText(ocr_text, content) : content })),
       },
     };
     db.run(`INSERT OR IGNORE INTO queue_job(id,kind,conversation_id,status,attempts,payload,created_at,source_message_id)
