@@ -76,3 +76,23 @@ test('截断得连 encounters 都没写完时仍然按失败抛出，不用半�
   await assert.rejects(locateEdges({ config, source: { answer: '检查洛必达条件后求导。', userMessageId: 'u1' }, skeleton, blockIds: ['B.limit'] }),
     (error) => error.code === 'truncated');
 });
+
+test('从 edges 检查点恢复时直接使用连线阶段预算', async t => {
+  const engine = await setup();
+  const claim = await engine.claimNextJob();
+  await engine.checkpointJob(claim, ['B.limit'], { isMathQuestion: true });
+  await engine.failJob(claim, { cancelled: true });
+  const store = createStore(() => ({ storageInitialized: true, onboarded: true, dataOperation: null, storageStatus: 'ready',
+    modelConfig: config, conversations: [conversation] }));
+  let finish, fail;
+  const done = new Promise((resolve, reject) => { finish = resolve;fail = reject; });
+  const database = { onDatabaseChange: () => () => {}, claimNextJob: () => engine.claimNextJob(),
+    failJob: async (_, failure) => fail(new Error(failure.reason)),
+    completeJob: async (...args) => { await engine.completeJob(...args); finish(); } };
+  const stop = startQueue({ store, database, getSkeleton: async () => ({}), pollDelay: 60_000,
+    jobTimeoutMs: 35, edgesTimeoutMs: 1500, blocks: async () => assert.fail('不应重复归位板块'),
+    edges: async () => { await delay(100);return entries; } });
+  t.after(() => { stop();engine.close(); });
+  await Promise.race([done, new Promise((_, reject) => setTimeout(() => reject(new Error('未恢复连线')), 3000).unref())]);
+  assert.equal(engine.loadTrail().encounters.length, 1);
+});

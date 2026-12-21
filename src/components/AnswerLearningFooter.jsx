@@ -37,7 +37,7 @@ export default function AnswerLearningFooter({ result, skeleton, disabled = fals
   const hasRoutes = Boolean(result.routes?.length);
   // 任务失败/卡住时一律给救援入口，不再要求"尚未分类"。
   // 分类一旦落成 false（误判成非题），旧条件会让整块消失，用户连重试按钮都看不到。
-  const retryOnly = result.status === 'failed' || result.stalled;
+  const retryOnly = result.recovery || result.status === 'failed' || result.stalled;
   if (isQuestion !== true && !hasRoutes && !retryOnly) return null;
   const choices = result.ordered ? result.routes.flatMap(route => routePaths(route).map((path, pathIndex) => ({
     questionIndex: route.question_index, pathIndex,
@@ -50,7 +50,7 @@ export default function AnswerLearningFooter({ result, skeleton, disabled = fals
     setBusy(true); setError(''); setFallback(null); setOfferOther(false);
     try {
       const resultOfPractice = await useAppStore.getState().startRelatedPractice({
-        answerId: result.answerId, userMessageId: result.messageId, ...choice, relation: 'similar', ai,
+        answerId: result.answerId, sourceAnswerId: result.sourceAnswerId, userMessageId: result.messageId, ...choice, relation: 'similar', ai,
       });
       if (epoch.current !== owner) return;
       if (resultOfPractice?.existing) {

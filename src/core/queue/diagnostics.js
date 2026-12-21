@@ -91,19 +91,15 @@ export function record(code, detail) {
 }
 
 // Only a rejected classification response is captured, never a request/config.
-// Scrub the exact active credential even if it has an unfamiliar key format.
+// Never persist a raw or truncated answer. Only structural metadata and checked IDs.
 export function recordLocationFailure({ phase, text, error, apiKey }) {
-  let safe = String(text ?? '');
-  if (apiKey) safe = safe.split(String(apiKey)).join('***');
-  try { safe = JSON.stringify(redact(JSON.parse(safe))); }
-  catch { safe = safe.replace(/("(?:api[_-]?key|token|secret|authorization)"\s*:\s*)"(?:\\.|[^"\\])*"/gi, '$1"***"'); }
-  safe = maskSecrets(safe).slice(0, 4000);
-  record('locate:rejected', { phase, reason: error?.message, ...error?.location,
-    responseChars: String(text ?? '').length, capturedChars: safe.length });
-  const count = Math.ceil(safe.length / 500);
-  for (let index = 0; index < count; index += 1) {
-    record('locate:response', `${index + 1}/${count} ${safe.slice(index * 500, (index + 1) * 500)}`);
+  const location = { ...error?.location };
+  for (const key of ['scenarioId', 'methodId']) {
+    if (apiKey && location[key]?.includes(apiKey)) delete location[key];
   }
+  record('locate:rejected', { phase, ...location, responseChars: String(text ?? '').length });
+  if (location.scenarioId || location.methodId) record('locate:response', {
+    scenarioId: location.scenarioId, methodId: location.methodId });
 }
 
 export function readAll() {

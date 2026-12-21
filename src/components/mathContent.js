@@ -1,11 +1,63 @@
+// remark-math only treats a $$ block as math flow when the opening and closing
+// delimiters are alone on their lines. Models often write `$$\begin{aligned}`
+// or `\end{aligned}$$` on the same line as content; the unclosed flow then
+// swallows every following paragraph, and a KaTeX error prints the whole tail
+// as raw TeX. Put every $$ on its own line before Markdown parsing.
+export function splitDisplayMath(text) {
+  if (!text.includes('$$')) return text
+  const out = []
+  for (const line of text.split('\n')) {
+    let rest = line
+    while (rest.includes('$$')) {
+      const open = rest.indexOf('$$')
+      const before = rest.slice(0, open)
+      if (before.trim()) out.push(before)
+      out.push('$$')
+      const after = rest.slice(open + 2)
+      const close = after.indexOf('$$')
+      if (close < 0) {
+        if (after.trim()) out.push(after)
+        rest = ''
+        break
+      }
+      const inside = after.slice(0, close)
+      if (inside.trim()) out.push(inside)
+      out.push('$$')
+      rest = after.slice(close + 2)
+    }
+    if (rest.trim()) out.push(rest)
+  }
+  return out.join('\n')
+}
+
+// A line starting with & inside aligned is a new row; without \\ it is a KaTeX
+// error. Repair the common soft-wrap/omitted-separator case without touching
+// rows that already end in \\.
+export function repairAlignedRows(text) {
+  if (!/\\begin\{aligned\}/.test(text)) return text
+  const lines = text.split('\n')
+  let inside = 0
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    if (/\\begin\{aligned\}/.test(line)) { inside += 1; continue }
+    if (/\\end\{aligned\}/.test(line)) { inside = Math.max(0, inside - 1); continue }
+    if (inside && /^\s*&/.test(line)) {
+      let previous = index - 1
+      while (previous >= 0 && !lines[previous].trim()) previous -= 1
+      if (previous >= 0 && !/\\\\\s*$/.test(lines[previous])) lines[previous] = lines[previous].replace(/\s*$/, '') + '\\\\'
+    }
+  }
+  return lines.join('\n')
+}
+
 function normalizeText(text) {
   // Models often use these standard LaTeX delimiters despite a $-based prompt.
   // Leave Markdown code spans intact, where backslashes are literal text.
   return text.split(/(`+[^`]*`+)/g).map((part) => {
     if (part.startsWith('`')) return part
-    return part
+    return repairAlignedRows(splitDisplayMath(part
       .replace(/\\\[([\s\S]*?)\\\]/g, (_, body) => `\n\n$$\n${body.trim()}\n$$\n\n`)
-      .replace(/\\\(([\s\S]*?)\\\)/g, (_, body) => `$${body}$`)
+      .replace(/\\\(([\s\S]*?)\\\)/g, (_, body) => `$${body}$`)))
   }).join('')
 }
 

@@ -3,6 +3,8 @@ import { composeMessageText } from '../chat/messageText.js';
 import { DatabaseError } from '../db/errors.js';
 import { wantsChatPractice, chatRouteLetters } from '../chat/practiceIntent.js';
 import { validateQuestionRoutes, mergeQuestionRoute } from '../chat/questionRoutes.js';
+import { pendingQuotes, routeContext } from '../chat/answerSegments.js';
+import { checkRouteResult } from '../chat/routeConsistency.js';
 import { archiveClassification, archiveClassifications } from './classificationResults.js';
 import { answerRouteSnapshots, STALL_MS } from '../chat/answerRoutes.js';
 
@@ -181,26 +183,49 @@ export function checkpointJob(engine, claim, blockIds, classification) {
 export function completeJob(engine, claim, entries) {
   const job = claimRow(engine, claim);
   const payload = JSON.parse(job.payload);
-  const result = Array.isArray(entries) ? { encounters: entries, routes: [] } : entries;
+  let result = Array.isArray(entries) ? { encounters: entries, routes: [] } : entries;
   entries = result?.encounters;
   if (!Array.isArray(entries) || entries.some((entry) => !entry || typeof entry.scenario_id !== 'string'
     || (entry.method_id !== null && typeof entry.method_id !== 'string') || typeof entry.is_main !== 'boolean')) {
     throw new DatabaseError('归位结果无效。', 'invalid_location');
   }
-  let routes;
-  try { routes = validateQuestionRoutes(result.routes, entries, payload.source); }
-  catch { throw new DatabaseError('本题路径缺少可靠依据。', 'invalid_location'); }
+  let routes, quotes;
+  try {
+    routes = validateQuestionRoutes(result.routes, entries, { ...payload.source, answerMessageId: job.source_message_id });
+    if (!payload.classificationOnly && result.routeRecovery !== 'unlinked') {
+      result = checkRouteResult({ ...result, routes }, routeContext(payload.source, payload.blockIds));
+      entries = result.encounters;
+      routes = result.routes;
+    }
+    if (result.routeRecovery === 'unlinked') {
+      if (payload.classificationOnly || entries.length || routes.length) throw new Error('关联待定时不得写入足迹。');
+      quotes = pendingQuotes(payload.source, result.pendingLines, payload.blockIds);
+    }
+  } catch { throw new DatabaseError('本题路径缺少可靠依据。', 'invalid_location'); }
   return engine.transaction((db) => {
     const learnerId = rows(db, 'SELECT learner_id FROM conversation WHERE id=?', [job.conversation_id])[0]?.learner_id;
-    for (const entry of (JSON.parse(job.payload).classificationOnly ? [] : entries)) {
+    // Retried partial jobs may already have valid contacts. Preserve them, but
+    // let the newly validated main edge replace the provisional main flag.
+    if (!payload.classificationOnly && entries.some(e => e.is_main)) {
+      db.run("UPDATE encounter SET is_main=0 WHERE message_id=? AND source='ask' AND is_main=1 AND instr(id,?)=1",
+        [job.source_message_id, job.id + ':']);
+    }
+    for (const entry of (payload.classificationOnly ? [] : entries)) {
       // 只记「走过这条情景-方法边」的接触足迹。掌握度系统已废除，不再写 mastery。
-      db.run(`INSERT OR IGNORE INTO encounter(id,learner_id,scenario_id,method_id,is_main,source,occurred_at,conversation_id,message_id,question_snapshot)
-        VALUES(?,?,?,?,?,'ask',?,?,?,?)`,
+      db.run(`INSERT INTO encounter(id,learner_id,scenario_id,method_id,is_main,source,occurred_at,conversation_id,message_id,question_snapshot)
+        VALUES(?,?,?,?,?,'ask',?,?,?,?) ON CONFLICT(id) DO UPDATE SET is_main=excluded.is_main`,
       [`${job.id}:${entry.scenario_id}:${entry.method_id ?? 'scenario'}`, learnerId, entry.scenario_id, entry.method_id,
         entry.is_main ? 1 : 0, job.created_at, job.conversation_id, job.source_message_id, payload.source.userQuestion || payload.source.question]);
     }
     // Keep answer-specific route evidence independently of the execution lease.
     payload.questionRoutes = routes;
+    delete payload.pendingQuotes;
+    if (quotes) {
+      payload.pendingQuotes = quotes;
+      payload.routeRecovery = 'unlinked';
+    } else if (result.routeRecovery === 'truncated') payload.routeRecovery = 'truncated';
+    else delete payload.routeRecovery;
+    delete payload.droppedPaths;
     // 被丢弃的解法原因随任务存档：界面据此说明「这条解法第几步没能归位」，
     // 不让缺口只表现为「尚未匹配本题路径」。
     if (Array.isArray(result?.dropped) && result.dropped.length) payload.droppedPaths = result.dropped;
@@ -288,7 +313,8 @@ export function retryQuestionRoutes(engine, messageId) {
     const requeuedAt = new Date().toISOString();
     const archived = rows(database, `SELECT DISTINCT r.source_message_id,r.conversation_id FROM classification_result r
     JOIN message a ON a.id=r.source_message_id JOIN message u ON u.conversation_id=a.conversation_id
-    WHERE u.id=? AND u.role='user' AND u.superseded=0 AND a.superseded=0 AND r.status='failed'
+    WHERE u.id=? AND u.role='user' AND u.superseded=0 AND a.superseded=0 AND (r.status='failed' OR (r.status='done' AND json_extract(r.payload,'$.routeRecovery') IN ('truncated','unlinked')))
+    AND NOT EXISTS(SELECT 1 FROM queue_job q WHERE q.id=r.job_id)
     AND json_extract(r.payload,'$.source.userMessageId')=? AND COALESCE(json_extract(r.payload,'$.classificationOnly'),0)=0`, [messageId, messageId]);
     // 先查"卡住的旧任务"，再重建——顺序反了会把刚重建出来的任务当成旧的，
     // 因为重建的任务继承了原答案的 created_at。
@@ -297,7 +323,7 @@ export function retryQuestionRoutes(engine, messageId) {
     const jobs = rows(database, `SELECT q.* FROM queue_job q JOIN message a ON a.id=q.source_message_id
     JOIN message u ON u.conversation_id=a.conversation_id WHERE u.id=? AND u.role='user'
     AND u.superseded=0 AND a.superseded=0 AND q.kind='locate'
-    AND (q.status='failed' OR (q.status IN ('pending','running')
+    AND (q.status='failed' OR (q.status='done' AND json_extract(q.payload,'$.routeRecovery') IN ('truncated','unlinked')) OR (q.status IN ('pending','running')
       AND COALESCE(json_extract(q.payload,'$.requeuedAt'),q.created_at) < ?))`, [messageId, staleJobCutoff()]);
     const eligible = jobs.filter(job => {
       const payload = JSON.parse(job.payload);

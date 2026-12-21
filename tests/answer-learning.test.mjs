@@ -161,3 +161,25 @@ test('stopping after the local transaction commits cannot leave an endless strea
   assert.equal((await startRelatedPractice(h.store, { answerId: 'a1', userMessageId: 'u1' }, h.dependencies)).ok, true);
   assert.equal(h.store.getState().conversations[0].messages.at(-1).status, 'complete');
 });
+
+
+test('更新后的路径练习按来源回答选取快照，原题和本次追问分别提供证据', async () => {
+  const h = harness();
+  const messages = h.store.getState().conversations[0].messages;
+  messages.push({ id: 'u2', role: 'user', content: '这一步呢', status: 'complete' },
+    { id: 'a2', role: 'assistant', content: '分子加一减一', status: 'complete' });
+  const extra = { ...step('S.two', 'M.two'), evidence: '加一减一' };
+  const base = { answerId: 'a1', messageId: 'u1', ordered: true };
+  h.dependencies.database.loadAnswerQuestionRoutes = async () => [
+    { ...base, sourceAnswerId: 'a1', routes: [route([step()])] },
+    { ...base, sourceAnswerId: 'a2', updated: true, routes: [route([step(), extra])] },
+  ];
+  const find = h.dependencies.matching.findRelatedPractice;
+  let selected;
+  h.dependencies.matching.findRelatedPractice = args => { selected = args; return find(args); };
+  const options = { answerId: 'a1', sourceAnswerId: 'a2', userMessageId: 'u1' };
+  assert.ok((await startRelatedPractice(h.store, options, h.dependencies)).ok);
+  assert.equal(selected.sourceRoute.steps.length, 2);
+  assert.equal(selected.sourceAnswer, '实际解答\n分子加一减一');
+  assert.equal(h.writes[0].items[0].metadata.learning.provenance.answerId, 'a2');
+});

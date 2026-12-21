@@ -82,7 +82,7 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
         clearTimeout(deadline);
         deadline = setTimeout(() => controller.abort(new AiRequestError('本题路径整理超时。', 'location_timeout')), ms);
       };
-      armDeadline(jobTimeoutMs);
+      armDeadline(claim.payload.phase === 'edges' ? edgesTimeoutMs : jobTimeoutMs);
       const skeleton = await waitWithSignal(getSkeleton(), controller.signal);
       if (stopped || owner !== session || !usable()) throw new DOMException('Aborted', 'AbortError');
       if (owner !== session || controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -99,7 +99,11 @@ export function startQueue({ store, database, getSkeleton, blocks = locateBlocks
       // 前台开始回答时让出网络：这里只放弃"还没开始的那一步"，已经领到的任务由下面的
       // 取消路径退回队列——取消不再判失败，用户停止提问后会重新排上，路径不会永久丢失。
       if (foregroundBusy()) throw new DOMException('Aborted', 'AbortError');
-      const entries = claim.payload.classificationOnly ? [] : await waitWithSignal(edges({ config, source: claim.payload.source, skeleton, blockIds, signal: controller.signal }), controller.signal);
+      const entries = claim.payload.classificationOnly ? [] : await waitWithSignal(edges({
+        config, source: claim.payload.source, skeleton, blockIds, signal: controller.signal,
+        // An existing retry is the fallback. Never make a second call inside an attempt.
+        legacy: claim.attempts > 1 || Boolean(claim.payload.requeuedAt),
+      }), controller.signal);
       if (owner !== session || controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
       // Do not time out a local commit after its transaction has started.
       clearTimeout(deadline);

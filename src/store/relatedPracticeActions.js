@@ -36,7 +36,7 @@ export async function startRelatedPractice(store, options = {}, dependencies = {
       try {
         if (!options.forceNew && !options.sourceItemId && options.answerId) {
           const existing = await database.findExistingChatPractice({ conversationId: originalConversationId,
-            answerId: options.answerId, questionIndex: options.questionIndex ?? 1, pathIndex: options.pathIndex ?? 0 });
+            answerId: options.sourceAnswerId ?? options.answerId, questionIndex: options.questionIndex ?? 1, pathIndex: options.pathIndex ?? 0 });
           if (existing && !existing.finished) {
             return { ok: true, existing: true, itemId: existing.itemId, messageId: existing.messageId, conversationId: originalConversationId };
           }
@@ -77,7 +77,8 @@ export async function startRelatedPractice(store, options = {}, dependencies = {
       const answer = visibleMessages(conversation.messages).find(message => message.id === options.answerId && message.role === 'assistant' && message.status === 'complete');
       if (!answer || answer.practiceItemId) return failure('这轮解答已变化，请从当前解答重新进入。');
       const snapshots = await database.loadAnswerQuestionRoutes(conversation.id);
-      const snapshot = snapshots.find(entry => entry.answerId === answer.id && entry.messageId === userMessageId);
+      const snapshot = snapshots.find(entry => entry.answerId === answer.id && entry.messageId === userMessageId
+        && (!options.sourceAnswerId || entry.sourceAnswerId === options.sourceAnswerId));
       const route = snapshot?.routes?.find(entry => entry.question_index === (options.questionIndex ?? 1));
       if (!snapshot?.ordered || !route) return failure('本题路径尚未整理完成，请稍后重试。');
       const paths = routePaths(route);
@@ -89,6 +90,14 @@ export async function startRelatedPractice(store, options = {}, dependencies = {
       sourceQuestion = [messageText(source) || source.recognizedQuestion,
         ...(source.attachments ?? []).filter(entry => entry.kind === 'document').map(entry => entry.text)].filter(Boolean).join('\n\n');
       sourceAnswer = answer.content;
+      if (snapshot.updated && snapshot.sourceAnswerId !== answer.id) {
+        const supplement = visibleMessages(conversation.messages).find(message => message.id === snapshot.sourceAnswerId
+          && message.role === 'assistant' && message.status === 'complete');
+        if (!supplement || path.steps.some(step => step.evidence && ![answer, supplement].some(m => m.content.includes(step.evidence)))) {
+          return failure('这条路径的解答依据已变化，请重新选择。');
+        }
+        sourceAnswer += '\n' + supplement.content;
+      }
       sourceRoute = { steps: path.steps };
     }
     const usage = await database.loadPracticeUsage();
@@ -146,7 +155,7 @@ export async function startRelatedPractice(store, options = {}, dependencies = {
     const question = structuredClone(selection.question);
     question.metadata = { ...question.metadata, learning: { ...question.metadata?.learning,
       relation: options.relation ?? 'similar', reviewId: options.reviewId ?? null,
-      provenance: { userMessageId, answerId: options.answerId ?? sourceItem?.question?.metadata?.learning?.provenance?.answerId ?? null,
+      provenance: { userMessageId, answerId: options.sourceAnswerId ?? options.answerId ?? sourceItem?.question?.metadata?.learning?.provenance?.answerId ?? null,
         questionIndex: options.questionIndex ?? 1, pathIndex: options.pathIndex ?? 0,
         sourceItemId: options.sourceItemId ?? null } } };
     if (placeholderId) {

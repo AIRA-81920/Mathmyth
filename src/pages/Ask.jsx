@@ -620,7 +620,7 @@ function Ask({ active = true }) {
               <button type="button" className="practice-text-button" disabled={blocked} onClick={() => regenerateAnswer(currentId, message.id)}>重新生成</button>
             </div>}
             {message.role === 'assistant' && message.status === 'complete' && !message.practiceItemId && questionRoutes[message.id]?.map(result =>
-              <AnswerLearningFooter key={`${message.id}:${result.messageId}`} result={result} skeleton={skeleton} disabled={busy || blocked} />)}
+              <AnswerLearningFooter key={`${message.id}:${result.messageId}:${result.sourceAnswerId}`} result={result} skeleton={skeleton} disabled={busy || blocked} />)}
             {/* 从这条回答点出来的练习卡，挂在它下面；多条按创建顺序排，最新一张展开。 */}
             {!!anchoredCards?.length && <div className="message-anchored-practices">
               {anchoredCards.map((practice) => <div className="message-anchored-practice" key={practice.id}>{renderPracticeCard(practice)}</div>)}

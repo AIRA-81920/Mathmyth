@@ -88,7 +88,7 @@ npm ci
 npm run dev        # http://127.0.0.1:5197
 npm run build
 npm run preview    # http://127.0.0.1:4197
-npm test           # 539 项自动测试
+npm test           # 666 项自动测试
 ```
 
 打包两端：

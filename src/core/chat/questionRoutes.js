@@ -1,4 +1,9 @@
-import { publicEvidenceMatcher } from './routeEvidence.js';
+import { annotateIntegralPath, decisionLabel } from './integralDecisions.js';
+import { singleAnswerSegments } from './answerSegments.js';
+import { zeroSolutionFinding, zeroSolutionLabel } from './explicitDecisions.js';
+import { publicEvidenceMatcher, questionSections } from './routeEvidence.js';
+
+const isSeparation = step => step.scenario_id === 'S.ode.separable' && step.method_id === 'M.separation_of_variables';
 
 // Route labels are always resolved from canonical knowledge IDs by the UI.
 export function validateQuestionRoutes(routes, encounters, source) {
@@ -10,11 +15,8 @@ export function validateQuestionRoutes(routes, encounters, source) {
   // 路径挂到哪道题，证据就只能来自那道题自己的解答。
   // 当前回答属于 source.userMessageId；追问时原题的解答随任务存在 source.answers 里。
   // 早先把 context 里所有历史回答都算作证据来源，会让一道题的路径引用另一道题的解法。
-  const answerByUser = new Map();
-  if (typeof source.answer === 'string') answerByUser.set(source.userMessageId, source.answer);
-  for (const entry of source.answers ?? []) {
-    if (entry?.userMessageId && typeof entry.content === 'string') answerByUser.set(entry.userMessageId, entry.content);
-  }
+  const answerByUser = new Map((source.answers ?? []).filter(a => a?.userMessageId && typeof a.content === 'string')
+    .map(a => [a.userMessageId, a]));
   const edges = new Set(encounters.map(e => `${e.scenario_id}:${e.method_id ?? ''}`));
   const seen = new Set();
   return routes.map((route, routeIndex) => {
@@ -26,7 +28,16 @@ export function validateQuestionRoutes(routes, encounters, source) {
     // 这条路径的证据范围：它声称归属的那道题的解答，加上当前这条回答。
     // 追问时 AI 返回该题更新后的完整 paths，原题步骤的证据在原题回答里、新增步骤的证据在当前回答里，
     // 两者都要认；而 context 里别的题的回答一律不算，避免一道题的路径引用另一道题的解法。
-    const matchEvidence = publicEvidenceMatcher([answerByUser.get(anchor), source.answer].filter(value => typeof value === 'string'));
+    const answers = [{ id: source.answerMessageId, content: source.answer }];
+    const original = answerByUser.get(anchor);
+    if (anchor !== source.userMessageId && original) answers.push({ id: original.messageId, content: original.content });
+    const publicAnswers = answers.filter(a => typeof a.content === 'string').flatMap(a => {
+      const sections = questionSections(a.content);
+      if (!sections) return [a];
+      const section = sections.get(route.question_index);
+      return section ? [{ id: a.id, offset: section.start, content: a.content.slice(section.start, section.end) }] : [];
+    });
+    const matchEvidence = publicEvidenceMatcher(publicAnswers.map(a => a.content));
     function validateSteps(steps, pathIndex = 0) {
       if (!Array.isArray(steps) || !steps.length || steps.length > 16) throw new Error('本题路径步骤无效。');
       return steps.map((step, stepIndex) => {
@@ -41,7 +52,13 @@ export function validateQuestionRoutes(routes, encounters, source) {
     }
     if (route.paths != null) {
       if (!Array.isArray(route.paths) || !route.paths.length || route.paths.length > 6) throw new Error('并列解法无效。');
-      const paths = route.paths.map((path, pathIndex) => ({ steps: validateSteps(path?.steps, pathIndex) }));
+      const paths = route.paths.map((path, pathIndex) => annotateIntegralPath(validateSteps(path?.steps, pathIndex), publicAnswers));
+      const [first] = paths;
+      if (routes.length === 1 && route.question_index === 1 && paths.length === 1 &&
+          first.steps.every(isSeparation)) {
+        const finding = zeroSolutionFinding(singleAnswerSegments(source), first.steps, source);
+        if (finding) first.audit = { version: 1, findings: [finding] };
+      }
       return { user_message_id: anchor, question_index: route.question_index, steps: paths[0].steps, paths };
     }
     return { user_message_id: anchor, question_index: route.question_index, steps: validateSteps(route.steps) };
@@ -56,13 +73,28 @@ export function routeScenarioIds(route) {
   return [...new Set(routePaths(route).flatMap(path => path.steps.map(step => step.scenario_id)))];
 }
 
+// Repeated use of one Fourier method can have different purposes. These
+// captions describe the original excerpt; they never change a route ID.
+function fourierCaption(step) {
+  const text = step.evidence ?? '';
+  if (/未用|无需|没有|不用|不能|错误|反例|另一种|备选/.test(text)) return;
+  if (/端点|跳跃/.test(text) && /级数和|收敛/.test(text)) return '判断端点处的级数和';
+  if (/周期延拓/.test(text)) return '作周期延拓';
+  if (/[奇偶]函数/.test(text) && /[ab]_\{?[0n]\}?\s*=\s*0/.test(text)) return '用奇偶性确定零系数';
+  if (/\\sum|∑/.test(text)) return '写出傅里叶级数';
+  if (/b_\{?n\}?\s*=/.test(text)) return '求正弦系数';
+  if (/a_\{?n\}?\s*=/.test(text)) return '求余弦系数';
+}
+
 export function routePresentation(route, skeleton, ordered = true) {
   // Only explicit paths establish the order of operations within one scene.
   // Older method lists remain associations, even when only one scene appears.
   const explicitPaths = ordered && Array.isArray(route.paths) && route.paths.length > 0;
   const paths = routePaths(route).map(path => {
     const stages = [];
-    for (const step of path.steps) {
+    const hasProduct = explicitPaths && skeleton.subject === 'advanced' &&
+      path.steps.some(s => s.method_id === 'M.trig_product_to_sum');
+    for (const [index, step] of path.steps.entries()) {
       const scenario = skeleton.scenarioById.get(step.scenario_id);
       if (!scenario) continue;
       const method = step.method_id && skeleton.methodById.get(step.method_id);
@@ -72,7 +104,28 @@ export function routePresentation(route, skeleton, ordered = true) {
           ...(explicitPaths ? { operations: [] } : {}) };stages.push(stage);
       }
       if (method && !stage.methods.includes(method.name)) stage.methods.push(method.name);
-      if (explicitPaths) stage.operations.push({ method: method?.name ?? null, evidence: step.evidence ?? null });
+      if (explicitPaths) {
+        const pilot = skeleton.subject !== 'high_school' && step.scenario_id.startsWith('S.indefint.');
+        const label = hasProduct && step.method_id === 'M.fourier_series_expansion'
+          ? fourierCaption(step) : pilot && step.method_id === 'M.add_subtract_split' && decisionLabel(step.action);
+        const noteLabel = pilot ? decisionLabel : isSeparation(step) && zeroSolutionLabel;
+        const note = noteLabel && path.audit?.version === 1 && Array.isArray(path.audit.findings)
+          && path.audit.findings.find(f => f?.afterStep === index && noteLabel(f.action) && typeof f.evidence === 'string');
+        if (index && isSeparation(step) && stage.operations[0]?.note && path.steps.every(isSeparation)) {
+          const primary = stage.operations[0];
+          if (step.evidence && !primary.note.evidence.includes(step.evidence)) {
+            (primary.extraEvidence ??= []).push(step.evidence);
+          }
+          continue;
+        }
+        // Keep the zero-solution precondition in its own disclosure when
+        // the model quotes it together with the separation equation.
+        const evidence = note?.action === 'separate_zero' && step.evidence?.startsWith(note.evidence)
+          ? step.evidence.slice(note.evidence.length).trim() || step.evidence : step.evidence;
+        stage.operations.push({ method: method?.name ?? null, evidence: evidence ?? null,
+          ...(label && { action: label }),
+          ...(note && { note: { label: noteLabel(note.action), evidence: note.evidence } }) });
+      }
     }
     return { stages };
   }).filter(path => path.stages.length);

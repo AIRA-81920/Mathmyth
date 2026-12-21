@@ -31,3 +31,17 @@ export function publicEvidenceMatcher(answers) {
     return null;
   };
 }
+
+// Only explicit, unique question headings establish a safe partition.
+// Unmarked prose, substeps and repeated headings must not be inferred as questions.
+export function questionSections(text) {
+  const matches = [...String(text ?? '').matchAll(/^[ \t]*(?:#{1,6}[ \t]*)?(?:\*\*)?第[ \t]*(\d{1,2}|[一二三四五六七八九十])[ \t]*题/gm)];
+  if (matches.length < 2) return null;
+  const sections = new Map();
+  for (const [i, match] of matches.entries()) {
+    const index = Number(match[1]) || '〇一二三四五六七八九十'.indexOf(match[1]);
+    if (index < 1 || index > 12 || sections.has(index)) return null;
+    sections.set(index, { start: match.index, end: matches[i + 1]?.index ?? text.length });
+  }
+  return sections;
+}
